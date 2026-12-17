@@ -94,6 +94,11 @@ function sitemapPriority(url) {
       '/how-many-decibels-is-a-vacuum/', '/how-many-decibels-is-a-hair-dryer/',
       '/how-many-decibels-is-an-air-conditioner/', '/how-many-decibels-is-a-pc-fan/',
       '/how-many-decibels-is-a-refrigerator/', '/how-many-decibels-is-a-dishwasher/',
+      // 2026-12 batch: washing machine, blender, lawn mower, dog bark, conversation
+      '/how-many-decibels-is-a-washing-machine/', '/how-many-decibels-is-a-blender/',
+      '/how-many-decibels-is-a-lawn-mower/', '/how-many-decibels-is-a-dog-bark/',
+      '/how-many-decibels-is-a-normal-conversation/',
+      '/speaker-level-matching/',
       '/de/anleitungen/', '/de/kalibrierung/', '/de/genauigkeit/', '/de/dezibel-tabelle/',
       '/de/db-vs-dba/', '/de/mikrofon-funktioniert-nicht/', '/de/handy-dezibel-messen/',
       '/de/schallpegelmesser/', '/de/laerm-messen/', '/de/ton-generator/',

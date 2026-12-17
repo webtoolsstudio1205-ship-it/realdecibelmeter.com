@@ -1,0 +1,171 @@
+---
+import Layout from '../../components/Layout.astro';
+import Article from '../../components/Article.astro';
+import { getDict } from '../../i18n/dictionaries';
+import { SITE, articleJsonLd, breadcrumbJsonLd } from '../../lib/seo';
+
+const dict = getDict('en');
+const title = 'How to Balance Stereo Speaker Levels with Test Tones and a Decibel Meter';
+const description = 'Balance left and right speakers with a 1 kHz test tone and a browser decibel meter. Match levels at the listening position, tune the bass, and avoid common measurement mistakes.';
+const url = `${SITE}/speaker-level-matching/`;
+const jsonLd = [
+  articleJsonLd({
+    headline: title,
+    description,
+    url,
+    inLanguage: 'en',
+    dateModified: '2026-12-18',
+  }),
+  breadcrumbJsonLd([
+    { name: 'Home', url: `${SITE}/` },
+    { name: 'Speaker level matching', url },
+  ]),
+];
+---
+
+<Layout
+  locale="en"
+  dict={dict}
+  title={`${title} | Real Decibel Meter`}
+  description={description}
+  path="/speaker-level-matching/"
+  jsonLd={jsonLd}
+>
+  <Article
+    title={title}
+    intro="One speaker often sounds louder than the other, and the cause is rarely the speaker itself. With a steady test tone and a browser decibel meter you can find the imbalance at your listening position in a few minutes and correct it with the balance or gain controls you already own."
+    reviewed="2026-12-18"
+    breadcrumb={[
+      { name: 'Home', href: '/' },
+      { name: 'Guide', href: '/guides/' },
+      { name: 'Speaker level matching', href: '/speaker-level-matching/' },
+    ]}
+    shortAnswer="Play a steady 1,000 Hz sine wave through one speaker at a time, measure each speaker from the same seat with the same meter settings, and adjust the balance control until both readings land within about 1 dB of each other. At 1 kHz A-weighting reads the tone flat, so dBA and unweighted readings agree, which makes the comparison simple."
+    keyFacts={[
+      'Measure from your listening seat at seated ear height, one speaker at a time, with identical meter settings.',
+      'A gap of 2 dB or less between channels is usually hard to hear; 4 dB or more is obvious on centered vocals.',
+      'Room placement shifts bass far more than midrange, so re-check the low tones after moving a speaker.',
+    ]}
+  >
+    <h2 class="text-white font-semibold">Why stereo speakers end up unbalanced</h2>
+    <p class="mt-2">
+      Two speakers built on the same line are close, not identical, and the room treats them differently. One sits near a side wall or a curtain, the other beside a desk or a glass door; one tweeter may be a few centimeters farther from your ears. The result is that a mono vocal seems to lean toward one side, and dialogue feels slightly louder on the left or right than it should.
+    </p>
+    <p class="mt-2">
+      The usual fix is a small channel trim, not new hardware. To set that trim you need two things: a signal that is identical on both channels and a way to read how loud each speaker actually is where you sit. A test tone and an <a class="underline underline-offset-4" href="/">online decibel meter</a> cover both without buying an SPL meter.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">What you need</h2>
+    <ul class="list-disc pl-5 mt-2 space-y-1 text-sm text-slate-300">
+      <li><strong>A steady tone source.</strong> Any browser tone generator works; the key is that it can send a pure sine wave to one channel at a time and hold it steady for a minute or two.</li>
+      <li><strong>A decibel meter app or browser tab.</strong> Use a second device or a second browser window so the meter keeps listening while the tone plays.</li>
+      <li><strong>Paper or a notes app.</strong> You will compare at least four readings before touching any control.</li>
+      <li><strong>Ten quiet minutes.</strong> Fans, air conditioning and passing traffic add to the reading, so measure when the room is as still as it normally gets.</li>
+    </ul>
+
+    <h2 class="text-white font-semibold mt-6">Step 1: choose the right test tone</h2>
+    <p class="mt-2">
+      Start with a 1,000 Hz (1 kHz) sine wave. It sits in the middle of the range where speakers are easiest to compare, and it happens to be the one frequency where A-weighting adds exactly 0 dB. That means a dBA reading and an unweighted reading of the tone describe the same level, so you can leave the meter on its default A setting and compare freely. Generating a clean tone takes a few seconds with{" "}
+      <a class="underline underline-offset-4 text-blue-400 font-medium hover:text-blue-300" href="https://realtonegenerator.com/" target="_blank" rel="noopener">this free browser tone generator</a>,
+      which offers a 1 kHz preset and left or right channel selection. Keep the volume moderate, around normal listening level; balance set at very low volume can drift once the amp warms up.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Step 2: measure each speaker from your seat</h2>
+    <p class="mt-2">
+      The reading only matters where you actually listen, so take the measurement from your chair rather than standing beside a cabinet. Place the meter device at seated ear height, on a cushion or tripod or simply held steady at arm length, with its microphone uncovered. Point it straight ahead, not angled down at the floor.
+    </p>
+    <ol class="list-decimal pl-5 mt-3 space-y-2 text-sm text-slate-300">
+      <li>Send the tone to the <strong>left channel only</strong> and let it play for about ten seconds so the meter reading settles. Write down the average (Leq) value, not the fastest live number.</li>
+      <li>Switch the tone to the <strong>right channel only</strong> without touching the meter or moving from your seat. Wait the same ten seconds and write down that average.</li>
+      <li>Repeat both readings once. If the two sets agree within half a decibel, you have a usable pair of numbers.</li>
+    </ol>
+    <p class="mt-2">
+      A typical mismatch between a good pair in a normal room is one to three decibels. A gap of four decibels or more usually points to a placement difference, an amplifier channel trim, or a speaker positioning problem rather than a faulty driver.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Step 3: trim the louder channel down</h2>
+    <p class="mt-2">
+      Lower the louder speaker rather than raising the quieter one. On a computer or AV receiver, use the balance slider or per-channel trim and nudge it toward the quieter side until the next set of readings lands within about 1 dB. Stop there. A 1 dB difference is almost impossible to hear on speech or music, and chasing the last decimal on a phone microphone mostly tracks room reflections rather than the speakers.
+    </p>
+    <p class="mt-2">
+      Once the numbers are close, play a familiar track with a centered vocal and confirm by ear. If the voice still leans, adjust in half-decibel steps until it sits in the middle. The measurement got you close quickly; the ear decides the last bit.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Step 4: check the low end separately</h2>
+    <p class="mt-2">
+      Midrange balance does not guarantee bass balance. Low frequencies are dominated by room modes, so one speaker can boom at 60 Hz while the other sounds thin from the same song. Switch the tone to 60 Hz and then 100 Hz and repeat the left-right readings, always from the same seat.
+    </p>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">What you see</th>
+            <th class="p-3 border-b border-slate-700">Likely cause</th>
+            <th class="p-3 border-b border-slate-700">What to do</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr>
+            <td class="p-3">1 kHz within 1–2 dB, bass uneven</td>
+            <td class="p-3">Room modes or subwoofer placement</td>
+            <td class="p-3">Move the speaker or sub a little, then re-measure</td>
+          </tr>
+          <tr>
+            <td class="p-3">Bass louder on the side near a wall</td>
+            <td class="p-3">Corner loading boosts low frequencies</td>
+            <td class="p-3">Pull that speaker out from the wall or trim its bass</td>
+          </tr>
+          <tr>
+            <td class="p-3">One channel louder at every frequency</td>
+            <td class="p-3">Channel gain or balance setting</td>
+            <td class="p-3">Apply the midrange trim you found in step 3</td>
+          </tr>
+          <tr>
+            <td class="p-3">Readings swing as you hold the phone</td>
+            <td class="p-3">Hand movement and reflections</td>
+            <td class="p-3">Rest the device still and average for longer</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3">
+      If you use a subwoofer, set its level so the low tones read roughly even with, or a few decibels above, the 1 kHz midrange reading. If the bass is louder than that at your seat, turn the sub down; a boomy low end makes the whole system sound slower and masks detail. The <a class="underline underline-offset-4" href="/speaker-test/">left-right speaker test</a> helps confirm channels are wired the right way round before you start adjusting levels.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Step 5: sweep for rattles and dead spots</h2>
+    <p class="mt-2">
+      Once levels are matched, run a slow frequency sweep from about 20 Hz to 20 kHz at a modest volume and listen for buzzes from loose trim, a vibrating shelf or a blown driver. A sweep also shows you where the room dips or rings: if one bass note nearly disappears at your seat, moving a speaker a few centimeters or shifting the seat is more effective than any equalizer setting. The site's <a class="underline underline-offset-4" href="/tone-generator/">online tone generator</a> includes sweep options if you want to run this check from the same page.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Why the absolute numbers matter less than the difference</h2>
+    <p class="mt-2">
+      A browser meter on a phone or laptop is accurate enough to compare two readings taken in the same place with the same device and settings. What it cannot promise without calibration is the absolute level in true dBA, because every microphone has its own gain. For level matching that is fine: you only use the gap between left and right. If you later want readings you can compare with someone else's meter, follow the <a class="underline underline-offset-4" href="/calibration/">calibration guide</a> and store a device-specific offset first.
+    </p>
+    <p class="mt-2">
+      Treat the readings as a guide band, not a laboratory result. Two signs you can trust the comparison: the numbers repeat when you take them again, and the difference matches what you hear when you play a centered voice. When both agree, a small trim is enough.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Common mistakes to avoid</h2>
+    <ul class="list-disc pl-5 mt-2 space-y-1 text-sm text-slate-300">
+      <li><strong>Measuring from different positions.</strong> Even twenty centimeters of movement can change a bass reading by several decibels.</li>
+      <li><strong>Using music instead of a tone.</strong> A song changes level constantly, so you cannot tell whether a difference comes from the speakers or the recording.</li>
+      <li><strong>Boosting the quiet speaker.</strong> Raising one channel also raises its distortion; trimming the louder side keeps headroom on both.</li>
+      <li><strong>Ignoring the room.</strong> If one speaker sounds louder only on bass notes, placement is the cause and the balance slider is the wrong tool.</li>
+      <li><strong>Chasing 0.1 dB.</strong> Consumer microphones and room reflections do not support that precision; stop at about 1 dB.</li>
+    </ul>
+
+    <h2 class="text-white font-semibold mt-6">A five-minute routine you can repeat</h2>
+    <p class="mt-2">
+      Play the 1 kHz sine to the left channel, read the average, switch to the right, read again, and trim the louder side until the two match. Then check one low tone such as 60 Hz and confirm the bass is not leaning to one side. Save the balance setting and leave it alone until you move the furniture or the speakers. Repeat the check after any rearrangement, and keep the readings beside the date so you can see how much the room, rather than the equipment, has changed.
+    </p>
+    <p class="mt-2">
+      The point of matching levels is not a perfect number on a screen. It is a stable center image, even dialogue, and bass that sounds the same on both sides of the room. A tone generator, a quiet ten minutes and a browser meter are enough to get there.
+    </p>
+
+    <p class="mt-6 flex flex-wrap gap-3">
+      <a class="btn-primary focus-ring text-sm" href="/#measure">Open the decibel meter →</a>
+      <a class="btn-secondary focus-ring text-sm" href="/speaker-test/">Run the speaker test →</a>
+      <a class="btn-secondary focus-ring text-sm" href="/guides/">All sound guides →</a>
+    </p>
+  </Article>
+</Layout>

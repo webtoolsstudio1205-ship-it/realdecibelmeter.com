@@ -8,6 +8,7 @@ import ComparePanel from '../components/ComparePanel.astro';
 import ReportPanel from '../components/ReportPanel.astro';
 import SoundLevelGuide from '../components/SoundLevelGuide.astro';
 import AnswerBox from '../components/AnswerBox.astro';
+import AdSlot from '../components/ads/AdSlot.astro';
 import { getDict } from '../i18n/dictionaries';
 import { SITE, webAppJsonLd, faqJsonLd, breadcrumbJsonLd, howToJsonLd } from '../lib/seo';
 
@@ -54,6 +55,7 @@ const guides = [
   { href: '/decibel-meter-for-classroom/', t: 'Decibel meter for classrooms', d: 'Screen classroom noise with typical dBA bands — placement and honest phone-mic limits.' },
   { href: '/privacy/', t: 'Microphone privacy', d: 'How local audio processing keeps recordings on your device.' },
   { href: '/faq/', t: 'FAQ', d: 'Short answers on accuracy, calibration, Leq and safe levels.' },
+  { href: '/speaker-level-matching/', t: 'Speaker level matching', d: 'Balance left and right speakers with a 1 kHz test tone and a browser meter.' },
 ];
 const tools = [
   { href: '/microphone-noise-floor-test/', t: 'Microphone noise floor test', d: 'Run a focused 30-second raw dBFS diagnostic.' },
@@ -135,6 +137,11 @@ const tools = [
       />
     </div>
     <SoundLevelGuide locale={locale} />
+    <AdSlot
+      id="home"
+      units={[{ key: 'fdd369b23d5261e2e5a144bfcc7d9332', width: 300, height: 250, minWidth: 0 }]}
+      class="ad-article"
+    />
   </div>
 
   <!-- Linear Bento Grid: Engineering Specification & Acoustic Standards -->
