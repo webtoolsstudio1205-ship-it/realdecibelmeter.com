@@ -100,7 +100,14 @@ export type GuideKey =
   | 'how-many-decibels-is-an-air-conditioner'
   | 'how-many-decibels-is-a-pc-fan'
   | 'how-many-decibels-is-a-refrigerator'
-  | 'how-many-decibels-is-a-dishwasher';
+  | 'how-many-decibels-is-a-dishwasher'
+  // 2026-12 long-tail answer batch
+  | 'how-many-decibels-is-a-washing-machine'
+  | 'how-many-decibels-is-a-blender'
+  | 'how-many-decibels-is-a-lawn-mower'
+  | 'how-many-decibels-is-a-dog-bark'
+  | 'how-many-decibels-is-a-normal-conversation'
+  | 'how-loud-is-a-city';
 
 const GUIDE_PATHS: Record<GuideKey, Partial<Record<SeoLocale, string>>> = {
   guides: { en: '/guides/', de: '/de/anleitungen/', ja: '/ja/guides/', it: '/it/guide/', es: '/es/guias/', fr: '/fr/guides/', pt: '/pt/guias/', ko: '/ko/guides/' },
@@ -135,6 +142,12 @@ const GUIDE_PATHS: Record<GuideKey, Partial<Record<SeoLocale, string>>> = {
   'how-many-decibels-is-a-pc-fan': { en: '/how-many-decibels-is-a-pc-fan/' },
   'how-many-decibels-is-a-refrigerator': { en: '/how-many-decibels-is-a-refrigerator/' },
   'how-many-decibels-is-a-dishwasher': { en: '/how-many-decibels-is-a-dishwasher/' },
+  'how-many-decibels-is-a-washing-machine': { en: '/how-many-decibels-is-a-washing-machine/' },
+  'how-many-decibels-is-a-blender': { en: '/how-many-decibels-is-a-blender/' },
+  'how-many-decibels-is-a-lawn-mower': { en: '/how-many-decibels-is-a-lawn-mower/' },
+  'how-many-decibels-is-a-dog-bark': { en: '/how-many-decibels-is-a-dog-bark/' },
+  'how-many-decibels-is-a-normal-conversation': { en: '/how-many-decibels-is-a-normal-conversation/' },
+  'how-loud-is-a-city': { en: '/how-loud-is-a-city/' },
   // "Decibel meter without an app" guide — one reciprocal hreflang cluster
   // across all seven languages (English is the canonical member at
   // /decibel-meter-app/; each locale keeps its native slugs). Previously six

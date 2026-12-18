@@ -1,0 +1,297 @@
+---
+import Layout from '../../components/Layout.astro';
+import Article from '../../components/Article.astro';
+import { getDict } from '../../i18n/dictionaries';
+import { SITE, articleJsonLd, breadcrumbJsonLd, faqJsonLd } from '../../lib/seo';
+
+const dict = getDict('en');
+const title = 'How Loud Is a City? Traffic, Rail and Aircraft Noise Explained';
+const description =
+  'The WHO says road traffic should stay below 53 dB Lden and 45 dB Lnight. What city noise measurements mean, how the guideline values compare, and how to check your street.';
+const url = `${SITE}/how-loud-is-a-city/`;
+
+const faq = [
+  {
+    q: 'Is 53 dB loud for a city?',
+    a: 'As an annual day-evening-night average, 53 dB Lden is the level above which the WHO strongly recommends reducing road traffic noise. A single reading is not the same as that annual average.',
+  },
+  {
+    q: 'What is the difference between Lden and Lnight?',
+    a: 'Lden is a 24-hour annual average with a 5 dB evening penalty and a 10 dB night penalty. Lnight covers the night period only. Both are measured outdoors at the most exposed facade.',
+  },
+  {
+    q: 'Can a phone or browser meter check my street noise?',
+    a: 'It can track how noise changes on your street, but phone microphones vary in sensitivity and often underestimate bass. It cannot replace a calibrated meter or official map for enforcement.',
+  },
+  {
+    q: 'Which weighting should I use for traffic or aircraft noise?',
+    a: 'Use dBA, because the WHO values and the EU Lden and Lnight indicators are A-weighted. Switch to dBC only for a specific bass investigation.',
+  },
+  {
+    q: 'Do the WHO guideline values apply as law?',
+    a: 'No. The WHO values are health-based recommendations, not legal limits. The EU Directive requires noise mapping and action plans but leaves limit values to national and local authorities.',
+  },
+];
+
+const jsonLd = [
+  articleJsonLd({
+    headline: title,
+    description,
+    url,
+    inLanguage: 'en',
+    dateModified: '2026-12-18',
+    speakableSelectors: ['#short-answer', '#key-facts'],
+  }),
+  faqJsonLd(faq),
+  breadcrumbJsonLd([
+    { name: 'Home', url: `${SITE}/` },
+    { name: 'Guides', url: `${SITE}/guides/` },
+    { name: 'How loud is a city', url },
+  ]),
+];
+---
+
+<Layout
+  locale="en"
+  dict={dict}
+  title={`${title} | Real Decibel Meter`}
+  description={description}
+  path="/how-loud-is-a-city/"
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <Article
+    title={title}
+    intro="City noise rarely stays at one number. A quiet side street, a bus route, a railway at the end of the garden and an airport approach path each produce a different pattern across the day. The WHO publishes recommended exposure levels for each of those sources. Here is what the numbers mean, where they came from, and how to check your own street without buying a professional meter."
+    reviewed="2026-12-18"
+    breadcrumb={[
+      { name: 'Home', href: '/' },
+      { name: 'Guides', href: '/guides/' },
+      { name: 'How loud is a city', href: '/how-loud-is-a-city/' },
+    ]}
+    shortAnswer="There is no single decibel level for a city. The WHO's 2019 environmental noise guidelines recommend keeping road traffic noise below 53 dB Lden (day-evening-night average) and 45 dB Lnight, railway noise below 54 dB Lden and 44 dB Lnight, and aircraft noise below 45 dB Lden and 40 dB Lnight. These are outdoor annual averages at the most exposed facade, not the reading on a meter at one moment. To judge your street, compare repeated measurements at your window with the guideline values and note which sources and times dominate."
+    keyFacts={[
+      'WHO road traffic guideline: below 53 dB Lden and 45 dB Lnight (strong recommendation).',
+      'Railway: below 54 dB Lden and 44 dB Lnight. Aircraft: below 45 dB Lden and 40 dB Lnight.',
+      'Lden is an annual A-weighted average with a 5 dB evening penalty and a 10 dB night penalty.',
+      'The EU Environment Noise Directive maps noise but sets no EU-wide limit values.',
+      'A browser or phone meter can track changes on your street, but readings are estimates, not enforcement-grade data.',
+    ]}
+  >
+    <h2 class="text-white font-semibold">What city noise is measured in: Lden and Lnight</h2>
+    <p class="mt-2">
+      A single decibel reading tells you what happened at one microphone position for a few seconds. City noise policy works on a different timescale: long-term exposure where people actually live. That is why official noise maps use two averaged indicators, Lden and Lnight.
+    </p>
+    <p class="mt-2">
+      <strong>Lden</strong> is the day-evening-night level. It is an A-weighted average over the day, evening and night for the year, with a 5 dB penalty added to the evening period and a 10 dB penalty added to the night period. The penalties reflect extra sensitivity to noise when people rest and sleep. The WHO guidelines describe the night as typically 23:00&ndash;07:00 (or 22:00&ndash;06:00).
+    </p>
+    <p class="mt-2">
+      <strong>Lnight</strong> is simply the A-weighted average over the night period, usually eight hours. Both indicators are measured or calculated outdoors at the most exposed facade of a building, and both are A-weighted because A-weighting roughly follows human hearing sensitivity. If you want the technical background on that filter, see our <a class="underline underline-offset-4" href="/db-vs-dba/">dB vs dBA explainer</a>.
+    </p>
+    <p class="mt-2">
+      The EU's Environmental Noise Directive uses these same indicators for strategic noise maps. Member states must map noise and prepare action plans every five years for large urban areas (over 100,000 inhabitants), major roads, major railways and major airports. The Directive does not set EU-wide limit values; national and local authorities do. Many busy areas therefore have an official map worth checking.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">WHO guideline values by source</h2>
+    <p class="mt-2">
+      The WHO Regional Office for Europe published these health-based guidelines in 2019. They mark levels above which the noise was associated with adverse health effects. They are not legal limits.
+    </p>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">Source</th>
+            <th class="p-3 border-b border-slate-700">Average exposure (24 h)</th>
+            <th class="p-3 border-b border-slate-700">Night exposure</th>
+            <th class="p-3 border-b border-slate-700">Strength</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr>
+            <td class="p-3">Road traffic</td>
+            <td class="p-3 font-mono">Below 53 dB Lden</td>
+            <td class="p-3 font-mono">Below 45 dB Lnight</td>
+            <td class="p-3">Strong</td>
+          </tr>
+          <tr>
+            <td class="p-3">Railway</td>
+            <td class="p-3 font-mono">Below 54 dB Lden</td>
+            <td class="p-3 font-mono">Below 44 dB Lnight</td>
+            <td class="p-3">Strong</td>
+          </tr>
+          <tr>
+            <td class="p-3">Aircraft</td>
+            <td class="p-3 font-mono">Below 45 dB Lden</td>
+            <td class="p-3 font-mono">Below 40 dB Lnight</td>
+            <td class="p-3">Strong</td>
+          </tr>
+          <tr>
+            <td class="p-3">Wind turbines</td>
+            <td class="p-3 font-mono">Below 45 dB Lden</td>
+            <td class="p-3">No recommendation</td>
+            <td class="p-3">Conditional</td>
+          </tr>
+          <tr>
+            <td class="p-3">Leisure noise (all sources combined)</td>
+            <td class="p-3 font-mono">Below 70 dB LAeq,24h yearly average</td>
+            <td class="p-3">&mdash;</td>
+            <td class="p-3">Conditional</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3">
+      Aircraft has the lowest guideline because aircraft events are intrusive and disturb sleep even at low averages. The leisure value is a yearly average across all leisure sources combined, and it is conditional rather than strong.
+    </p>
+    <p class="mt-2">
+      The scale of the problem is large. The guidelines note that the European Environment Agency estimated more than 100 million people in Europe were exposed to road-traffic Lden above 55 dB, and more than 72 million to road-traffic Lnight above 50 dB.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">What the numbers feel like in everyday terms</h2>
+    <p class="mt-2">
+      Decibels are logarithmic: +10 dB represents ten times the sound intensity, and +3 dB roughly doubles it. That is why the 3 dB exchange rate matters in hearing protection. An average also hides short, loud events, so a quiet street with a few buses an hour and a late-night refuse truck can still carry a high Lden.
+    </p>
+    <p class="mt-2">
+      For everyday reference points, the US National Institute for Occupational Safety and Health (NIOSH) notes that at 85&ndash;90 dBA a worker has to raise their voice to be heard about 3 feet away; examples include printing presses, lawn mowers, vacuums and power tools. At 95 dBA or more a worker likely has to shout, with examples such as bulldozers, ambulance sirens, chainsaws, bars and large sporting events. These are single-source examples, not street averages.
+    </p>
+    <p class="mt-2">
+      The WHO values can sound low because they describe long-term exposure at home, including the night, at the most exposed facade. A guideline of 53 dB Lden is a target for protecting the population over years, not a claim that a street must never briefly reach 70 dB. Our <a class="underline underline-offset-4" href="/decibel-chart/">decibel chart</a> puts everyday sounds side by side.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">How city noise is measured without a lab</h2>
+    <p class="mt-2">
+      You will not calculate a true annual Lden from an afternoon with a phone. What you can do is build a useful picture of your street: when it is loud, which source causes it, and whether the pattern is steady or driven by a few events. Use the same device and the same position every time so the comparison is fair.
+    </p>
+    <ol class="list-decimal pl-5 mt-3 space-y-3 text-sm text-slate-300">
+      <li>
+        <strong>Choose the position that matches your question.</strong> Hold the device just outside an open window, away from your body and walls, to approximate a facade reading. To understand what you hear while sleeping, measure beside the bed with the window as you normally leave it. Record which position you used.
+      </li>
+      <li>
+        <strong>Use A-weighting and an averaged reading.</strong> Run the site's <a class="underline underline-offset-4" href="/#measure">live decibel meter</a> for 30&ndash;60 seconds and note the average rather than the fastest number. A <a class="underline underline-offset-4" href="/background-noise-test/">background noise test</a> establishes the quiet baseline before traffic starts.
+      </li>
+      <li>
+        <strong>Sample the periods that matter.</strong> Take readings on a weekday daytime, in the evening and late at night, and repeat at a weekend. Note the time, duration and sources you hear: buses, a steady motorway hum, freight trains, aircraft, ventilation or music.
+      </li>
+      <li>
+        <strong>Record peaks as well as averages.</strong> A reading that swings from 42 to 72 dBA tells you something different from a steady 55 dBA. Note heavy goods vehicles, sirens or flyovers, because events drive averaged indicators up and often disturb sleep.
+      </li>
+      <li>
+        <strong>Treat the numbers as estimates.</strong> Consumer microphones vary in sensitivity and cannot match a calibrated Class 1 or Class 2 sound level meter. See our <a class="underline underline-offset-4" href="/accuracy/">accuracy guide</a>, <a class="underline underline-offset-4" href="/phone-decibel-meter/">phone decibel meter guide</a> and <a class="underline underline-offset-4" href="/methodology/">methodology page</a> for the limits.
+      </li>
+    </ol>
+
+    <h3 class="text-white font-semibold mt-5">Quick checklist for a street-noise log</h3>
+    <ul class="list-disc pl-5 mt-2 space-y-1 text-sm text-slate-300">
+      <li>Date, start and end time, and how long each sample ran</li>
+      <li>Device, browser and position (outside facade, open window, bedroom)</li>
+      <li>Average reading and highest reading for each sample</li>
+      <li>Main sources heard and roughly how often they occurred</li>
+      <li>Any change in conditions: windows open or closed, wind, rain, traffic incident</li>
+    </ul>
+
+    <h2 class="text-white font-semibold mt-6">When the readings look high: what to do next</h2>
+    <p class="mt-2">
+      First separate a real exposure problem from a measurement artefact. Wind on the microphone, a cupped hand or standing beside a reflective wall can all inflate a reading. Repeat the sample on another day with the device held still. If the pattern holds and noise is disturbing sleep or conversation, the next steps are practical.
+    </p>
+    <ul class="list-disc pl-5 mt-3 space-y-2 text-sm text-slate-300">
+      <li><strong>Check the official map and local rules.</strong> Many EU cities, regions and national authorities publish strategic noise maps and action plans. Local ordinances set quiet hours and limits, and the plan usually names the authority responsible for roads, rail or airports. Your dated log is useful when you contact them.</li>
+      <li><strong>Reduce your own exposure where you can.</strong> NIOSH advises reducing time in noisy areas, taking breaks and wearing hearing protection correctly when noise cannot be avoided. Moving a bed away from the loudest wall or closing windows during the worst hours may help; the bigger fixes are source and route measures that authorities and operators control.</li>
+      <li><strong>Report a specific source.</strong> For a venue, fixed plant, construction site or poorly maintained vehicle, note the exact location and times. Noise complaints are usually handled by the local environmental health or noise-control office.</li>
+      <li><strong>Do not treat a phone reading as proof of a legal breach.</strong> Enforcement needs calibrated instruments and the method set in the local regulation. A phone can show something is worth investigating, not establish compliance.</li>
+    </ul>
+    <p class="mt-2">
+      Workplace noise is separate: OSHA sets a permissible exposure limit of 90 dBA over eight hours and an action level of 85 dBA, while NIOSH recommends an exposure limit of 85 dBA over eight hours. Our <a class="underline underline-offset-4" href="/noise-limits/">noise limits guide</a> compares those frameworks.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Troubleshooting: why your meter disagrees with the noise map</h2>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">What you see</th>
+            <th class="p-3 border-b border-slate-700">Likely reason</th>
+            <th class="p-3 border-b border-slate-700">What to do</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr>
+            <td class="p-3">Meter reads 40&ndash;45 dBA at night, map says 55+ Lnight</td>
+            <td class="p-3">The map is an annual facade average; your reading is one moment at a different position</td>
+            <td class="p-3">Compare repeated samples at the facade and check when the map was produced</td>
+          </tr>
+          <tr>
+            <td class="p-3">Readings jump wildly between neighbours' phones</td>
+            <td class="p-3">Different microphone sensitivity and automatic gain</td>
+            <td class="p-3">Compare changes over time on one device, not absolute values across devices</td>
+          </tr>
+          <tr>
+            <td class="p-3">Windy balcony gives unstable high readings</td>
+            <td class="p-3">Wind noise on the microphone capsule</td>
+            <td class="p-3">Shield the microphone or measure indoors; note the conditions</td>
+          </tr>
+          <tr>
+            <td class="p-3">Low rumble is barely visible in the number</td>
+            <td class="p-3">A-weighting suppresses low frequencies; the event may still be annoying</td>
+            <td class="p-3">Note the source and timing; use a C-weighted or spectrum view for investigation</td>
+          </tr>
+          <tr>
+            <td class="p-3">Quiet average but you keep waking</td>
+            <td class="p-3">Individual peaks matter more than the mean for sleep disturbance</td>
+            <td class="p-3">Log the loud events and their times, and report the pattern</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="text-white font-semibold mt-6">Frequently asked questions</h2>
+    <h3 class="text-white font-semibold mt-4">Is 53 dB loud for a city?</h3>
+    <p class="mt-1">
+      As an annual day-evening-night average, 53 dB Lden is the level above which the WHO strongly recommends reducing road traffic noise. A single reading is not the same as that annual average.
+    </p>
+    <h3 class="text-white font-semibold mt-4">What is the difference between Lden and Lnight?</h3>
+    <p class="mt-1">
+      Lden is a 24-hour annual average with a 5 dB evening penalty and a 10 dB night penalty. Lnight covers the night period only. Both are measured outdoors at the most exposed facade.
+    </p>
+    <h3 class="text-white font-semibold mt-4">Can a phone or browser meter check my street noise?</h3>
+    <p class="mt-1">
+      It can track how noise changes on your street, but phone microphones vary in sensitivity and often underestimate bass. It cannot replace a calibrated meter or official map for enforcement.
+    </p>
+    <h3 class="text-white font-semibold mt-4">Which weighting should I use for traffic or aircraft noise?</h3>
+    <p class="mt-1">
+      Use dBA, because the WHO values and the EU Lden and Lnight indicators are A-weighted. Switch to dBC only for a specific bass investigation.
+    </p>
+    <h3 class="text-white font-semibold mt-4">Do the WHO guideline values apply as law?</h3>
+    <p class="mt-1">
+      No. They are health-based recommendations, not legal limits. The EU Directive requires noise mapping and action plans but leaves limit values to national and local authorities.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Sources and verification</h2>
+    <p class="mt-2">
+      <strong>Last verified: 18 December 2026.</strong> This guide is an explainer based on the official guidance and published documents listed below. It is not a noise assessment for any specific address, and browser or phone readings are estimates rather than calibrated measurements.
+    </p>
+    <ul class="list-disc pl-5 mt-2 space-y-2 text-sm text-slate-300">
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.who.int/europe/publications/i/item/9789289053563" target="_blank" rel="noopener">WHO Regional Office for Europe &mdash; Environmental noise guidelines for the European Region (2019)</a>
+        and the accompanying <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://iris.who.int/server/api/core/bitstreams/f53c45ba-11d3-4502-a424-c1cf49f5a053/content" target="_blank" rel="noopener">full guideline PDF</a> (guideline values, Lden and Lnight definitions, exposure estimates; accessed 18 December 2026).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.cdc.gov/niosh/noise/about/noise.html" target="_blank" rel="noopener">CDC / NIOSH &mdash; Noise and Hearing Loss</a>
+        (85 dBA recommended exposure limit, 3 dB exchange rate, everyday sound examples; accessed 18 December 2026).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.95" target="_blank" rel="noopener">OSHA &mdash; 29 CFR 1910.95 Occupational noise exposure</a>
+        (permissible exposure limits, action level; accessed 18 December 2026).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://environment.ec.europa.eu/topics/noise/environmental-noise-directive_en" target="_blank" rel="noopener">European Commission &mdash; Environmental Noise Directive</a>
+        (mapping thresholds, five-year cycle, no EU limit values; accessed 18 December 2026).
+      </li>
+    </ul>
+
+    <p class="mt-6 flex flex-wrap gap-3">
+      <a class="btn-primary focus-ring text-sm" href="/#measure">Check your street noise &#8594;</a>
+      <a class="btn-secondary focus-ring text-sm" href="/background-noise-test/">Run a background noise test &#8594;</a>
+      <a class="btn-secondary focus-ring text-sm" href="/guides/">All sound guides &#8594;</a>
+    </p>
+  </Article>
+</Layout>
