@@ -1,0 +1,316 @@
+---
+import Layout from '../../components/Layout.astro';
+import Article from '../../components/Article.astro';
+import { getDict } from '../../i18n/dictionaries';
+import { SITE, articleJsonLd, breadcrumbJsonLd, faqJsonLd } from '../../lib/seo';
+
+const dict = getDict('en');
+const title = 'NRR vs SNR: How Much Do Earplugs Reduce Noise?';
+const description =
+  'NRR and SNR are lab ratings, not guarantees. See how much earplugs and earmuffs really cut noise, with OSHA and HSE methods, worked examples and fit checks.';
+const url = `${SITE}/nrr-vs-snr/`;
+
+const faq = [
+  {
+    q: 'What does NRR 33 mean on earplugs?',
+    a: 'It is the Noise Reduction Rating on the package, a laboratory-derived estimate of attenuation. Under OSHA\u2019s A-weighted method you subtract 7 dB from the NRR before applying it, so an NRR 33 protector is credited with 26 dB, and less again if a 50% safety factor is used.',
+  },
+  {
+    q: 'Is a higher NRR always better?',
+    a: 'No. NIOSH advises aiming for just enough reduction to bring exposure into the 75\u201385 dBA range and warns against overprotection, because wearers may struggle to hear speech and warnings and then remove the protector. UK HSE guidance says protectors that reduce the level at the ear below 70 dB should be avoided.',
+  },
+  {
+    q: 'Is SNR the same as NRR?',
+    a: 'Both are single-number laboratory ratings, but from different systems. NRR is the US packaging rating described by OSHA and EPA labelling rules; SNR is the Single Number Rating that UK HSE guidance pairs with noise levels. Use the rating on the product with the guidance for that market.',
+  },
+  {
+    q: 'Does wearing earplugs and earmuffs together double the protection?',
+    a: 'No. OSHA estimates dual protection by taking the higher-rated protector, subtracting 7 dB for A-weighted data, then adding 5 dB for the second protector. NIOSH recommends double protection for exposures of 100 dBA or more or for impulse noise.',
+  },
+];
+
+const jsonLd = [
+  articleJsonLd({
+    headline: title,
+    description,
+    url,
+    inLanguage: 'en',
+    dateModified: '2026-12-19',
+    speakableSelectors: ['#short-answer', '#key-facts'],
+  }),
+  faqJsonLd(faq),
+  breadcrumbJsonLd([
+    { name: 'Home', url: `${SITE}/` },
+    { name: 'Guides', url: `${SITE}/guides/` },
+    { name: 'NRR vs SNR', url },
+  ]),
+];
+---
+
+<Layout
+  locale="en"
+  dict={dict}
+  title={`${title} | Real Decibel Meter`}
+  description={description}
+  path="/nrr-vs-snr/"
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <Article
+    title={title}
+    intro="Hearing protector packages carry one bold number: NRR 33, SNR 27, and so on. It looks like a promise of decibels removed, yet both ratings are laboratory summaries, and fit changes what reaches your ear. Here is what they mean, how OSHA and UK HSE guidance turn them into realistic estimates, and how to choose protection that is neither too little nor more than you need."
+    reviewed="2026-12-19"
+    breadcrumb={[
+      { name: 'Home', href: '/' },
+      { name: 'Guides', href: '/guides/' },
+      { name: 'NRR vs SNR', href: '/nrr-vs-snr/' },
+    ]}
+    shortAnswer="NRR and SNR are single-number laboratory ratings on hearing protector packaging: NRR is the US label rating, and SNR is the single number rating used in UK guidance. Neither guarantees what your ears receive. Under OSHA's A-weighted method, subtract 7 dB from the NRR before applying it (an NRR 25 plug is credited with 18 dB), and safety assessments often apply a 50% factor on top. NIOSH says most workers need 10 dB or less to reach 75–85 dBA; fit decides how well protection works."
+    keyFacts={[
+      'NRR is a laboratory-derived attenuation estimate printed on US hearing protector packaging.',
+      'With A-weighted readings, OSHA subtracts 7 dB from the NRR before subtracting it from exposure.',
+      'NIOSH: most workers need 10 dB or less; aim to bring exposure to 75–85 dBA.',
+      'UK HSE warns against reducing the level at the ear below 70 dB as overprotection.',
+      'Individual fit testing (a Personal Attenuation Rating) is the best check of real-world protection.',
+    ]}
+  >
+    <h2 class="text-white font-semibold">What NRR and SNR measure</h2>
+    <p class="mt-2">
+      Both ratings compress laboratory attenuation tests into one figure so buyers can compare protectors. Both describe how a protector performs in a controlled test, not how quiet your ears will be at the end of a shift.
+    </p>
+    <p class="mt-2">
+      <strong>NRR (Noise Reduction Rating)</strong> is the number on hearing protector packaging in the United States. OSHA's Technical Manual calls it a laboratory-derived estimate of attenuation, and US EPA rules require manufacturers to show it. NIOSH cautions that it often does not reflect the protection an individual worker actually receives.
+    </p>
+    <p class="mt-2">
+      <strong>SNR (Single Number Rating)</strong> is the comparable figure used in UK guidance. The Health and Safety Executive (HSE) pairs SNR values with noise levels in its selection table. The two ratings come from different labelling and calculation systems, so use the rating on the product with the official guidance for that market rather than converting between them.
+    </p>
+    <p class="mt-2">
+      Neither number belongs to your ear. It summarises a seal measured under test conditions, which depends on insertion depth, canal shape, jaw movement, hair, eyewear and whether the protector stays in place. Every estimate below is a guide, not a guarantee.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">How to turn an NRR into a realistic estimate</h2>
+    <p class="mt-2">
+      OSHA's noise standard (29 CFR 1910.95, Appendix B) explains how to estimate exposure under a protector from its NRR. With a C-weighted measurement, subtract the NRR directly. With an A-weighted level &mdash; the reading most sound level meters and surveys give &mdash; first subtract 7 dB from the NRR, then subtract the remainder from the measured level. Our <a class="underline underline-offset-4" href="/db-vs-dba/">dB vs dBA explainer</a> covers why A-weighting is the usual survey choice.
+    </p>
+    <p class="mt-2">
+      OSHA's worked example: a worker averaging 98 dBA over the shift, wearing protectors rated NRR 25, has an estimated A-weighted level of 98 &minus; (25 &minus; 7) = 80 dBA at the ear. The protector is credited with 18 dB, not the 25 dB printed on the box.
+    </p>
+    <p class="mt-2">
+      OSHA's Technical Manual (Appendix F) adds a 50% safety factor that many evaluations apply for workplace conditions: 98 &minus; [(25 &minus; 7) &times; 0.5] = 89 dBA. NIOSH has also previously recommended derating the NRR, and now points to fit testing as the best confirmation of real protection.
+    </p>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <caption class="sr-only">Illustrative protected exposure estimates using OSHA's A-weighted NRR method</caption>
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">Measured A-weighted level</th>
+            <th class="p-3 border-b border-slate-700">NRR 22 (estimate)</th>
+            <th class="p-3 border-b border-slate-700">NRR 30 (estimate)</th>
+            <th class="p-3 border-b border-slate-700">NRR 33 (estimate)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr>
+            <td class="p-3 font-mono">95 dBA</td>
+            <td class="p-3 font-mono">80 dBA</td>
+            <td class="p-3 font-mono">72 dBA</td>
+            <td class="p-3 font-mono">69 dBA</td>
+          </tr>
+          <tr>
+            <td class="p-3 font-mono">100 dBA</td>
+            <td class="p-3 font-mono">85 dBA</td>
+            <td class="p-3 font-mono">77 dBA</td>
+            <td class="p-3 font-mono">74 dBA</td>
+          </tr>
+          <tr>
+            <td class="p-3 font-mono">105 dBA</td>
+            <td class="p-3 font-mono">90 dBA</td>
+            <td class="p-3 font-mono">82 dBA</td>
+            <td class="p-3 font-mono">79 dBA</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-2 text-xs" style="color:var(--muted)">
+      Arithmetic examples only: measured level &minus; (NRR &minus; 7 dB), with no 50% safety factor. They assume a good fit and illustrate the OSHA method, not measured results for any specific product. Read the table as a range: the same plug can deliver less for another person whose canal shape or insertion habits differ.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">How SNR is used in UK guidance</h2>
+    <p class="mt-2">
+      UK HSE guidance matches the A-weighted noise level of the task to an SNR band. HSE describes the table below as an indication of the protector factor likely to suit that level, not a substitute for standardised calculation methods, and notes that it is not suitable where noise has significant low-frequency components &mdash; press shops, generators, plant rooms or punch presses, for example.
+    </p>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <caption class="sr-only">HSE indication of suitable SNR for an A-weighted noise level</caption>
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">A-weighted noise level (dB)</th>
+            <th class="p-3 border-b border-slate-700">Select a protector with this SNR</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr>
+            <td class="p-3 font-mono">85 to 90</td>
+            <td class="p-3 font-mono">20 or less</td>
+          </tr>
+          <tr>
+            <td class="p-3 font-mono">90 to 95</td>
+            <td class="p-3 font-mono">20 to 30</td>
+          </tr>
+          <tr>
+            <td class="p-3 font-mono">95 to 100</td>
+            <td class="p-3 font-mono">25 to 35</td>
+          </tr>
+          <tr>
+            <td class="p-3 font-mono">100 to 105</td>
+            <td class="p-3 font-mono">30 or more</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3">
+      UK advice aims at least to bring the level at the ear below 85 dB while avoiding overprotection. HSE says protectors that reduce the level at the ear below 70 dB should be avoided, because wearers may struggle to hear speech and warning signals, feel isolated, and end up removing the protector.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Why the label number overstates real-world protection</h2>
+    <p class="mt-2">
+      Four everyday factors shrink the protection actually delivered:
+    </p>
+    <ul class="list-disc pl-5 mt-3 space-y-2 text-sm text-slate-300">
+      <li><strong>Laboratory fit versus real fit.</strong> Ratings come from controlled tests, and NIOSH notes that laboratory donning is not representative of how workers insert protectors in the field.</li>
+      <li><strong>Weighting and safety factors.</strong> The 7 dB A-weighting correction and the 50% safety factor both reduce the attenuation credited to the label.</li>
+      <li><strong>Protectors come off.</strong> HSE notes that removing protection for only a few minutes considerably lowers the protection received over that time.</li>
+      <li><strong>Broken seals.</strong> HSE lists long hair, woolly hats, spectacles and earrings as interference; earmuff cushions must be undamaged, headbands taut and compressible plugs soft and clean.</li>
+    </ul>
+    <p class="mt-2">
+      Fit testing closes much of the gap. A fit test produces a Personal Attenuation Rating (PAR), an estimate of the reduction one worker gets; NIOSH explains that protected exposure is estimated by subtracting the PAR from the measured exposure. Without fit testing, a practical check is to count out loud while slowly cupping and uncupping your hands over your ears &mdash; with a good seal, your voice should sound about the same either way. NIOSH also notes that active noise cancellation should not be treated as hearing protection unless the product is labelled with an NRR.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Earplugs, earmuffs or both?</h2>
+    <p class="mt-2">
+      NIOSH describes three main families: earplugs, which may be formable foam, pre-formed or custom-moulded; earmuffs, which surround the outer ear on a headband or hardhat mount; and canal caps, which cover the canal entrance on a light band. Special versions add flat attenuation for music, level-dependent designs that pass quiet sounds while blocking loud ones, or built-in communication headsets. NIOSH notes earplugs are often more comfortable for long wear or hot spaces, while earmuffs are often easier to fit but can clash with hardhats, respirators, eyewear or confined spaces.
+    </p>
+    <p class="mt-2">
+      Wearing both is sometimes called double protection, but it does not double the decibels removed. OSHA estimates dual protection by taking the higher-rated protector, subtracting 7 dB for A-weighted data, then adding 5 dB for the second protector &mdash; only about 5 dB extra. NIOSH recommends double protection for exposures of 100 dBA or more or for impulse noise.
+    </p>
+    <p class="mt-2">
+      NIOSH also suggests weighing five practical factors: comfort, compatibility with other safety gear, convenience, communication needs and cost.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">A practical checklist for choosing protection</h2>
+    <ol class="list-decimal pl-5 mt-3 space-y-3 text-sm text-slate-300">
+      <li>
+        <strong>Measure the noise first.</strong> Run the <a class="underline underline-offset-4" href="/#measure">live decibel meter</a> on slow response for 30&ndash;60 seconds where you work and note the average and exposure time. The <a class="underline underline-offset-4" href="/how-to-use/">how-to-use guide</a> covers placement; the <a class="underline underline-offset-4" href="/accuracy/">accuracy guide</a> explains browser and phone limits.
+      </li>
+      <li>
+        <strong>Match the rating to the level and the market.</strong> Use the NRR method for NRR-labelled products and the HSE SNR table for SNR-labelled products. NIOSH says most workers need 10 dB or less; aim for 75&ndash;85 dBA at the ear and avoid going below 70 dB.
+      </li>
+      <li>
+        <strong>Pick a style you will wear.</strong> Weigh comfort, compatibility with eye or head protection, and whether the noise is steady or intermittent.
+      </li>
+      <li>
+        <strong>Fit it deliberately and check the seal.</strong> Insert plugs as instructed; centre earmuff cushions clear of hair, hats, spectacle arms and earrings; use the cup-and-uncup check and ask for a fit test where available.
+      </li>
+      <li>
+        <strong>Keep it on for the whole noisy period.</strong> Removing protection for a few minutes sharply reduces the benefit over that time.
+      </li>
+    </ol>
+
+    <h2 class="text-white font-semibold mt-6">Troubleshooting common protection problems</h2>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <caption class="sr-only">Common hearing protector problems and fixes</caption>
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">What you notice</th>
+            <th class="p-3 border-b border-slate-700">Likely reason</th>
+            <th class="p-3 border-b border-slate-700">What to try</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr>
+            <td class="p-3">Plugs still leave the noise loud</td>
+            <td class="p-3">Shallow insertion or a leak around the plug</td>
+            <td class="p-3">Roll and insert foam plugs fully; try another size or style; request a fit test</td>
+          </tr>
+          <tr>
+            <td class="p-3">Earmuffs feel loose near the arms of glasses</td>
+            <td class="p-3">Spectacle arms, hair or a hat break the cushion seal</td>
+            <td class="p-3">Clear the seal area; try earplugs; check cushions and headband tension</td>
+          </tr>
+          <tr>
+            <td class="p-3">You still hear people talking</td>
+            <td class="p-3">Normal for flat-attenuation or level-dependent designs</td>
+            <td class="p-3">Check the rating matches your measured level; add double protection at 100 dBA or more</td>
+          </tr>
+          <tr>
+            <td class="p-3">You feel cut off and keep taking them out</td>
+            <td class="p-3">Possible overprotection below 70 dB at the ear</td>
+            <td class="p-3">Choose a lower-rated protector suited to the noise level</td>
+          </tr>
+          <tr>
+            <td class="p-3">Noise-cancelling earbuds have no NRR label</td>
+            <td class="p-3">NIOSH does not count active noise cancellation as hearing protection unless labelled</td>
+            <td class="p-3">Use a rated protector for hazardous noise</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="text-white font-semibold mt-6">Frequently asked questions</h2>
+    <h3 class="text-white font-semibold mt-4">What does NRR 33 mean on earplugs?</h3>
+    <p class="mt-1">
+      It is the Noise Reduction Rating on the package, a laboratory-derived estimate of attenuation. Under OSHA's A-weighted method you subtract 7 dB from the NRR before applying it, so an NRR 33 protector is credited with 26 dB, and less again if a 50% safety factor is used.
+    </p>
+    <h3 class="text-white font-semibold mt-4">Is a higher NRR always better?</h3>
+    <p class="mt-1">
+      No. NIOSH advises aiming for just enough reduction to bring exposure into the 75&ndash;85 dBA range and warns against overprotection, because wearers may struggle to hear speech and warnings and then remove the protector. UK HSE guidance says protectors that reduce the level at the ear below 70 dB should be avoided.
+    </p>
+    <h3 class="text-white font-semibold mt-4">Is SNR the same as NRR?</h3>
+    <p class="mt-1">
+      Both are single-number laboratory ratings, but from different systems. NRR is the US packaging rating described by OSHA and EPA labelling rules; SNR is the Single Number Rating that UK HSE guidance pairs with noise levels. Use the rating on the product with the guidance for that market.
+    </p>
+    <h3 class="text-white font-semibold mt-4">Does wearing earplugs and earmuffs together double the protection?</h3>
+    <p class="mt-1">
+      No. OSHA estimates dual protection by taking the higher-rated protector, subtracting 7 dB for A-weighted data, then adding 5 dB for the second protector. NIOSH recommends double protection for exposures of 100 dBA or more or for impulse noise.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Sources and verification</h2>
+    <p class="mt-2">
+      <strong>Last verified: 19 December 2026.</strong> This explainer is based on the official guidance listed below. It is not a workplace compliance assessment or medical advice; workplace product selection and exposure controls should follow the applicable regulation and the manufacturer's instructions.
+    </p>
+    <ul class="list-disc pl-5 mt-2 space-y-2 text-sm text-slate-300">
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.95AppB" target="_blank" rel="noopener">OSHA &mdash; 29 CFR 1910.95 Appendix B: Methods for Estimating the Adequacy of Hearing Protector Attenuation</a>
+        (NRR definition, C-weighted and A-weighted methods, 7 dB subtraction; accessed 19 December 2026).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.osha.gov/otm/section-3-health-hazards/chapter-5" target="_blank" rel="noopener">OSHA Technical Manual, Section III Chapter 5 &mdash; Noise, Appendix F: Noise Reduction Rating</a>
+        (laboratory-derived estimate, 50% safety factor and worked example, dual-protection method; accessed 19 December 2026).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.cdc.gov/niosh/noise/prevent/ppe.html" target="_blank" rel="noopener">CDC / NIOSH &mdash; Preventing Occupational Noise-Induced Hearing Loss: Provide Hearing Protection</a>
+        (NRR limits and derating, fit testing and PAR, 10 dB typical need, 75&ndash;85 dBA target, double protection at 100 dBA or more, ANC note, fit check, protector types, five Cs; accessed 19 December 2026).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.cdc.gov/niosh/noise/about/noise.html" target="_blank" rel="noopener">CDC / NIOSH &mdash; Noise-Induced Hearing Loss</a>
+        (85 dBA recommended exposure limit, warning signs; accessed 19 December 2026).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.hse.gov.uk/noise/hearingprotection.htm" target="_blank" rel="noopener">UK Health and Safety Executive &mdash; Hearing protection</a>
+        (SNR selection table, avoiding overprotection below 70 dB at the ear, fit interference and maintenance; accessed 19 December 2026).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.osha.gov/noise" target="_blank" rel="noopener">OSHA &mdash; Occupational Noise Exposure</a>
+        (85 dBA hearing-conservation action level, 3-feet voice check, noise controls; accessed 19 December 2026).
+      </li>
+    </ul>
+
+    <p class="mt-6 flex flex-wrap gap-3">
+      <a class="btn-primary focus-ring text-sm" href="/#measure">Measure your noise level &#8594;</a>
+      <a class="btn-secondary focus-ring text-sm" href="/noise-limits/">Compare noise limits &#8594;</a>
+      <a class="btn-secondary focus-ring text-sm" href="/noise-exposure/">Noise exposure guide &#8594;</a>
+      <a class="btn-secondary focus-ring text-sm" href="/guides/">All sound guides &#8594;</a>
+    </p>
+  </Article>
+</Layout>
