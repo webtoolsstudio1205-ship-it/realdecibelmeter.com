@@ -1,0 +1,330 @@
+---
+import Layout from '../../components/Layout.astro';
+import Article from '../../components/Article.astro';
+import { getDict } from '../../i18n/dictionaries';
+import { SITE, articleJsonLd, breadcrumbJsonLd, faqJsonLd } from '../../lib/seo';
+
+const dict = getDict('en');
+const title = 'How Sound Drops With Distance: The Inverse Square Law';
+const description =
+  'Why sound falls about 6 dB each time you double the distance, when the inverse square law holds, and why indoor readings drop less than the maths predicts.';
+const url = `${SITE}/inverse-square-law-sound/`;
+
+const faq = [
+  {
+    q: 'How much does sound drop per doubling of distance?',
+    a: 'About 6 dB for a point source in a free field: 90 dB at 1 m becomes about 84 dB at 2 m and 78 dB at 4 m. Indoors the drop is usually smaller because reflections add sound. A long line source such as a loudspeaker array or a rail corridor falls about 3 dB per doubling.',
+  },
+  {
+    q: 'Why is it 6 dB per doubling and not 3 dB?',
+    a: 'Doubling the distance from a point source spreads the same power over four times the area, and 10 log10(4) = 6.02 dB. The 3 dB figure applies when sound power is doubled or halved, or when moving away from a line source, whose cylindrical wavefront doubles in area rather than quadrupling.',
+  },
+  {
+    q: 'Does A-weighting change the distance rule?',
+    a: 'The spreading loss is geometric and applies at every frequency, so it does not depend on weighting. A-weighting changes the overall reading, so compare like with like. OSHA states the free-field rule on the Z scale; for steady broadband noise an A-weighted meter normally falls at a similar rate.',
+  },
+  {
+    q: 'Why does my meter barely drop when I step back indoors?',
+    a: 'Beyond the critical distance, where direct and reflected sound are equally loud, the reverberant field dominates and the level is roughly uniform through the room. A background noise floor can hide the fall as well. Measure close to the source to confirm it is louder, and with the source off to see the background.',
+  },
+  {
+    q: 'How far can a sound be heard?',
+    a: 'There is no fixed distance. Sound becomes hard to hear once its level falls to the background noise, which is low in a quiet bedroom and high beside a road. Starting level, frequency, ground, obstacles and weather all matter; the inverse square law only describes the fall before that point.',
+  },
+];
+
+const jsonLd = [
+  articleJsonLd({
+    headline: title,
+    description,
+    url,
+    inLanguage: 'en',
+    datePublished: '2026-12-20',
+    dateModified: '2026-12-20',
+    speakableSelectors: ['#short-answer', '#key-facts'],
+  }),
+  faqJsonLd(faq),
+  breadcrumbJsonLd([
+    { name: 'Home', url: `${SITE}/` },
+    { name: 'Guides', url: `${SITE}/guides/` },
+    { name: 'Inverse Square Law for Sound', url },
+  ]),
+];
+---
+
+<Layout
+  locale="en"
+  dict={dict}
+  title={`${title} | Real Decibel Meter`}
+  description={description}
+  path="/inverse-square-law-sound/"
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <Article
+    title={title}
+    intro="Step away from a noisy lawn mower and the roar fades to a hum. That fall-off is the inverse square law: sound spreads over a growing area, so a point source in open air loses about 6 dB each time you double your distance. Indoors the drop is smaller, and beside a long line of traffic it is nearer 3 dB. Here is how the rule works, how to estimate levels at a distance, and when it fails."
+    reviewed="2026-12-20"
+    breadcrumb={[
+      { name: 'Home', href: '/' },
+      { name: 'Guides', href: '/guides/' },
+      { name: 'Inverse Square Law for Sound', href: '/inverse-square-law-sound/' },
+    ]}
+    shortAnswer="In a free field, the sound pressure level from a point source falls about 6 dB each time you double your distance from it: 90 dB at 1 m becomes roughly 84 dB at 2 m and 78 dB at 4 m, because intensity spreads over four times the area. Ten times the distance removes about 20 dB. Indoors, reflections make levels fall by less than 6 dB per doubling; a long line source falls about 3 dB per doubling."
+    keyFacts={[
+      'Sound intensity follows an inverse square law: double the distance, quarter the intensity.',
+      'In a free field, point-source levels fall 6 dB per doubling of distance, or about 20 dB per tenfold increase.',
+      'Reflections and reverberation make indoor levels fall more slowly.',
+      'Line sources such as loudspeaker arrays fall about 3 dB per doubling.',
+      'Always quote the measurement distance with a sound level.',
+    ]}
+  >
+    <h2 class="text-white font-semibold">What the inverse square law says about sound</h2>
+    <p class="mt-2">
+      A source radiates acoustic power outward. In open space, that power passes through an imaginary sphere of area 4&pi;r&sup2;. Double the distance r and the same power is spread over four times the area, so intensity falls to one quarter &mdash; a drop of about 6 dB (6.02 dB precisely). Sound pressure halves over the same step, which is why the rule is also called an inverse-proportional law for pressure.
+    </p>
+    <p class="mt-2">
+      Moving from distance d1 to d2 in a free field gives L2 = L1 + 20 &times; log10(d1 / d2). OSHA&rsquo;s noise manual states the same rule for a point source in a free field on the unweighted (Z) scale: 90 dB at 1 m becomes 84 dB at 2 m and 78 dB at 4 m, in any distance unit. A level quoted without a distance is hard to interpret; <a class="underline underline-offset-4" href="/how-to-use/">measuring sound levels</a> means noting the distance and weighting alongside the number.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">How sound level falls with distance: a quick table</h2>
+    <p class="mt-2">
+      The table applies the free-field rule to a steady point source. The last column is arithmetic from an illustrative 90 dB at 1 m, not a measurement of any product.
+    </p>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <caption class="sr-only">Free-field sound pressure level for a point source falling 6 dB per doubling of distance</caption>
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">Distance from source</th>
+            <th class="p-3 border-b border-slate-700">Compared with 1 m</th>
+            <th class="p-3 border-b border-slate-700">Change in level</th>
+            <th class="p-3 border-b border-slate-700">Example starting at 90 dB</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr>
+            <td class="p-3 font-mono">1 m</td>
+            <td class="p-3 font-mono">1&times;</td>
+            <td class="p-3 font-mono">0 dB</td>
+            <td class="p-3 font-mono">90 dB</td>
+          </tr>
+          <tr>
+            <td class="p-3 font-mono">2 m</td>
+            <td class="p-3 font-mono">2&times;</td>
+            <td class="p-3 font-mono">&minus;6 dB</td>
+            <td class="p-3 font-mono">84 dB</td>
+          </tr>
+          <tr>
+            <td class="p-3 font-mono">4 m</td>
+            <td class="p-3 font-mono">4&times;</td>
+            <td class="p-3 font-mono">&minus;12 dB</td>
+            <td class="p-3 font-mono">78 dB</td>
+          </tr>
+          <tr>
+            <td class="p-3 font-mono">8 m</td>
+            <td class="p-3 font-mono">8&times;</td>
+            <td class="p-3 font-mono">&minus;18 dB</td>
+            <td class="p-3 font-mono">72 dB</td>
+          </tr>
+          <tr>
+            <td class="p-3 font-mono">16 m</td>
+            <td class="p-3 font-mono">16&times;</td>
+            <td class="p-3 font-mono">&minus;24 dB</td>
+            <td class="p-3 font-mono">66 dB</td>
+          </tr>
+          <tr>
+            <td class="p-3 font-mono">32 m</td>
+            <td class="p-3 font-mono">32&times;</td>
+            <td class="p-3 font-mono">&minus;30 dB</td>
+            <td class="p-3 font-mono">60 dB</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-2 text-xs" style="color:var(--muted)">
+      Calculated from the free-field inverse square law for a point source. A-weighted readings of steady broadband noise fall at a similar rate. Not measurements of any specific product.
+    </p>
+    <p class="mt-3">
+      Each row removes another 6 dB; three rows (eight times farther) remove 18 dB, and ten times farther removes about 20 dB. For a distance that is not a neat doubling, use the formula: 88 dB at 2 m becomes 88 &minus; 20 log10(5/2) &asymp; 80 dB at 5 m. OSHA&rsquo;s own example moves an aircraft-engine reading from 120 dBA at 50 ft to about 116 dBA at 80 ft.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Point sources, line sources and the 3 dB case</h2>
+    <p class="mt-2">
+      A line array, rail corridor or other long source can act like a line source when you are close to it relative to its length. It radiates sound in a cylinder rather than a sphere. A cylinder&rsquo;s curved area grows with its radius, not the radius squared, so each doubling of distance only doubles the area and halves intensity &mdash; about 3 dB instead of 6 dB.
+    </p>
+    <p class="mt-2">
+      The 3 dB figure also answers a different question. Two identical machines side by side add about 3 dB at the same distance, and ten add about 10 dB, because multiplying source power is not the same as doubling distance. For a single appliance outdoors, expect about 6 dB per doubling; beside a busy main road or rail line, closer to 3 dB. That geometry shapes <a class="underline underline-offset-4" href="/how-loud-is-a-city/">city traffic, rail and aircraft noise</a>.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Why readings fall less than 6 dB indoors</h2>
+    <p class="mt-2">
+      Walls, ceilings, floors and furniture reflect sound back into the room. OSHA&rsquo;s manual explains that enclosed sound pressure drops by less than 6 dB each time the distance doubles. Far from the source, unless surfaces are very absorbent, reflected sound dominates; this reverberant field has a roughly uniform level, so walking farther buys little quiet.
+    </p>
+    <p class="mt-2">
+      The handover point is the critical distance, where direct and reverberant sound are equally loud. It depends on room size, shape and absorption. Close to a vacuum, blender or <a class="underline underline-offset-4" href="/how-many-decibels-is-an-air-conditioner/">air-conditioner condenser</a> you are in the direct field and levels fall quickly; across a tiled kitchen you may already be in the reverberant field. Outdoors, the ground is a reflector too, and a hard patio or wall can lift readings above the simple prediction.
+    </p>
+    <p class="mt-2">
+      Background noise sets a second limit. If traffic or wind is already at 48 dB at the far end of the garden, the meter cannot show a source falling to 40 dB. Run a <a class="underline underline-offset-4" href="/background-noise-test/">background noise test</a> with the source off to see what is there.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">When the rule breaks down outdoors</h2>
+    <h3 class="text-white font-semibold mt-4">Ground reflections</h3>
+    <p class="mt-1">
+      A reflective surface near the source or receiver adds a reflected path alongside the direct one. Depending on frequency and geometry, the reflection can reinforce or partly cancel the direct sound, pushing measured levels above or below the free-field line. University of New South Wales acoustics notes point out that reflections are often significant whenever the ground is nearby.
+    </p>
+    <h3 class="text-white font-semibold mt-4">Wind and temperature</h3>
+    <p class="mt-1">
+      Sound speed varies with temperature and wind. Wind speed that increases with height bends sound downward toward the ground, and a temperature inversion does the same, while falling temperature with light wind bends rays upward. A distant machine can therefore sound louder downwind or on a still evening, and quieter upwind or on a breezy afternoon, without changing its output.
+    </p>
+    <h3 class="text-white font-semibold mt-4">Source size and direction</h3>
+    <p class="mt-1">
+      The rule assumes a small source radiating equally in all directions. Many real sources are directional: a box-shaped compressor, a mower with its exhaust aimed at you or a wall of chillers radiates unevenly. The further off-axis you move, the more the drop departs from 6 dB per doubling, and barriers such as fences, hedges and buildings interrupt the direct path.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">How to estimate the level at a distance with your meter</h2>
+    <p class="mt-2">
+      A phone or browser meter can give a useful estimate if you treat it as one; microphones are not calibrated instruments, and <a class="underline underline-offset-4" href="/accuracy/">accuracy</a> varies by device.
+    </p>
+    <ol class="list-decimal pl-5 mt-3 space-y-3 text-sm text-slate-300">
+      <li>
+        <strong>Measure close to the source at a known distance.</strong> Open the <a class="underline underline-offset-4" href="/#measure">live decibel meter</a>, keep the device away from your body and point the microphone at the source. Use 1&ndash;2 m for an appliance or 0.5 m for a small hand tool, and write the distance down.
+      </li>
+      <li>
+        <strong>Record the conditions.</strong> Note the weighting (our <a class="underline underline-offset-4" href="/db-vs-dba/">dB vs dBA explainer</a> covers A and C), the duration and whether the reading was steady. OSHA&rsquo;s survey guidance recommends recording the source, distance, A- and C-weighted levels and duration.
+      </li>
+      <li>
+        <strong>Predict a second distance.</strong> Use L2 = L1 + 20 log10(d1/d2), or subtract 6 dB per doubling for quick mental sums. Example: 88 dBA at 2 m predicts 82 dBA at 4 m, 76 dBA at 8 m and 70 dBA at 16 m outdoors.
+      </li>
+      <li>
+        <strong>Measure at the new distance and compare.</strong> If the drop is far from the prediction, suspect reflections, background noise, wind, a barrier or a source larger than the model assumes.
+      </li>
+      <li>
+        <strong>Put the estimate in context.</strong> Compare it with the <a class="underline underline-offset-4" href="/noise-limits/">noise limits</a> page or the <a class="underline underline-offset-4" href="/noise-exposure/">noise exposure guide</a>; one reading at one distance says nothing about exposure time.
+      </li>
+    </ol>
+
+    <h2 class="text-white font-semibold mt-6">Checklist: quoting a sound level that means something</h2>
+    <ul class="list-disc pl-5 mt-3 space-y-2 text-sm text-slate-300">
+      <li>State the distance from the source whenever a single source is measured; ambient background noise is the exception.</li>
+      <li>Say which weighting and response setting was used, and compare like with like.</li>
+      <li>Keep the microphone away from reflecting walls when you want free-field behaviour.</li>
+      <li>Expect about 6 dB per doubling from a point source in open air, about 3 dB from a long line source, and less indoors.</li>
+      <li>Check the background with the source off before blaming the meter, and treat phone readings as estimates, not compliance measurements.</li>
+    </ul>
+
+    <h2 class="text-white font-semibold mt-6">Troubleshooting common distance-estimate problems</h2>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <caption class="sr-only">Common reasons measured sound levels do not match the inverse square law</caption>
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">What you notice</th>
+            <th class="p-3 border-b border-slate-700">Likely reason</th>
+            <th class="p-3 border-b border-slate-700">What to check</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr>
+            <td class="p-3">Moving from 2 m to 4 m cuts only 1&ndash;3 dB indoors</td>
+            <td class="p-3">Reflected sound dominates beyond the critical distance</td>
+            <td class="p-3">Compare with a reading near the source; repeat in a less reflective space if possible</td>
+          </tr>
+          <tr>
+            <td class="p-3">Level barely drops from 8 m to 16 m outdoors</td>
+            <td class="p-3">Background noise or reflections mask the source</td>
+            <td class="p-3">Switch the source off and test background noise; measure when it is quieter</td>
+          </tr>
+          <tr>
+            <td class="p-3">Drop is much larger than 6 dB per doubling</td>
+            <td class="p-3">A barrier in the path, a directional source, or wind and temperature bending sound away</td>
+            <td class="p-3">Re-measure on the same path; note wind direction and obstacles</td>
+          </tr>
+          <tr>
+            <td class="p-3">Reading at 0.5 m is very high and unsteady</td>
+            <td class="p-3">Source size and near-field behaviour; microphone too close</td>
+            <td class="p-3">Move back to 1&ndash;2 m, re-measure and apply the formula from there</td>
+          </tr>
+          <tr>
+            <td class="p-3">Road or rail noise falls more slowly than expected</td>
+            <td class="p-3">Line-source spreading of about 3 dB per doubling, plus building reflections</td>
+            <td class="p-3">Expect nearer 3 dB close to the corridor; measure rather than extrapolate far</td>
+          </tr>
+          <tr>
+            <td class="p-3">Estimate at a neighbour&rsquo;s window disagrees with your meter</td>
+            <td class="p-3">Barriers, reflections and background are not in the model</td>
+            <td class="p-3">Treat it as rough guidance; measure at the actual location if it matters</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="text-white font-semibold mt-6">Frequently asked questions</h2>
+    <h3 class="text-white font-semibold mt-4">How much does sound drop per doubling of distance?</h3>
+    <p class="mt-1">
+      About 6 dB for a point source in a free field: 90 dB at 1 m becomes about 84 dB at 2 m and 78 dB at 4 m. Indoors the drop is usually smaller because reflections add sound. A long line source such as a loudspeaker array or a rail corridor falls about 3 dB per doubling.
+    </p>
+    <h3 class="text-white font-semibold mt-4">Why is it 6 dB per doubling and not 3 dB?</h3>
+    <p class="mt-1">
+      Doubling the distance from a point source spreads the same power over four times the area, and 10 log10(4) = 6.02 dB. The 3 dB figure applies when sound power is doubled or halved, or when moving away from a line source, whose cylindrical wavefront doubles in area rather than quadrupling.
+    </p>
+    <h3 class="text-white font-semibold mt-4">Does A-weighting change the distance rule?</h3>
+    <p class="mt-1">
+      The spreading loss is geometric and applies at every frequency, so it does not depend on weighting. A-weighting changes the overall reading, so compare like with like. OSHA states the free-field rule on the Z scale; for steady broadband noise an A-weighted meter normally falls at a similar rate.
+    </p>
+    <h3 class="text-white font-semibold mt-4">Why does my meter barely drop when I step back indoors?</h3>
+    <p class="mt-1">
+      Beyond the critical distance, where direct and reflected sound are equally loud, the reverberant field dominates and the level is roughly uniform through the room. A background noise floor can hide the fall as well. Measure close to the source to confirm it is louder, and with the source off to see the background.
+    </p>
+    <h3 class="text-white font-semibold mt-4">How far can a sound be heard?</h3>
+    <p class="mt-1">
+      There is no fixed distance. Sound becomes hard to hear once its level falls to the background noise, which is low in a quiet bedroom and high beside a road. Starting level, frequency, ground, obstacles and weather all matter; the inverse square law only describes the fall before that point.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Sources and verification</h2>
+    <p class="mt-2">
+      <strong>Last verified: 20 December 2026.</strong> This explainer is based on the official guidance, university teaching material and reference articles listed below. It is not a noise assessment for any particular property or workplace, and phone or browser readings are estimates rather than calibrated measurements.
+    </p>
+    <ul class="list-disc pl-5 mt-2 space-y-2 text-sm text-slate-300">
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.osha.gov/otm/section-3-health-hazards/chapter-5" target="_blank" rel="noopener">OSHA Technical Manual, Section III Chapter 5 &mdash; Noise, including Appendix B.6: Calculating Sound Pressure Level at a Distance</a>
+        (free-field 6 dB per doubling on the Z scale and the 90 dB example, reflected and reverberant fields, distance formula and worked examples, recording distance and A- and C-weighted levels in surveys; accessed 20 December 2026).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://newt.phys.unsw.edu.au/jw/dB.html" target="_blank" rel="noopener">University of New South Wales (Joe Wolfe) &mdash; What is a decibel?</a>
+        (inverse square law for intensity, 6 dB per doubling and 20 dB per tenfold distance, caveats on non-isotropic sources and reflections from the ground or indoors, 3 dB for a doubling of power; accessed 20 December 2026).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://en.wikipedia.org/wiki/Inverse-square_law" target="_blank" rel="noopener">Wikipedia &mdash; Inverse-square law</a>
+        (intensity inversely proportional to distance squared; about 6.02 dB per doubling of distance; accessed 20 December 2026).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://en.wikipedia.org/wiki/Sound_pressure" target="_blank" rel="noopener">Wikipedia &mdash; Sound pressure</a>
+        (inverse-proportional law for pressure; why the measurement distance should be stated for a single source but not for ambient background; accessed 20 December 2026).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://en.wikipedia.org/wiki/Line_array" target="_blank" rel="noopener">Wikipedia &mdash; Line array</a>
+        (line source propagating cylindrically, with intensity halving for each doubling of distance; accessed 20 December 2026).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://en.wikipedia.org/wiki/Critical_distance" target="_blank" rel="noopener">Wikipedia &mdash; Critical distance</a>
+        (distance at which direct and reverberant sound pressure levels are equal, and what it depends on; accessed 20 December 2026).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://en.wikipedia.org/wiki/Refraction_(sound)" target="_blank" rel="noopener">Wikipedia &mdash; Refraction (sound)</a>
+        (vertical wind-speed and temperature gradients bending sound rays toward or away from the ground; accessed 20 December 2026).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://en.wikipedia.org/wiki/Decibel" target="_blank" rel="noopener">Wikipedia &mdash; Decibel</a>
+        (3 dB as approximately a factor of two in power and 6 dB as a factor of four in power; accessed 20 December 2026).
+      </li>
+    </ul>
+
+    <p class="mt-6 flex flex-wrap gap-3">
+      <a class="btn-primary focus-ring text-sm" href="/#measure">Measure your noise level &#8594;</a>
+      <a class="btn-secondary focus-ring text-sm" href="/db-vs-dba/">dB vs dBA explainer &#8594;</a>
+      <a class="btn-secondary focus-ring text-sm" href="/decibel-chart/">Decibel chart &#8594;</a>
+      <a class="btn-secondary focus-ring text-sm" href="/guides/">All sound guides &#8594;</a>
+    </p>
+  </Article>
+</Layout>

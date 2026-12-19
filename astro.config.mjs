@@ -101,6 +101,7 @@ function sitemapPriority(url) {
       '/speaker-level-matching/',
       '/how-loud-is-a-city/',
       '/nrr-vs-snr/',
+      '/inverse-square-law-sound/',
       '/de/anleitungen/', '/de/kalibrierung/', '/de/genauigkeit/', '/de/dezibel-tabelle/',
       '/de/db-vs-dba/', '/de/mikrofon-funktioniert-nicht/', '/de/handy-dezibel-messen/',
       '/de/schallpegelmesser/', '/de/laerm-messen/', '/de/ton-generator/',
