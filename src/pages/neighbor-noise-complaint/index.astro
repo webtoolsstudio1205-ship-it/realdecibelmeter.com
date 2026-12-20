@@ -1,0 +1,387 @@
+---
+import Layout from '../../components/Layout.astro';
+import Article from '../../components/Article.astro';
+import { getDict } from '../../i18n/dictionaries';
+import { SITE, articleJsonLd, breadcrumbJsonLd, faqJsonLd } from '../../lib/seo';
+
+const dict = getDict('en');
+const title = 'How to Document Neighbor Noise for a Complaint';
+const description =
+  'How to measure and document neighbor noise for a complaint: what to record, how to read a phone meter honestly, and when to contact your council or city.';
+const url = `${SITE}/neighbor-noise-complaint/`;
+
+const faq = [
+  {
+    q: 'Can I use my phone as proof of neighbor noise?',
+    a: 'It can support your log, but one reading is not proof. Phone and browser meters are uncalibrated, and readings vary with the device and microphone position. Treat them as estimates alongside dates, times and impact; authorities rely on their own assessment.',
+  },
+  {
+    q: 'What should I write in a noise diary?',
+    a: 'Date, start and end times, duration, what you heard, where you were, how it affected you, and any meter reading with its background level. Add what you tried. Camden Council says it needs consistent, well-recorded evidence for court action.',
+  },
+  {
+    q: 'How many decibels is too loud for a neighbor?',
+    a: 'There is no single universal number; local rules vary by area, time and noise type. The WHO road-traffic guideline of 53 dB Lden and 45 dB Lnight covers annual averages for health, not complaints, and OSHA\u2019s 85 dBA limit covers workplace hearing over eight hours.',
+  },
+  {
+    q: 'Who do I complain to about neighbor noise?',
+    a: 'In England and Wales, your local council, which can help with loud music, parties and barking dogs. In the US, state and local governments hold the main responsibility, according to the EPA. Rail, aircraft and workplace noise may go elsewhere.',
+  },
+  {
+    q: 'What if the noise only happens at night?',
+    a: 'Log each incident with start and end times and call while it is happening if possible. Camden Council, for example, runs an out-of-hours service and aims to return calls within an hour while noise is ongoing. Check your council\u2019s hours.',
+  },
+];
+
+const jsonLd = [
+  articleJsonLd({
+    headline: title,
+    description,
+    url,
+    inLanguage: 'en',
+    datePublished: '2026-12-21',
+    dateModified: '2026-12-21',
+    speakableSelectors: ['#short-answer', '#key-facts'],
+  }),
+  faqJsonLd(faq),
+  breadcrumbJsonLd([
+    { name: 'Home', url: `${SITE}/` },
+    { name: 'Guides', url: `${SITE}/guides/` },
+    { name: 'Neighbor Noise Complaints', url },
+  ]),
+];
+---
+
+<Layout
+  locale="en"
+  dict={dict}
+  title={`${title} | Real Decibel Meter`}
+  description={description}
+  path="/neighbor-noise-complaint/"
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <Article
+    title={title}
+    intro="A neighbour&rsquo;s bass at midnight, or a dog that barks for hours: when noise drags on, a clear record matters more than one dramatic reading. Here is how to measure the sound from your own home, what to write in a noise diary, and who to send it to."
+    reviewed="2026-12-21"
+    breadcrumb={[
+      { name: 'Home', href: '/' },
+      { name: 'Guides', href: '/guides/' },
+      { name: 'Neighbor Noise Complaints', href: '/neighbor-noise-complaint/' },
+    ]}
+    shortAnswer="Log each incident as it happens: date, start and end time, duration, what the noise was, where you were and how it affected you. Add a dBA reading from the room where you hear it and the background level, and label it as an estimate. Report the pattern to your local council or city noise team, which decides what evidence it needs."
+    keyFacts={[
+      'A dated log of repeated incidents carries more weight than one isolated reading.',
+      'Phone and browser meters are uncalibrated screening tools; label readings as estimates.',
+      'In the US, state and local governments hold the main responsibility for noise issues, according to the EPA.',
+      'In England and Wales, councils can help with loud music, parties and barking dogs.',
+      'OSHA requires a workplace hearing conservation programme at 85 dBA over 8 hours.',
+    ]}
+  >
+    <h2 class="text-white font-semibold">What a noise complaint needs to show</h2>
+    <p class="mt-2">
+      The US EPA defines noise as unwanted or disturbing sound that becomes a problem when it interferes with sleep, conversation or quality of life, and lists sleep disruption, stress, high blood pressure and hearing loss among its effects. That is why a log matters: &ldquo;It kept me awake until 2 a.m. four nights this week&rdquo; says more than one number with no date.
+    </p>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <caption class="sr-only">What a neighbor-noise record should show and where to note it</caption>
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">What to record</th>
+            <th class="p-3 border-b border-slate-700">Why it helps</th>
+            <th class="p-3 border-b border-slate-700">Where to note it</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr>
+            <td class="p-3">Pattern over time</td>
+            <td class="p-3">Distinguishes a one-off from a persistent problem</td>
+            <td class="p-3">Dates, start/end times, duration</td>
+          </tr>
+          <tr>
+            <td class="p-3">The source</td>
+            <td class="p-3">Helps the investigator know what to look for</td>
+            <td class="p-3">e.g. bass from the flat above; a dog barking next door</td>
+          </tr>
+          <tr>
+            <td class="p-3">Effect on you</td>
+            <td class="p-3">Turns &ldquo;it is loud&rdquo; into a concrete disturbance</td>
+            <td class="p-3">Could not sleep, had to move rooms, could not work</td>
+          </tr>
+          <tr>
+            <td class="p-3">Rough loudness</td>
+            <td class="p-3">Compares the noise with your room&rsquo;s normal level</td>
+            <td class="p-3">dBA range from a phone meter plus background level</td>
+          </tr>
+          <tr>
+            <td class="p-3">Steps already taken</td>
+            <td class="p-3">Shows what you tried before escalating</td>
+            <td class="p-3">Dates of conversations, letters or earlier reports</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3">
+      Keep descriptions factual: &ldquo;Heavy bass audible in my bedroom from 23:00&rdquo; is easier to verify than guesses about intent.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">How to measure neighbor noise with a phone or browser meter</h2>
+    <p class="mt-2">
+      A phone or browser meter estimates steady noise well when used carefully, but it is a screening tool, not a certified measurement. Our <a class="underline underline-offset-4" href="/accuracy/">accuracy guide</a> explains where consumer microphones are weakest.
+    </p>
+    <ol class="list-decimal pl-5 mt-3 space-y-3 text-sm text-slate-300">
+      <li>
+        <strong>Measure from where you hear it.</strong> Stay in your own room at ear height, near the window or wall the sound comes through. Remove the phone case, keep the microphone uncovered and point it toward the sound.
+      </li>
+      <li>
+        <strong>Take a background reading first.</strong> With the noise absent, open the <a class="underline underline-offset-4" href="/#measure">live decibel meter</a> for 30 seconds or run the <a class="underline underline-offset-4" href="/background-noise-test/">background noise test</a>. This is your baseline.
+      </li>
+      <li>
+        <strong>Measure during the noise for 30&ndash;60 seconds.</strong> Note the typical range and the highest level, not just one number; if the sound comes in bursts, count them.
+      </li>
+      <li>
+        <strong>Write down the conditions:</strong> date, start and end time, room, windows open or closed, type of sound and roughly how far away the source is.
+      </li>
+      <li>
+        <strong>Label each reading as an estimate</strong>, e.g. &ldquo;38&ndash;46 dBA (phone, uncalibrated), background 31 dBA&rdquo;. Our <a class="underline underline-offset-4" href="/calibration/">calibration guide</a> shows how to check a device against a reference meter.
+      </li>
+    </ol>
+    <p class="mt-3">
+      One reading presented as &ldquo;the decibel level&rdquo; is easy to challenge because phones differ. Several dated readings taken the same way are easier to defend.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">What the numbers mean, and what they do not prove</h2>
+    <p class="mt-2">
+      These figures come from health and workplace bodies. They help describe the noise; they are not local complaint limits.
+    </p>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <caption class="sr-only">Reference sound levels and how to use them in a noise log</caption>
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">Reference</th>
+            <th class="p-3 border-b border-slate-700">What it actually refers to</th>
+            <th class="p-3 border-b border-slate-700">How to use it in your notes</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr>
+            <td class="p-3 font-mono">85 dBA / 8 h</td>
+            <td class="p-3">OSHA hearing conservation level for an 8-hour workplace day; NIOSH recommends staying below 85 dBA</td>
+            <td class="p-3">Context for loud or prolonged noise, not a neighbour-noise standard</td>
+          </tr>
+          <tr>
+            <td class="p-3 font-mono">90 dBA / 8 h</td>
+            <td class="p-3">OSHA permissible exposure limit over an 8-hour workday</td>
+            <td class="p-3">OSHA allows 2 hours at 100 dBA; NIOSH advises under 15 minutes</td>
+          </tr>
+          <tr>
+            <td class="p-3 font-mono">53 dB Lden<br />45 dB Lnight</td>
+            <td class="p-3">WHO road-traffic guideline for the European Region, annual average outdoors at the most exposed facade</td>
+            <td class="p-3">Health context, not a legal complaint threshold</td>
+          </tr>
+          <tr>
+            <td class="p-3 font-mono">Background</td>
+            <td class="p-3">Your room&rsquo;s level when the noise is absent</td>
+            <td class="p-3">Shows how far the noise rises above normal</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3">
+      Neither value is a &ldquo;neighbour noise limit&rdquo;: 85 dBA applies to workers, and the WHO figures are long-term public-health averages. A-weighting also reduces low-frequency sound, so bass can be unbearable at a modest dBA reading; our <a class="underline underline-offset-4" href="/dba-vs-dbc/">dBA vs dBC explainer</a> covers that.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">How to keep a noise log an authority can use</h2>
+    <p class="mt-2">
+      Camden Council&rsquo;s noise team says that when persistent nuisance may go to court, it needs &ldquo;consistent, well-recorded evidence of noise&rdquo;; more evidence and witnesses improve the chance of action. Fill in a simple table as events happen:
+    </p>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <caption class="sr-only">Suggested columns for a noise diary</caption>
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">Column</th>
+            <th class="p-3 border-b border-slate-700">Example entry</th>
+            <th class="p-3 border-b border-slate-700">Tip</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr>
+            <td class="p-3">Date and time</td>
+            <td class="p-3 font-mono">Mon 21 Dec, 23:10&ndash;01:40 (2 h 30 min)</td>
+            <td class="p-3">Add a new line if the noise restarts</td>
+          </tr>
+          <tr>
+            <td class="p-3">What you heard</td>
+            <td class="p-3">Repeated low bass from music; no speech</td>
+            <td class="p-3">Describe the sound without guessing intent</td>
+          </tr>
+          <tr>
+            <td class="p-3">Where you were</td>
+            <td class="p-3">Bedroom, window closed</td>
+            <td class="p-3">Note the room and window position</td>
+          </tr>
+          <tr>
+            <td class="p-3">Effect on you</td>
+            <td class="p-3">Woke twice; could not get back to sleep</td>
+            <td class="p-3">Be specific about sleep, work or rest</td>
+          </tr>
+          <tr>
+            <td class="p-3">Reading (estimate)</td>
+            <td class="p-3 font-mono">38&ndash;46 dBA (phone); background 31 dBA</td>
+            <td class="p-3">Include device, range and background</td>
+          </tr>
+          <tr>
+            <td class="p-3">Action taken</td>
+            <td class="p-3">Spoke to neighbour 15 Dec; reported 21 Dec, ref 1234</td>
+            <td class="p-3">Keep a timeline of contacts</td>
+          </tr>
+          <tr>
+            <td class="p-3">Evidence kept</td>
+            <td class="p-3">40-second audio clip, 23:15, phone</td>
+            <td class="p-3">Check local recording rules; do not film into anyone&rsquo;s home</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3">
+      Write entries the same day, keep originals together and give investigators copies. Note anyone else who heard it: Camden says witnesses help.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Who to complain to about neighbor noise</h2>
+    <p class="mt-2">
+      If you feel safe, speak to the person making the noise first; Camden Council says they may not realise they are disturbing others. Call the police on 999 if there is a threat of violence or harassment. Otherwise, contact the authority that handles noise where you live.
+    </p>
+    <h3 class="text-white font-semibold mt-4">England and Wales</h3>
+    <p class="mt-1">
+      GOV.UK&rsquo;s &ldquo;Report a noise nuisance to your council&rdquo; page says councils can help with loud music, noisy pubs, parties and barking dogs; enter your postcode to find yours, with separate routes for Scotland and Northern Ireland. Camden&rsquo;s guidance says reports are confidential, an officer may call from a withheld number, and officers may need to assess the noise from inside your home. Mediation and, as a last resort, the courts are the next steps.
+    </p>
+    <h3 class="text-white font-semibold mt-4">United States</h3>
+    <p class="mt-1">
+      The EPA explains that in 1981 it transferred primary responsibility for noise to state and local governments, while retaining a role in research and regulating some sources such as rail and motor carriers. For a neighbour complaint, look for your city or county noise programme, health department or non-emergency line.
+    </p>
+    <h3 class="text-white font-semibold mt-4">Noise that belongs to another authority</h3>
+    <p class="mt-1">
+      Camden, for example, sends rail noise to Network Rail, aircraft noise to the Civil Aviation Authority and workplace noise to the Health and Safety Executive, and cannot handle cases caused solely by poor sound insulation. Check that your authority handles your type of noise before waiting weeks.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Troubleshooting: when your evidence is not landing</h2>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <caption class="sr-only">Common problems with neighbor-noise evidence and what to try</caption>
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">What happens</th>
+            <th class="p-3 border-b border-slate-700">Likely reason</th>
+            <th class="p-3 border-b border-slate-700">What to try</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr>
+            <td class="p-3">Modest dBA reading, but the bass is unbearable</td>
+            <td class="p-3">A-weighting reduces low-frequency sound</td>
+            <td class="p-3">Describe the bass and timing; see our <a class="underline underline-offset-4" href="/dba-vs-dbc/">dBA vs dBC explainer</a></td>
+          </tr>
+          <tr>
+            <td class="p-3">Readings swing from quiet to very loud</td>
+            <td class="p-3">Intermittent noise or short bursts</td>
+            <td class="p-3">Record a range, count bursts and sample on several days</td>
+          </tr>
+          <tr>
+            <td class="p-3">Noise is obvious at night but easy to miss by day</td>
+            <td class="p-3">Quieter night-time background makes it stand out</td>
+            <td class="p-3">Log night incidents; ask about out-of-hours reporting (Camden runs one)</td>
+          </tr>
+          <tr>
+            <td class="p-3">Council says it cannot act</td>
+            <td class="p-3">Low-level noise or building structure may be outside its remit</td>
+            <td class="p-3">Ask about mediation and your landlord; keep the log for future reports</td>
+          </tr>
+          <tr>
+            <td class="p-3">Phone clip sounds quieter than real life</td>
+            <td class="p-3">Phone microphones are not calibrated</td>
+            <td class="p-3">Pair clips with dated readings; ask for an officer to witness the noise</td>
+          </tr>
+          <tr>
+            <td class="p-3">You feel unsafe approaching your neighbour</td>
+            <td class="p-3">Fear of conflict or retaliation</td>
+            <td class="p-3">Do not approach them; call the police if threatened and ask the council to investigate</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="text-white font-semibold mt-6">Checklist before you file your complaint</h2>
+    <ul class="list-disc pl-5 mt-3 space-y-2 text-sm text-slate-300">
+      <li>Each incident has a date, start and end time, and duration.</li>
+      <li>Every entry describes what you heard, where you were and how it affected you.</li>
+      <li>Readings show a range and a background level, labelled as phone estimates.</li>
+      <li>You have noted what you already tried, with dates.</li>
+      <li>You know the authority handles your type of noise and whether it has an out-of-hours line.</li>
+      <li>Originals are saved, nothing was filmed into anyone&rsquo;s home, and reference numbers are kept.</li>
+    </ul>
+
+    <h2 class="text-white font-semibold mt-6">Frequently asked questions</h2>
+    <h3 class="text-white font-semibold mt-4">Can I use my phone as proof of neighbor noise?</h3>
+    <p class="mt-1">
+      It can support your log, but one reading is not proof. Phone and browser meters are uncalibrated, and readings vary with the device and microphone position. Treat them as estimates alongside dates, times and impact; authorities rely on their own assessment.
+    </p>
+    <h3 class="text-white font-semibold mt-4">What should I write in a noise diary?</h3>
+    <p class="mt-1">
+      Date, start and end times, duration, what you heard, where you were, how it affected you, and any meter reading with its background level. Add what you tried. Camden Council says it needs consistent, well-recorded evidence for court action.
+    </p>
+    <h3 class="text-white font-semibold mt-4">How many decibels is too loud for a neighbor?</h3>
+    <p class="mt-1">
+      There is no single universal number; local rules vary by area, time and noise type. The WHO road-traffic guideline of 53 dB Lden and 45 dB Lnight covers annual averages for health, not complaints, and OSHA&rsquo;s 85 dBA limit covers workplace hearing over eight hours.
+    </p>
+    <h3 class="text-white font-semibold mt-4">Who do I complain to about neighbor noise?</h3>
+    <p class="mt-1">
+      In England and Wales, your local council, which can help with loud music, parties and barking dogs. In the US, state and local governments hold the main responsibility, according to the EPA. Rail, aircraft and workplace noise may go elsewhere.
+    </p>
+    <h3 class="text-white font-semibold mt-4">What if the noise only happens at night?</h3>
+    <p class="mt-1">
+      Log each incident with start and end times and call while it is happening if possible. Camden Council, for example, runs an out-of-hours service and aims to return calls within an hour while noise is ongoing. Check your council&rsquo;s hours.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Sources and verification</h2>
+    <p class="mt-2">
+      <strong>Last verified: 21 December 2026.</strong> General information, not legal advice; complaint procedures and local rules vary. All sources accessed 21 December 2026.
+    </p>
+    <ul class="list-disc pl-5 mt-2 space-y-2 text-sm text-slate-300">
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.gov.uk/report-noise-pollution-to-council" target="_blank" rel="noopener">GOV.UK &mdash; Report a noise nuisance to your council</a>
+        (councils help with loud music, pubs, parties and barking dogs; England and Wales postcode lookup; separate routes for Scotland and Northern Ireland).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.camden.gov.uk/noise" target="_blank" rel="noopener">Camden Council &mdash; Report noise or other nuisance</a>
+        (speak to the neighbour first; call police on 999 for threats; confidential reports; officer may call from a withheld number; out-of-hours service; construction hours; rail, aircraft, workplace and sound-insulation exclusions; noise diary and evidence for court action).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.epa.gov/clean-air-act-overview/clean-air-act-title-iv-noise-pollution" target="_blank" rel="noopener">US EPA &mdash; Clean Air Act Title IV: Noise Pollution</a>
+        (definition of noise; health effects; 1981 transfer of primary responsibility to state and local governments; EPA&rsquo;s remaining role).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.osha.gov/noise" target="_blank" rel="noopener">OSHA &mdash; Occupational Noise Exposure</a>
+        (85 dBA 8-hour hearing conservation level; 90 dBA exposure limit; 2 hours at 100 dBA allowed under the 5 dB exchange rate; NIOSH 85 dBA recommendation and under-15-minute limit at 100 dBA).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.cdc.gov/niosh/noise/about/noise.html" target="_blank" rel="noopener">CDC / NIOSH &mdash; Noise-Induced Hearing Loss</a>
+        (85 dBA recommended exposure limit over 8 hours; 3 dBA exchange rate; sounds at 85 dBA often require raising your voice at 3 feet).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.who.int/europe/publications/i/item/9789289053563" target="_blank" rel="noopener">WHO Regional Office for Europe &mdash; Environmental noise guidelines for the European Region (2019)</a>
+        and the accompanying <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://iris.who.int/server/api/core/bitstreams/f53c45ba-11d3-4502-a424-c1cf49f5a053/content" target="_blank" rel="noopener">full guideline PDF</a>
+        (road-traffic guideline values of 53 dB Lden and 45 dB Lnight as annual averages for health guidance).
+      </li>
+    </ul>
+
+    <p class="mt-6 flex flex-wrap gap-3">
+      <a class="btn-primary focus-ring text-sm" href="/#measure">Open the live decibel meter &#8594;</a>
+      <a class="btn-secondary focus-ring text-sm" href="/how-loud-is-a-city/">How loud is a city? &#8594;</a>
+      <a class="btn-secondary focus-ring text-sm" href="/noise-limits/">Noise limits guide &#8594;</a>
+      <a class="btn-secondary focus-ring text-sm" href="/guides/">All sound guides &#8594;</a>
+    </p>
+  </Article>
+</Layout>
