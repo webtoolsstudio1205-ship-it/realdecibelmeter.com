@@ -1,0 +1,314 @@
+---
+import Layout from '../../components/Layout.astro';
+import Article from '../../components/Article.astro';
+import { getDict } from '../../i18n/dictionaries';
+import { SITE, articleJsonLd, breadcrumbJsonLd, faqJsonLd } from '../../lib/seo';
+
+const dict = getDict('en');
+const title = 'How Decibels Add Up: Combining Noise Sources';
+const description =
+  'Decibels add logarithmically: two equal sources add 3 dB, not double. Learn the formula, worked examples, quick estimate tables and when the math breaks down.';
+const url = `${SITE}/how-decibels-add-up/`;
+
+const faq = [
+  {
+    q: 'Do two 60 dB sounds make 120 dB?',
+    a: 'No. Because decibels are logarithmic, two equal incoherent sources at 60 dB combine to about 63 dB. Convert each level to an energy ratio, add the ratios, then convert back.',
+  },
+  {
+    q: 'How much do two equal sound sources add?',
+    a: 'Two equal, independent sources add about 3 dB because total sound power doubles. Four equal sources add about 6 dB, ten add 10 dB and 100 add 20 dB.',
+  },
+  {
+    q: 'Is a 3 dB increase twice as loud?',
+    a: 'It is twice the sound power, not twice the perceived loudness. As a rough rule of thumb, HyperPhysics notes that about a 10 dB increase is needed to sound roughly twice as loud.',
+  },
+  {
+    q: 'Can I add dBA values with the same formula?',
+    a: 'Yes, if every level is an A-weighted sound level measured under comparable conditions. Do not mix dBA with dBZ or dBC, or add levels from different distances without adjusting.',
+  },
+  {
+    q: 'Why is 90 dB plus 90 dB equal to 93 dB?',
+    a: 'Two equal incoherent sources double the sound energy, and doubling power is 10 \u00d7 log10(2) \u2248 3 dB. OSHA\u2019s worked example turns two 90 dB sources into 93 dB.',
+  },
+  {
+    q: 'Does a quieter noise source change the total level?',
+    a: 'Only a little: a source 10 dB below the louder one adds about 0.4 dB, and one 20 dB below adds about 0.04 dB. A loud source also dominates a quiet room.',
+  },
+];
+
+const jsonLd = [
+  articleJsonLd({
+    headline: title,
+    description,
+    url,
+    inLanguage: 'en',
+    datePublished: '2026-12-22',
+    dateModified: '2026-12-22',
+    speakableSelectors: ['#short-answer', '#key-facts'],
+  }),
+  faqJsonLd(faq),
+  breadcrumbJsonLd([
+    { name: 'Home', url: `${SITE}/` },
+    { name: 'Guides', url: `${SITE}/guides/` },
+    { name: 'Adding Decibels', url },
+  ]),
+];
+---
+
+<Layout
+  locale="en"
+  dict={dict}
+  title={`${title} | Real Decibel Meter`}
+  description={description}
+  path="/how-decibels-add-up/"
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <Article
+    title={title}
+    intro="Two machines each marked 60 dB do not produce 120 dB together. Decibels are logarithmic, so combining noise sources takes a different kind of arithmetic. Here is the formula, the numbers that matter, and the cases where it stops working."
+    reviewed="2026-12-22"
+    breadcrumb={[
+      { name: 'Home', href: '/' },
+      { name: 'Guides', href: '/guides/' },
+      { name: 'Adding Decibels', href: '/how-decibels-add-up/' },
+    ]}
+    shortAnswer="You cannot add decibel numbers directly. Convert each level to a linear energy ratio with 10^(L/10), add the ratios, then convert the total back with 10 × log10(sum). Two equal incoherent sources add 3 dB (60 + 60 = 63 dB); ten equal sources add 10 dB. The formula assumes independent sources, so phase-locked tones and mixed weightings need different handling."
+    keyFacts={[
+      'Two equal independent sources add about 3 dB; 60 dB plus 60 dB is 63 dB.',
+      'A source 10 dB quieter than the loudest adds only about 0.4 dB to the total.',
+      'For equal sources, ten add 10 dB and 100 add 20 dB.',
+      'NIOSH halves the recommended exposure time for every 3 dBA increase.',
+      'The simple formula assumes incoherent sources measured in the same way.',
+    ]}
+  >
+    <h2 class="text-white font-semibold">Why decibels do not add like ordinary numbers</h2>
+    <p class="mt-2">
+      A decibel is a way of writing a ratio on a logarithmic scale. Sound pressure level is 20 times the base-10 logarithm of the pressure ratio <em>p</em>/<em>p</em><sub>0</sub>, where <em>p</em><sub>0</sub> is the standard reference pressure of 20 micropascals, roughly the quietest sound a healthy young ear can hear. Sound power level uses 10 times the logarithm of a power ratio. That compression lets one scale cover pressures a millionfold apart and intensities many trillions of times above the hearing threshold.
+    </p>
+    <p class="mt-2">
+      Because the scale is logarithmic, a decibel value already describes a ratio; adding two dB values would multiply their ratios. When two independent sources radiate sound, their powers add. Doubling power raises the level by 10 × log<sub>10</sub>(2), about 3 dB. OSHA&rsquo;s guidance gives a plain example: two 90 dB sources side by side produce about 93 dB combined, not 180 dB.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">The formula for combining decibel levels</h2>
+    <p class="mt-2">
+      For <em>n</em> incoherent sources with levels <em>L</em><sub>1</sub> to <em>L</em><sub>n</sub> in dB, the total level is:
+    </p>
+    <p class="mt-3 rounded-lg border border-slate-700 bg-slate-900/60 p-3 font-mono text-sm text-slate-200">
+      L<sub>total</sub> = 10 × log<sub>10</sub>(10<sup>L1/10</sup> + 10<sup>L2/10</sup> + … + 10<sup>Ln/10</sup>)
+    </p>
+    <ol class="list-decimal pl-5 mt-3 space-y-2 text-sm text-slate-300">
+      <li><strong>Measure or list the levels consistently.</strong> Use the same weighting, response time and distance for every source, and give all values the same units.</li>
+      <li><strong>Convert each level to an energy ratio.</strong> For 70 dB, calculate 10<sup>7</sup> = 10,000,000. For 73 dB, calculate 10<sup>7.3</sup> ≈ 19,952,623.</li>
+      <li><strong>Add the ratios.</strong> For 70, 73 and 68 dB: 10,000,000 + 19,952,623 + 6,309,573 = 36,262,196.</li>
+      <li><strong>Convert the sum back to decibels.</strong> 10 × log<sub>10</sub>(36,262,196) ≈ 75.6 dB.</li>
+      <li><strong>Round at the end.</strong> One decimal place is plenty for field measurements; the result here is 75.6 dBA.</li>
+    </ol>
+    <p class="mt-3">
+      The same equation works for sound pressure, sound power and A-weighted levels, provided each value is the same kind of level. Wikipedia&rsquo;s sound pressure article derives it for incoherent sources, and OSHA uses the same form in its noise manual.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Worked examples: equal sources</h2>
+    <p class="mt-2">
+      Equal sources are the easiest case to remember. Each doubling of the number of identical sources adds 3 dB. Engineering ToolBox tabulates the combined level for a single source at <em>L</em><sub>s</sub> and <em>n</em> equal sources as <em>L</em><sub>s</sub> + 10 × log<sub>10</sub>(<em>n</em>).
+    </p>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <caption class="sr-only">Increase in decibels from multiple equal incoherent sources</caption>
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">Equal sources</th>
+            <th class="p-3 border-b border-slate-700">Increase</th>
+            <th class="p-3 border-b border-slate-700">Worked example</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr><td class="p-3">2</td><td class="p-3 font-mono">+3.0 dB</td><td class="p-3">60 dB + 60 dB = 63 dB</td></tr>
+          <tr><td class="p-3">3</td><td class="p-3 font-mono">+4.8 dB</td><td class="p-3">70 + 70 + 70 dB = 74.8 dB</td></tr>
+          <tr><td class="p-3">4</td><td class="p-3 font-mono">+6.0 dB</td><td class="p-3">Four 50 dB sources = 56 dB</td></tr>
+          <tr><td class="p-3">5</td><td class="p-3 font-mono">+7.0 dB</td><td class="p-3">Five 60 dB sources = 67 dB</td></tr>
+          <tr><td class="p-3">10</td><td class="p-3 font-mono">+10.0 dB</td><td class="p-3">Ten 60 dB sources = 70 dB</td></tr>
+          <tr><td class="p-3">20</td><td class="p-3 font-mono">+13.0 dB</td><td class="p-3">Twenty 60 dB sources = 73 dB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3">
+      The pattern is worth remembering: 2 sources add 3 dB, 4 add 6 dB, 8 add 9 dB and 16 add 12 dB. It matches OSHA&rsquo;s larger example: three 95 dB sources combine to about 100 dB, because the first two make 98 dB and the third, 3 dB quieter than the pair, adds another 2 dB.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Unequal sources: what the quieter one adds</h2>
+    <p class="mt-2">
+      When two sources differ, the quieter one contributes less than you might expect. Add the following to the louder level:
+    </p>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <caption class="sr-only">Amount to add to the louder level based on the difference between two sources</caption>
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">Difference between sources</th>
+            <th class="p-3 border-b border-slate-700">Add to the louder level</th>
+            <th class="p-3 border-b border-slate-700">Example</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr><td class="p-3 font-mono">0 dB</td><td class="p-3 font-mono">+3.0 dB</td><td class="p-3">60 + 60 = 63.0 dB</td></tr>
+          <tr><td class="p-3 font-mono">3 dB</td><td class="p-3 font-mono">+1.8 dB</td><td class="p-3">63 + 60 = 64.8 dB</td></tr>
+          <tr><td class="p-3 font-mono">6 dB</td><td class="p-3 font-mono">+1.0 dB</td><td class="p-3">66 + 60 = 67.0 dB</td></tr>
+          <tr><td class="p-3 font-mono">8 dB</td><td class="p-3 font-mono">+0.6 dB</td><td class="p-3">68 + 60 = 68.6 dB</td></tr>
+          <tr><td class="p-3 font-mono">10 dB</td><td class="p-3 font-mono">+0.4 dB</td><td class="p-3">70 + 60 = 70.4 dB</td></tr>
+          <tr><td class="p-3 font-mono">20 dB</td><td class="p-3 font-mono">+0.0 dB</td><td class="p-3">80 + 60 = 80.0 dB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3">
+      A source 10 dB below the loudest adds less than half a decibel; 20 dB below, it changes nothing measurable. A louder source sets the reference: a 50 dB refrigerator and a 60 dB fan together make 60.4 dB.
+    </p>
+    <h3 class="text-white font-semibold mt-4">OSHA&rsquo;s quick field estimate</h3>
+    <p class="mt-1">
+      For a quick estimate, OSHA&rsquo;s noise manual rounds the same calculation. Take the difference between two levels and add:
+    </p>
+    <ul class="list-disc pl-5 mt-2 space-y-1 text-sm text-slate-300">
+      <li><strong>0 to 1 dB difference:</strong> add 3 dB.</li>
+      <li><strong>2 to 4 dB difference:</strong> add 2 dB.</li>
+      <li><strong>5 to 9 dB difference:</strong> add 1 dB.</li>
+      <li><strong>10 dB difference:</strong> add 0 dB.</li>
+    </ul>
+    <p class="mt-2">
+      For more than two sources, combine two at a time. The exact table above is more precise.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Adding A-weighted levels and separating background noise</h2>
+    <p class="mt-2">
+      The same rules apply to dBA readings, because A-weighting filters the spectrum to approximate how the ear responds at different frequencies. Keep every value in the same weighting and comparable conditions; adding 60 dBA to 60 dBZ is invalid. Our guides to <a class="underline underline-offset-4" href="/db-vs-dba/">dB vs dBA</a>, <a class="underline underline-offset-4" href="/dba-vs-dbc/">dBA vs dBC</a> and the <a class="underline underline-offset-4" href="/a-weighted-decibel-meter/">A-weighted meter</a> explain the filters.
+    </p>
+    <p class="mt-2">
+      Adding decibels also lets you subtract background noise to estimate how loud a source is on its own. If your room reads 60 dBA with nothing running and 63 dBA with a fan, the fan is contributing the energy difference:
+    </p>
+    <p class="mt-3 rounded-lg border border-slate-700 bg-slate-900/60 p-3 font-mono text-sm text-slate-200">
+      10 × log<sub>10</sub>(10<sup>6.3</sup> − 10<sup>6.0</sup>) ≈ 60.0 dBA
+    </p>
+    <p class="mt-3">
+      Subtraction is the reverse of addition and only works when both readings are steady and taken the same way. With a phone or browser meter, take a background reading first, then measure with the source running. Our <a class="underline underline-offset-4" href="/background-noise-test/">background noise test</a> and <a class="underline underline-offset-4" href="/accuracy/">accuracy guide</a> explain the limits, and you can open the <a class="underline underline-offset-4" href="/#measure">live decibel meter</a> to try it.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Why adding decibels matters for hearing and noise exposure</h2>
+    <p class="mt-2">
+      NIOSH sets a recommended exposure limit of 85 dBA over an eight-hour workday and says every 3 dBA increase halves allowable exposure time. Two equal 85 dBA sources combine to about 88 dBA, cutting recommended daily exposure from eight hours to four; two at 91 dBA would halve it again.
+    </p>
+    <p class="mt-2">
+      OSHA&rsquo;s general-industry limit is 90 dBA over eight hours with a 5 dB exchange rate: its manual lists four hours at 95 dBA, two hours at 100 dBA and one hour at 105 dBA. Combining levels shows why a second noisy machine can push a workplace up an exposure step even when neither machine looks extreme alone. See our <a class="underline underline-offset-4" href="/noise-limits/">noise limits guide</a>, <a class="underline underline-offset-4" href="/noise-exposure/">noise exposure guide</a> and <a class="underline underline-offset-4" href="/noise-exposure-calculator/">noise exposure calculator</a>.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">When the simple addition formula does not apply</h2>
+    <ul class="list-disc pl-5 mt-3 space-y-2 text-sm text-slate-300">
+      <li><strong>Phase-locked sources.</strong> The formula assumes incoherent sources with unrelated phases, the usual case for traffic, fans and voices. Two speakers playing the same pure tone can interfere constructively or destructively depending on frequency and position, so their pressures can add or cancel.</li>
+      <li><strong>Mixed weightings or meters.</strong> Do not combine dBA, dBC and dBZ values, or readings from an uncalibrated meter with a calibrated one. Use the same meter and setting throughout.</li>
+      <li><strong>Different distances and rooms.</strong> A level falls by about 6 dB each time the distance doubles in a free field, and indoor reflections complicate the picture. Adjust for distance first, or measure at the same position. Our <a class="underline underline-offset-4" href="/inverse-square-law-sound/">inverse square law guide</a> covers the distance rule.</li>
+      <li><strong>Time-varying noise.</strong> Only add levels that represent the same time period. A peak reading and an eight-hour average describe different things; for changing exposures, OSHA uses a duration-weighted dose.</li>
+    </ul>
+
+    <h2 class="text-white font-semibold mt-6">Checklist before you add two levels</h2>
+    <ul class="list-disc pl-5 mt-3 space-y-2 text-sm text-slate-300">
+      <li>Both readings use the same weighting (for example, both dBA) and the same time response.</li>
+      <li>Both were measured at a comparable distance and time period.</li>
+      <li>The sources are independent rather than phase-locked tones.</li>
+      <li>Each level is converted to 10<sup>L/10</sup>, summed, then converted back with 10 × log<sub>10</sub>.</li>
+      <li>The background level is recorded separately if you need to subtract it later.</li>
+      <li>Readings are labelled as estimates if they come from a phone or browser meter.</li>
+    </ul>
+
+    <h2 class="text-white font-semibold mt-6">Troubleshooting: common adding-decibel mistakes</h2>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <caption class="sr-only">Common mistakes when adding decibel levels and how to fix them</caption>
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">What you notice</th>
+            <th class="p-3 border-b border-slate-700">Likely cause</th>
+            <th class="p-3 border-b border-slate-700">What to do</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr>
+            <td class="p-3">60 + 60 came out as 120 dB</td>
+            <td class="p-3">Added log values directly</td>
+            <td class="p-3">Convert to energy ratios; the answer is 63 dB</td>
+          </tr>
+          <tr>
+            <td class="p-3">Two equal machines added only 3 dB</td>
+            <td class="p-3">Expected the dB number to double</td>
+            <td class="p-3">3 dB is double the power; about 10 dB sounds twice as loud</td>
+          </tr>
+          <tr>
+            <td class="p-3">Second quiet device barely changed the reading</td>
+            <td class="p-3">It sits 10+ dB below the louder source</td>
+            <td class="p-3">Expected; at 10 dB below it adds about 0.4 dB</td>
+          </tr>
+          <tr>
+            <td class="p-3">dBA sum does not match a phone meter</td>
+            <td class="p-3">Phone mic uncalibrated; weighting or distance differs</td>
+            <td class="p-3">Check settings and position; treat readings as estimates</td>
+          </tr>
+          <tr>
+            <td class="p-3">Three 95 dB sources total 100 dB, not 285</td>
+            <td class="p-3">Decibels are logarithmic</td>
+            <td class="p-3">Matches OSHA: 95 + 95 = 98, then +95 = 100</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="text-white font-semibold mt-6">Frequently asked questions</h2>
+    <h3 class="text-white font-semibold mt-4">Do two 60 dB sounds make 120 dB?</h3>
+    <p class="mt-1">No. Because decibels are logarithmic, two equal incoherent sources at 60 dB combine to about 63 dB. Convert each level to an energy ratio, add the ratios, then convert back.</p>
+    <h3 class="text-white font-semibold mt-4">How much do two equal sound sources add?</h3>
+    <p class="mt-1">Two equal, independent sources add about 3 dB because total sound power doubles. Four equal sources add about 6 dB, ten add 10 dB and 100 add 20 dB.</p>
+    <h3 class="text-white font-semibold mt-4">Is a 3 dB increase twice as loud?</h3>
+    <p class="mt-1">It is twice the sound power, not twice the perceived loudness. As a rough rule of thumb, HyperPhysics notes that about a 10 dB increase is needed to sound roughly twice as loud.</p>
+    <h3 class="text-white font-semibold mt-4">Can I add dBA values with the same formula?</h3>
+    <p class="mt-1">Yes, if every level is an A-weighted sound level measured under comparable conditions. Do not mix dBA with dBZ or dBC, or add levels from different distances without adjusting.</p>
+    <h3 class="text-white font-semibold mt-4">Why is 90 dB plus 90 dB equal to 93 dB?</h3>
+    <p class="mt-1">Two equal incoherent sources double the sound energy, and doubling power is 10 × log<sub>10</sub>(2) ≈ 3 dB. OSHA&rsquo;s worked example turns two 90 dB sources into 93 dB.</p>
+    <h3 class="text-white font-semibold mt-4">Does a quieter noise source change the total level?</h3>
+    <p class="mt-1">Only a little: a source 10 dB below the louder one adds about 0.4 dB, and one 20 dB below adds about 0.04 dB. A loud source also dominates a quiet room.</p>
+
+    <h2 class="text-white font-semibold mt-6">Sources and verification</h2>
+    <p class="mt-2">
+      <strong>Last verified: 22 December 2026.</strong> General information based on official guidance and published acoustics references. All sources accessed 22 December 2026.
+    </p>
+    <ul class="list-disc pl-5 mt-2 space-y-2 text-sm text-slate-300">
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.osha.gov/otm/section-3-health-hazards/chapter-5" target="_blank" rel="noopener">OSHA Technical Manual, Section III, Chapter 5 &mdash; Noise</a>
+        (B.1 sound pressure level definition and 20 &micro;Pa reference; B.3 non-arithmetic addition, 90 + 90 = 93 dB example, combined-level formula, quick estimate table and three 95 dB sources totaling 100 dB; B.4 exposure limits and 5 dB exchange rate).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.engineeringtoolbox.com/adding-decibel-d_63.html" target="_blank" rel="noopener">Engineering ToolBox &mdash; Signals: Adding Decibels</a>
+        (equal-source formula, +3 dB for two, +4.8 for three, +6 for four, +10 for ten, and the difference table).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://en.wikipedia.org/wiki/Sound_pressure" target="_blank" rel="noopener">Wikipedia &mdash; Sound pressure</a>
+        (sound pressure level definition, 20 &micro;Pa reference and the incoherent-source summation formula).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/db.html" target="_blank" rel="noopener">HyperPhysics &mdash; Decibels</a>
+        (logarithmic scale, hearing threshold to pain range, and ten times the intensity sounding roughly twice as loud as a rule of thumb).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/interf.html" target="_blank" rel="noopener">HyperPhysics &mdash; Interference of Sound</a>
+        (constructive and destructive interference of sound waves).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.cdc.gov/niosh/noise/about/noise.html" target="_blank" rel="noopener">CDC / NIOSH &mdash; Noise-Induced Hearing Loss</a>
+        (85 dBA recommended exposure limit over eight hours and the 3 dB exchange rate).
+      </li>
+    </ul>
+
+    <p class="mt-6 flex flex-wrap gap-3">
+      <a class="btn-primary focus-ring text-sm" href="/#measure">Open the live decibel meter &#8594;</a>
+      <a class="btn-secondary focus-ring text-sm" href="/inverse-square-law-sound/">Inverse square law guide &#8594;</a>
+      <a class="btn-secondary focus-ring text-sm" href="/decibel-chart/">Decibel chart &#8594;</a>
+      <a class="btn-secondary focus-ring text-sm" href="/blog/">All sound guides &#8594;</a>
+    </p>
+  </Article>
+</Layout>
