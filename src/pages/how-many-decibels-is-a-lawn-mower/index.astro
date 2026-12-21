@@ -1,0 +1,101 @@
+---
+import Layout from '../../components/Layout.astro';
+import Article from '../../components/Article.astro';
+import { getDict } from '../../i18n/dictionaries';
+import { SITE, articleJsonLd, breadcrumbJsonLd, faqJsonLd } from '../../lib/seo';
+
+const dict = getDict('en');
+const title = 'How Many Decibels Is a Lawn Mower? (Gas vs Electric vs Robotic)';
+const description = 'Lawn mowers run about 90–110 dBA for gas walk-behinds, 80–95 dBA for electrics, and 55–70 dBA for robot mowers. Real ranges, hearing-protection advice, neighbor-distance math, and how to measure.';
+const url = `${SITE}/how-many-decibels-is-a-lawn-mower/`;
+
+const faq = [
+  {
+    q: 'How many decibels is a lawn mower?',
+    a: 'At the operator\'s ear, a typical petrol walk-behind mower measures roughly 90–100 dBA and can reach 105–110 dBA for some models; battery and corded electric mowers usually land around 80–92 dBA and 75–88 dBA respectively; robotic mowers are the quiet exception at roughly 55–70 dBA. Ride-on mowers often reach 95–105+ dBA.',
+  },
+  {
+    q: 'Do I need hearing protection for mowing?',
+    a: 'For a petrol mower running 90+ dBA, earplugs or earmuffs are a sensible default, not an overreaction. Using the screening rule of 85 dBA averaged over 8 hours (with time halved per extra 3 dB up the scale), an hour at ~96 dBA is already a significant chunk of the daily allowance. Electric mowers at 85 dBA or lower are much gentler but protection is still cheap insurance for long sessions.',
+  },
+  {
+    q: 'How far does lawn mower noise carry to neighbors?',
+    a: 'Sound falls about 6 dB per doubling of distance outdoors in open air — sometimes a little less with fences, shrubs or buildings in the path. A mower reading 95 dBA at 1 m would be around 77 dBA at 8 m and roughly 71 dBA at 16 m in ideal conditions. That is why mower noise is a classic neighborhood nuisance even when it is not dangerous to the operator.',
+  },
+  {
+    q: 'Why do electric mowers still seem loud?',
+    a: 'The motor is quieter, but the spinning blade cutting grass is still a broadband whoosh, and the deck and plastic housing radiate it. Many battery mowers are rated around 80–90 dBA rather than silent — noticeably kinder than petrol, but not comparable to a robot mower or a quiet indoor appliance.',
+  },
+];
+
+const jsonLd = [
+  articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-12-17', speakableSelectors: ['#short-answer', '#key-facts', '#quick-answer'] }),
+  faqJsonLd(faq),
+  breadcrumbJsonLd([
+    { name: 'Home', url: `${SITE}/` },
+    { name: 'Guides', url: `${SITE}/guides/` },
+    { name: 'Lawn mower dB', url },
+  ]),
+];
+---
+
+<Layout locale="en" dict={dict} title={`${title} | Real Decibel Meter`} description={description} path="/how-many-decibels-is-a-lawn-mower/" ogType="article" jsonLd={jsonLd}>
+  <Article
+    title={title}
+    intro="A lawn mower is one of the few everyday machines where the honest answer starts with: protect your ears. Here are real levels for petrol, electric, ride-on and robot mowers, what the numbers mean for a Saturday morning, and how to measure your own."
+    reviewed="2026-12-17"
+    breadcrumb={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides/' }, { name: 'Lawn mower dB', href: '/how-many-decibels-is-a-lawn-mower/' }]}
+    shortAnswer="Petrol walk-behind lawn mowers typically measure about 90–100 dBA at the operator's ear (some reaching 105–110 dBA), battery-electric mowers roughly 80–92 dBA, corded electric around 75–88 dBA, ride-on mowers 95–105+ dBA, and robotic mowers only about 55–70 dBA. Above the 85 dBA eight-hour screening boundary, hearing protection and shorter sessions are the practical takeaway — and because outdoor sound falls roughly 6 dB per doubling of distance, neighbor impacts fade with distance and barriers."
+    keyFacts={[
+      'Petrol walk-behind: ~90–100 dBA at the ear; loud models up to ~110 dBA.',
+      'Battery electric: ~80–92 dBA; corded electric: ~75–88 dBA; robot: ~55–70 dBA.',
+      'Hearing protection is a sensible default for petrol mowers and long sessions.',
+      'Outdoor sound drops ~6 dB each time you double the distance.',
+    ]}
+  >
+    <h2 id="quick-answer" class="text-white font-semibold">Quick answer by mower type</h2>
+    <table><caption class="sr-only">Typical lawn mower noise levels by type</caption><thead><tr><th>Mower type</th><th>Typical level at operator (~1 m)</th><th>Context</th></tr></thead><tbody>
+      <tr><td>Petrol walk-behind (push / self-propelled)</td><td>90–100 dBA; up to 105–110 dBA for some</td><td>Engine exhaust plus blade whoosh; the classic loud mower</td></tr>
+      <tr><td>Ride-on / tractor mower</td><td>95–105+ dBA</td><td>Engine close to the seat; often the loudest common mower experience</td></tr>
+      <tr><td>Battery-electric walk-behind</td><td>80–92 dBA</td><td>Much quieter engine-less; blade and deck still make noise</td></tr>
+      <tr><td>Corded electric</td><td>75–88 dBA</td><td>Light-duty lawns; quieter again, with cable management to consider</td></tr>
+      <tr><td>Robot mower</td><td>55–70 dBA</td><td>Runs unattended on a schedule; you hear it from across the garden</td></tr>
+    </tbody></table>
+    <p class="mt-2">Manufacturer labels can look lower than these figures because they often publish a <strong>sound power</strong> or a European sound-pressure rating measured under specific test conditions (often at 1 m or at the operator position in a defined test). Real gardens, thick wet grass and worn blades all push readings upward. Treat printed numbers as comparisons between models, not as what lands at your ear.</p>
+
+    <h2 class="text-white font-semibold mt-6">What that means for your ears</h2>
+    <p class="mt-2">This is the page where the hearing question has a straight answer: yes, long petrol-mower sessions warrant protection. Using the standard screening framework — 85 dBA averaged over 8 hours, with allowed time halving for every 3 dB above it — a mower at roughly 96 dBA gives you only on the order of tens of minutes before the daily allowance is used up. Our <a class="underline underline-offset-4" href="/noise-limits/">noise limits page</a> and <a class="underline underline-offset-4" href="/noise-exposure-calculator/">noise exposure calculator</a> let you plug in your own level and duration. A pair of foam earplugs (roughly 20–30 dB reduction when fitted properly) or basic earmuffs makes a Saturday mow a non-event.</p>
+    <p class="mt-2">Electric and robot mowers sit lower on the scale, usually near or below the 85 dBA line, so they are much easier on the operator's ears — though if you mow for hours with a loud battery model, protection is still cheap insurance. If you are measuring with a phone, note that many phone microphones clip or underestimate above roughly 95–100 dBA — see <a class="underline underline-offset-4" href="/accuracy/">accuracy and limitations</a> — so very loud petrol mowers often read lower than they truly are.</p>
+
+    <h2 class="text-white font-semibold mt-6">Why neighbors complain, in numbers</h2>
+    <p class="mt-2">Outdoor sound spreads out as it travels: in free air, each doubling of distance drops the level by about 6 dB. Fences and hedges can shave a bit more, while a bare wall between houses can reflect sound back. A simple distance illustration:</p>
+    <table><caption class="sr-only">Approximate mower noise levels at increasing distance</caption><thead><tr><th>Distance from mower (source ~95 dBA at 1 m)</th><th>Approximate level</th><th>What it sounds like there</th></tr></thead><tbody>
+      <tr><td>1 m (operator)</td><td>~95 dBA</td><td>Loud; protection sensible for petrol machines</td></tr>
+      <tr><td>2 m</td><td>~89 dBA</td><td>Still loud</td></tr>
+      <tr><td>8 m</td><td>~77 dBA</td><td>Comparable to a busy street; clear nuisance indoors</td></tr>
+      <tr><td>16 m</td><td>~71 dBA</td><td>Audible through open windows; conversation still possible nearby</td></tr>
+      <tr><td>32 m</td><td>~65 dBA</td><td>Background-level outside; may still intrude in a quiet garden</td></tr>
+    </tbody></table>
+    <p class="mt-2">This is why mowing etiquette — daytime hours, avoiding early morning or late evening, and choosing electric if your garden is small — matters more than the exact dBA figure. Many local noise ordinances define nuisance by time of day and duration rather than a fixed lawn-mower decibel cap.</p>
+
+    <h2 class="text-white font-semibold mt-6">How to measure your mower without wrecking the reading</h2>
+    <ol class="list-decimal pl-5 mt-2 space-y-1 text-sm">
+      <li>Open the <a class="underline underline-offset-4" href="/#measure">browser meter</a> on dBA and Slow response. Place the phone on a stable surface or have someone hold it ~1 m from the mower at roughly ear/chest height — not clamped to the vibrating handle.</li>
+      <li>Run the mower on normal grass for at least 30–60 seconds and note the <strong>Leq</strong>; watch for peak numbers too.</li>
+      <li>If the reading pins near the top of the meter or looks suspiciously low for a petrol engine, your phone mic is probably clipping — treat it as a lower bound and see <a class="underline underline-offset-4" href="/accuracy/">accuracy limits</a>.</li>
+      <li>For neighbor-impact checks, repeat at the property line or an open window at the same time of day and compare runs with the mower facing toward vs away from the house.</li>
+    </ol>
+
+    <h2 class="text-white font-semibold mt-6">Lawn mower FAQ</h2>
+    <div class="grid gap-2 mt-2">
+      {faq.map((f) => (
+        <details class="panel-raised px-4" style="border-radius:10px">
+          <summary class="cursor-pointer focus-ring font-medium text-[15px]" style="min-height:44px;display:flex;align-items:center">{f.q}</summary>
+          <p class="text-sm pb-4" style="color:var(--muted)">{f.a}</p>
+        </details>
+      ))}
+    </div>
+
+    <p class="mt-4"><a class="underline underline-offset-4" href="/#measure">Measure your mower now →</a> · <a class="underline underline-offset-4" href="/noise-exposure-calculator/">Noise exposure calculator →</a> · <a class="underline underline-offset-4" href="/noise-limits/">All safe-level thresholds →</a> · <a class="underline underline-offset-4" href="/how-many-decibels-is-a-dog-bark/">Dog bark dB guide →</a></p>
+  </Article>
+</Layout>

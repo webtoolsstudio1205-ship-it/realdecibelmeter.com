@@ -1,0 +1,17 @@
+---
+// Monetag Direct Link (zone 12460335). Anchor navigation only — no CSP changes needed.
+interface Props {
+  href?: string;
+}
+const { href = 'https://uplcm.com/4/12460335' } = Astro.props;
+---
+
+<aside class="mt-4 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3" style="border:1px solid var(--border);background:var(--surface)" aria-label="Sponsored">
+  <div>
+    <p class="eyebrow">Sponsored</p>
+    <p class="mt-1 text-sm" style="color:var(--muted)">Sponsored offer from a third-party partner.</p>
+  </div>
+  <a class="btn-secondary focus-ring" href={href} target="_blank" rel="nofollow sponsored noopener">
+    View offer <span aria-hidden="true">&rarr;</span>
+  </a>
+</aside>

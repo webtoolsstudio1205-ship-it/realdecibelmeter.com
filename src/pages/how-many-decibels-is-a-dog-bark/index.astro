@@ -1,0 +1,105 @@
+---
+import Layout from '../../components/Layout.astro';
+import Article from '../../components/Article.astro';
+import { getDict } from '../../i18n/dictionaries';
+import { SITE, articleJsonLd, breadcrumbJsonLd, faqJsonLd } from '../../lib/seo';
+
+const dict = getDict('en');
+const title = 'How Many Decibels Is a Dog Bark? (By Breed Size, Distance, and Nuisance Rules)';
+const description = 'A dog bark typically measures 70–85 dBA at one metre, with large dogs reaching 90–100+ dBA close up. Real ranges, why distance matters for neighbors, nuisance-law context, and how to measure.';
+const url = `${SITE}/how-many-decibels-is-a-dog-bark/`;
+
+const faq = [
+  {
+    q: 'How many decibels is a normal dog bark?',
+    a: 'A single bark measured about one metre away usually lands around 70–85 dBA for small and medium dogs. Large breeds with deep chests can reach roughly 85–95 dBA and occasionally higher, while tiny dogs are often shrill but lower in overall energy, around 65–80 dBA. Barking is impulsive, so the peak matters more than any long-term average.',
+  },
+  {
+    q: 'Can a barking dog damage hearing?',
+    a: 'A single bark is too brief to harm a person with normal hearing. The risk grows with proximity and repetition — a large dog barking continuously right beside your ear reaches levels where prolonged exposure matters, and kennel workers or trainers around many barking dogs for hours are the group who sensibly use hearing protection. For a pet owner at home, it is mostly an annoyance and sleep issue.',
+  },
+  {
+    q: 'How far does a dog bark carry?',
+    a: 'Outdoors, sound falls roughly 6 dB per doubling of distance. A bark at 85 dBA at 1 m would be around 67 dBA at 8 m and nearer 61 dBA at 16 m in open air, though walls, fences and echoes change the picture. Indoors, a dog barking in the next room or through a closed door still reads clearly in the 40s–60s dBA, which is why it can disturb neighbors in apartments.',
+  },
+  {
+    q: 'Are there decibel limits for dog barking?',
+    a: 'Many local ordinances regulate barking by duration, time of day and reasonableness rather than a fixed dBA figure. Where sound-level standards do apply, they are usually measured at the complainant\'s property line and compared with background noise. A meter reading can be useful evidence of a pattern, but it is not a legal determination — check your local rules and, if needed, a qualified acoustician.',
+  },
+];
+
+const jsonLd = [
+  articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-12-17', speakableSelectors: ['#short-answer', '#key-facts', '#quick-answer'] }),
+  faqJsonLd(faq),
+  breadcrumbJsonLd([
+    { name: 'Home', url: `${SITE}/` },
+    { name: 'Guides', url: `${SITE}/guides/` },
+    { name: 'Dog bark dB', url },
+  ]),
+];
+---
+
+<Layout locale="en" dict={dict} title={`${title} | Real Decibel Meter`} description={description} path="/how-many-decibels-is-a-dog-bark/" ogType="article" jsonLd={jsonLd}>
+  <Article
+    title={title}
+    intro="A dog bark is short, sharp and surprisingly loud up close. Here are honest ranges by dog size and distance, why a single peak number tells you less than the pattern, what nuisance rules actually look at, and a sensible way to measure."
+    reviewed="2026-12-17"
+    breadcrumb={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides/' }, { name: 'Dog bark dB', href: '/how-many-decibels-is-a-dog-bark/' }]}
+    shortAnswer="A typical dog bark measures about 70–85 dBA at one metre. Small dogs often land around 65–80 dBA with a high-pitched yap; medium dogs usually 75–85 dBA; large and deep-chested breeds can reach 85–95 dBA or more right beside them. Because barks are brief bursts, the peak level and repetition matter more than a long average. Outdoors, the sound drops roughly 6 dB each time distance doubles, so neighbor impact depends heavily on distance, walls and how persistently the dog barks."
+    keyFacts={[
+      'Single bark at 1 m: typically ~70–85 dBA; large dogs up to ~95+ dBA close up.',
+      'Barking is impulsive — peaks and frequency matter more than a steady average.',
+      'Outdoor attenuation: roughly 6 dB per doubling of distance.',
+      'Nuisance rules usually weigh duration, time of day and reasonableness, not just dB.',
+    ]}
+  >
+    <h2 id="quick-answer" class="text-white font-semibold">Quick answer by dog size</h2>
+    <table><caption class="sr-only">Typical dog bark noise levels by breed size</caption><thead><tr><th>Dog size / type</th><th>Typical bark level (~1 m)</th><th>Character</th></tr></thead><tbody>
+      <tr><td>Small / toy breeds (Chihuahua, terrier, etc.)</td><td>65–80 dBA</td><td>High-pitched and piercing; less low-end energy</td></tr>
+      <tr><td>Medium breeds (Beagle, Border Collie, etc.)</td><td>75–85 dBA</td><td>The everyday baseline — sharp, attention-grabbing bursts</td></tr>
+      <tr><td>Large breeds (Labrador, German Shepherd, etc.)</td><td>85–95 dBA</td><td>Deep chest resonance adds low-frequency power</td></tr>
+      <tr><td>Very large / guardian breeds close up</td><td>90–100+ dBA possible</td><td>Short peaky bursts right beside the ear</td></tr>
+      <tr><td>Group / kennel barking</td><td>90–105 dBA in the yard</td><td>Dozens of overlapping barks add up; sustained exposure for staff</td></tr>
+      <tr><td>Howling / whining</td><td>Usually lower than a full bark</td><td>Sustained but less peaky; travels as an annoying drone</td></tr>
+    </tbody></table>
+    <p class="mt-2">These are ranges, not a breed lookup table — individual dogs vary with excitement, body size and whether the bark is a warning, a greeting or boredom. What stays consistent is the shape: a bark is a very short impulse, so a meter will flash a peak and settle back down.</p>
+
+    <h2 class="text-white font-semibold mt-6">Why a bark's peak matters less for hearing than you might think</h2>
+    <p class="mt-2">Hearing risk scales with both level and duration. The common screening framework starts at 85 dBA averaged over eight hours, with allowed time halving for every 3 dB above that — see our <a class="underline underline-offset-4" href="/noise-limits/">noise limits page</a>. A single half-second bark at 90 dBA, even close up, is a negligible dose. Sustained exposure is different: someone working all day in a kennel with many dogs barking around 95+ dBA is in the same conversation as loud-machinery workers, and hearing protection is a reasonable choice. For most pet owners and neighbors, barking is a disturbance and sleep problem rather than a hearing-loss problem. The <a class="underline underline-offset-4" href="/safe-noise-level-baby-sleep/">baby sleep dB guide</a> covers why a dog barking in the next room can wake a light sleeper even in the 40s–60s dBA range.</p>
+
+    <h2 class="text-white font-semibold mt-6">How far does barking travel to neighbors?</h2>
+    <p class="mt-2">Outside, each doubling of distance typically takes about 6 dB off the level. Fences and hedges can absorb or scatter some energy; hard walls between houses can reflect it back. An illustration using an 85 dBA bark at 1 m:</p>
+    <table><caption class="sr-only">Approximate dog bark levels at increasing distance</caption><thead><tr><th>Distance</th><th>Approximate level</th><th>Everyday comparison</th></tr></thead><tbody>
+      <tr><td>1 m</td><td>~85 dBA</td><td>Close-up burst; startles people nearby</td></tr>
+      <tr><td>2 m</td><td>~79 dBA</td><td>Still prominent outdoors</td></tr>
+      <tr><td>8 m</td><td>~67 dBA</td><td>About normal conversation volume at the fence line</td></tr>
+      <tr><td>16 m</td><td>~61 dBA</td><td>Audible in a quiet garden or with windows open</td></tr>
+      <tr><td>32 m</td><td>~55 dBA</td><td>Background at night in a quiet suburb; can still wake light sleepers</td></tr>
+    </tbody></table>
+    <p class="mt-2">The practical lesson: persistence beats peak. A dog barking intermittently for an hour is far more disruptive to a neighbor than one loud but occasional woof, which is why most noise complaints are about pattern and timing rather than the loudest single bark.</p>
+
+    <h2 class="text-white font-semibold mt-6">What nuisance rules actually look at</h2>
+    <p class="mt-2">Local rules around barking vary widely. Many ordinances are written around duration, frequency and time of day — for example, barking that continues for a set number of minutes or occurs repeatedly late at night — rather than a specific decibel cap. Where a decibel standard exists, it is usually compared against background noise at the complainant's property line, often using A-weighted readings and a certified instrument. This page is general information, not legal advice: check your municipal or county rules, talk to neighbors early, and if a formal case is underway, a qualified acoustician with a calibrated meter is the right person to document levels.</p>
+    <p class="mt-2">If you are trying to reduce barking, the usual levers are environmental and behavioral: more mental and physical exercise, blocking the view of passers-by at the fence or window, keeping the dog indoors during peak trigger times, and never rewarding barking with attention. A vet or trainer can help with separation anxiety or compulsive barking.</p>
+
+    <h2 class="text-white font-semibold mt-6">How to measure a dog bark sensibly</h2>
+    <ol class="list-decimal pl-5 mt-2 space-y-1 text-sm">
+      <li>Open the <a class="underline underline-offset-4" href="/#measure">browser meter</a> on dBA and Fast or Slow response, and place the phone on a stable surface about 1 m from the dog if you can do so safely and calmly.</li>
+      <li>Watch the <strong>peak / maximum</strong> as well as the Leq. A single reading captured mid-bark is more useful than a long average that mostly measures silence between barks.</li>
+      <li>For neighbor-impact measurements, record at the property line or an open window, note the time of day and how long the barking lasted, and take several samples — the pattern is the evidence, not one number.</li>
+      <li>Phone mics can clip on very close loud barks; treat close-up 95+ dBA readings as approximate and see <a class="underline underline-offset-4" href="/accuracy/">accuracy and limitations</a>. A quick offset check on the <a class="underline underline-offset-4" href="/calibration/">calibration page</a> makes your readings more comparable.</li>
+    </ol>
+
+    <h2 class="text-white font-semibold mt-6">Dog bark FAQ</h2>
+    <div class="grid gap-2 mt-2">
+      {faq.map((f) => (
+        <details class="panel-raised px-4" style="border-radius:10px">
+          <summary class="cursor-pointer focus-ring font-medium text-[15px]" style="min-height:44px;display:flex;align-items:center">{f.q}</summary>
+          <p class="text-sm pb-4" style="color:var(--muted)">{f.a}</p>
+        </details>
+      ))}
+    </div>
+
+    <p class="mt-4"><a class="underline underline-offset-4" href="/#measure">Measure sound now →</a> · <a class="underline underline-offset-4" href="/decibel-chart/">Decibel comparison chart →</a> · <a class="underline underline-offset-4" href="/how-many-decibels-is-a-normal-conversation/">Normal conversation dB →</a> · <a class="underline underline-offset-4" href="/noise-limits/">All safe-level thresholds →</a></p>
+  </Article>
+</Layout>

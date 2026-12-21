@@ -1,0 +1,417 @@
+---
+import Layout from '../../components/Layout.astro';
+import Article from '../../components/Article.astro';
+import { getDict } from '../../i18n/dictionaries';
+import { SITE, articleJsonLd, breadcrumbJsonLd, faqJsonLd } from '../../lib/seo';
+
+const dict = getDict('en');
+const title = 'How Loud Are Headphones? Safe Listening Limits Explained';
+const description =
+  'Headphones at full volume can reach 94–110 dBA. See how headphone loudness is measured, what WHO and NIOSH limits say, and how to listen safer.';
+const url = `${SITE}/how-loud-are-headphones/`;
+
+const faq = [
+  {
+    q: 'How many decibels are headphones at maximum volume?',
+    a: 'The US National Institute on Deafness and Other Communication Disorders lists music through headphones at maximum volume at 94–110 dBA, the same band it gives for concerts and sporting events. The exact figure depends on the headphone model, its fit and the device driving it, so treat the range as typical rather than fixed.',
+  },
+  {
+    q: 'How loud should I listen to headphones?',
+    a: 'The WHO suggests keeping device volume at or below 60% of maximum and staying below an 80 dB average when using a monitoring app. The WHO-ITU safe-listening standard uses a reference exposure of 80 dB for 40 hours a week for adults and 75 dB for 40 hours a week for children.',
+  },
+  {
+    q: 'Is listening to headphones for eight hours a day safe?',
+    a: 'It depends on the level. At 80 dB the WHO weekly allowance is 40 hours, at 85 dB it is about 12 hours 30 minutes and at 90 dB it is 4 hours. Eight hours every day adds up to 56 hours a week, which would exceed the 80 dB reference on its own; quieter sessions and breaks lower the total dose.',
+  },
+  {
+    q: 'Can I measure my headphone volume with a phone decibel meter?',
+    a: 'Not reliably as an absolute sound pressure level. A phone microphone pressed into an earcup is not a sealed, calibrated acoustic coupler, so its reading changes with position and fit. Laboratory measurements place the headphone on an artificial ear instead. A phone or browser meter is still useful for checking room noise and for rough relative comparisons.',
+  },
+  {
+    q: 'Do noise-cancelling headphones protect your hearing?',
+    a: 'They can help indirectly. The WHO recommends well-fitted, noise-cancelling headphones because they reduce the need to turn the volume up in noisy places. They do not limit the audio level itself, so the sound reaching your ear still depends on how high you set the volume.',
+  },
+  {
+    q: 'What are the warning signs of too much headphone volume?',
+    a: 'The WHO lists persistent ringing or buzzing in the ears (tinnitus), trouble hearing high-pitched sounds such as birdsong or doorbells, difficulty understanding speech on the phone, and difficulty following conversations in noisy places. Persistent tinnitus can indicate hearing damage; the WHO advises getting your hearing checked and seeking medical advice if symptoms persist.',
+  },
+];
+
+const jsonLd = [
+  articleJsonLd({
+    headline: title,
+    description,
+    url,
+    inLanguage: 'en',
+    dateModified: '2026-12-19',
+    speakableSelectors: ['#short-answer', '#key-facts'],
+  }),
+  faqJsonLd(faq),
+  breadcrumbJsonLd([
+    { name: 'Home', url: `${SITE}/` },
+    { name: 'Guides', url: `${SITE}/guides/` },
+    { name: 'How loud are headphones', url },
+  ]),
+];
+---
+
+<Layout
+  locale="en"
+  dict={dict}
+  title={`${title} | Real Decibel Meter`}
+  description={description}
+  path="/how-loud-are-headphones/"
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <Article
+    title={title}
+    intro="Headphone volume is easy to turn up and hard to judge. There is no decibel display on the volume bar, and a quiet room can hide the fact that the earcup is delivering concert-level sound. This guide explains how loud headphones can get, how that loudness is measured, what official bodies recommend, and how to set a listening level you can trust."
+    reviewed="2026-12-19"
+    breadcrumb={[
+      { name: 'Home', href: '/' },
+      { name: 'Guides', href: '/guides/' },
+      { name: 'How loud are headphones', href: '/how-loud-are-headphones/' },
+    ]}
+    shortAnswer="There is no single decibel rating for headphones. The sound pressure at your eardrum depends on the headphone's sensitivity, how well it seals, and the volume setting; the US NIDCD lists music through headphones at maximum volume at roughly 94–110 dBA. The WHO-ITU safe-listening standard sets reference exposures of 80 dB for 40 hours a week for adults and 75 dB for 40 hours a week for children. In practice, the WHO suggests keeping device volume at or below 60% of maximum and staying below an 80 dB average."
+    keyFacts={[
+      'NIDCD: music through headphones at maximum volume is roughly 94–110 dBA.',
+      'WHO-ITU reference exposure: 80 dB for 40 hours a week for adults; 75 dB for 40 hours a week for children.',
+      'WHO weekly listening time falls to about 4 hours at 90 dB and 20 minutes at 100 dB.',
+      'WHO suggests volume at or below 60% of maximum, plus well-fitted noise-cancelling headphones in noisy places.',
+      'NIOSH recommends an 85 dBA limit over 8 hours with a 3 dB exchange rate; OSHA sets an 8-hour permissible limit of 90 dBA.',
+      'A browser or phone meter cannot give a calibrated in-ear reading from an earcup; laboratories use artificial ears and acoustic couplers.',
+    ]}
+  >
+    <h2 class="text-white font-semibold">What determines how loud headphones are</h2>
+    <p class="mt-2">
+      Two pairs of headphones connected to the same phone at the same volume setting can sound very different. The volume bar controls the signal level sent to the headphones, not the sound pressure that reaches your eardrum. Three things turn that signal into loudness: the headphone's sensitivity (how much sound pressure it produces for a given electrical input), the fit and seal (an in-ear tip or a closed over-ear cup traps more energy than a loose on-ear pad), and the output level of the device driving it.
+    </p>
+    <p class="mt-2">
+      Because of those variables, published headphone decibel figures are ranges rather than a single specification. They describe what can happen at high volume, and they show how quickly everyday listening can reach levels that workplace rules treat as hazardous noise. Hearing-risk figures are normally A-weighted (dBA) because that filter roughly follows how the ear responds across frequencies; our <a class="underline underline-offset-4" href="/db-vs-dba/">dB vs dBA explainer</a> covers the details.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">How loud are headphones at full volume?</h2>
+    <p class="mt-2">
+      The US National Institute on Deafness and Other Communication Disorders (NIDCD) publishes typical ratings for familiar sounds. Its figures put music through headphones at maximum volume in the same range as a concert or a sporting event:
+    </p>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">Sound source</th>
+            <th class="p-3 border-b border-slate-700">Typical level (NIDCD)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr>
+            <td class="p-3">Normal conversation</td>
+            <td class="p-3 font-mono">60–70 dBA</td>
+          </tr>
+          <tr>
+            <td class="p-3">Movie theater</td>
+            <td class="p-3 font-mono">74–104 dBA</td>
+          </tr>
+          <tr>
+            <td class="p-3">Motorcycles and dirt bikes</td>
+            <td class="p-3 font-mono">80–110 dBA</td>
+          </tr>
+          <tr>
+            <td class="p-3">Music through headphones at maximum volume, sporting events and concerts</td>
+            <td class="p-3 font-mono">94–110 dBA</td>
+          </tr>
+          <tr>
+            <td class="p-3">Sirens</td>
+            <td class="p-3 font-mono">110–129 dBA</td>
+          </tr>
+          <tr>
+            <td class="p-3">Fireworks show</td>
+            <td class="p-3 font-mono">140–160 dBA</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3">
+      The headphone row describes maximum volume, not a typical listening level. At a lower setting the same headphones may be much quieter, which is why the volume control matters so much. The NIDCD adds two useful reference points: sounds at or below 70 dBA, even after long exposure, are unlikely to cause hearing loss, while long or repeated exposure to sounds at or above 85 dBA can cause hearing loss.
+    </p>
+    <p class="mt-2">
+      Level is only half of the picture. Duration and repetition decide how much total sound energy the inner ear receives, so a moderate level held for many hours can matter as much as a brief loud burst.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">How headphone loudness is actually measured</h2>
+    <p class="mt-2">
+      A loudspeaker radiates sound into a room, where a sound level meter can stand at a measured distance. Headphones work differently: they drive a small, enclosed volume of air directly against the ear. In acoustics laboratories, headphones are therefore placed on an <strong>artificial ear</strong> or ear simulator, a coupler with a microphone inside that models the acoustic load of the human ear. Recommendation ITU-T P.57 defines artificial ears used for telephony and audio measurements. The microphone measures the sound pressure the headphone produces inside that controlled cavity.
+    </p>
+    <p class="mt-2">
+      Even a good artificial ear is a standardized model, not your ear. Real ear canals differ in size and shape, and earcup or ear-tip fit changes the seal and the low-frequency level. Headphone measurements are most useful when the coupler, test signal and placement are stated, because a small leak or a shift in position can move the reading.
+    </p>
+
+    <h3 class="text-white font-semibold mt-5">Why a phone or browser meter cannot read your earcup accurately</h3>
+    <p class="mt-2">
+      A phone microphone is designed for sound in the air around it. Pressing it against a headphone driver creates an unsealed cavity whose volume and shape depend on where the mic sits and how hard you press. The phone's own microphone sensitivity and automatic gain control add further error, and there is no calibration against a known reference. The result might rise when music plays, but it cannot tell you whether the earcup is delivering 80 dB or 100 dB.
+    </p>
+    <p class="mt-2">
+      Browser and phone meters remain useful for measuring the noise around you, such as the hum of a train carriage or an open-plan office. Our <a class="underline underline-offset-4" href="/accuracy/">accuracy guide</a> and <a class="underline underline-offset-4" href="/methodology/">methodology page</a> explain the limits of microphone-based readings. For a rough check of the room before you choose a listening level, you can run the <a class="underline underline-offset-4" href="/background-noise-test/">background noise test</a>, then open the <a class="underline underline-offset-4" href="/#measure">live decibel meter</a> to compare quiet and loud places.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Safe listening limits for headphones: what the guidance says</h2>
+    <p class="mt-2">
+      Official recommendations differ because they answer different questions. Workplace rules limit occupational noise, while safe-listening guidance covers recreational listening that people choose voluntarily and may sustain for hours every day.
+    </p>
+
+    <h3 class="text-white font-semibold mt-5">WHO and WHO-ITU: a weekly sound allowance</h3>
+    <p class="mt-2">
+      The <strong>WHO-ITU Global Standard for safe listening devices and systems</strong> (2019) describes a &ldquo;sound allowance&rdquo; that personal audio devices can track. It defines two reference exposures: Mode 1 for adults at 80 dB for 40 hours per week, and Mode 2 for children at 75 dB for 40 hours per week. The standard asks devices to include dosimetry software showing what percentage of that allowance has been used, volume-limiting options such as automatic reduction and password-protected parental control, and clear information about safe listening.
+    </p>
+    <p class="mt-2">
+      The WHO's <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.who.int/news-room/questions-and-answers/item/deafness-and-hearing-loss-safe-listening" target="_blank" rel="noopener">safe-listening Q&amp;A</a> turns the same idea into practical weekly times:
+    </p>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">Sound level</th>
+            <th class="p-3 border-b border-slate-700">Safe listening time per week (WHO)</th>
+            <th class="p-3 border-b border-slate-700">WHO&rsquo;s everyday sound example</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr>
+            <td class="p-3 font-mono">80 dB</td>
+            <td class="p-3">40 hours</td>
+            <td class="p-3">Doorbell</td>
+          </tr>
+          <tr>
+            <td class="p-3 font-mono">85 dB</td>
+            <td class="p-3">12 hours 30 minutes</td>
+            <td class="p-3">Heavy traffic (inside a car)</td>
+          </tr>
+          <tr>
+            <td class="p-3 font-mono">90 dB</td>
+            <td class="p-3">4 hours</td>
+            <td class="p-3">Shouted conversation</td>
+          </tr>
+          <tr>
+            <td class="p-3 font-mono">95 dB</td>
+            <td class="p-3">1 hour 15 minutes</td>
+            <td class="p-3">Motorcycle</td>
+          </tr>
+          <tr>
+            <td class="p-3 font-mono">100 dB</td>
+            <td class="p-3">20 minutes</td>
+            <td class="p-3">Hair dryer</td>
+          </tr>
+          <tr>
+            <td class="p-3 font-mono">105 dB</td>
+            <td class="p-3">8 minutes</td>
+            <td class="p-3">Car horn at 5 metres</td>
+          </tr>
+          <tr>
+            <td class="p-3 font-mono">110 dB</td>
+            <td class="p-3">2.5 minutes</td>
+            <td class="p-3">Shouting in the ear</td>
+          </tr>
+          <tr>
+            <td class="p-3 font-mono">120 dB</td>
+            <td class="p-3">12 seconds</td>
+            <td class="p-3">Standing near a siren</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3">
+      The examples are everyday sounds from the WHO table, not headphone measurements. The pattern they show is what matters: going from 80 dB to 100 dB cuts the weekly allowance from 40 hours to 20 minutes. WHO's practical advice follows the same logic. Keep the device volume at no more than 60% of maximum, and if you use an app to monitor your sound level, stay below an 80 dB average. Use well-fitted, noise-cancelling headphones so you do not need to raise the volume over background noise, keep ear protectors handy in noisy places, and give your ears frequent breaks.
+    </p>
+
+    <h3 class="text-white font-semibold mt-5">Workplace limits from NIOSH and OSHA, for comparison</h3>
+    <p class="mt-2">
+      Occupational limits use the same level-plus-time principle but are written for workplaces rather than personal listening:
+    </p>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">Framework</th>
+            <th class="p-3 border-b border-slate-700">Limit</th>
+            <th class="p-3 border-b border-slate-700">Exchange rate</th>
+            <th class="p-3 border-b border-slate-700">What it covers</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr>
+            <td class="p-3">NIOSH recommended exposure limit</td>
+            <td class="p-3 font-mono">85 dBA over 8 hours</td>
+            <td class="p-3">3 dB</td>
+            <td class="p-3">Recommended occupational limit</td>
+          </tr>
+          <tr>
+            <td class="p-3">OSHA action level</td>
+            <td class="p-3 font-mono">85 dBA, 8-hour TWA</td>
+            <td class="p-3">5 dB</td>
+            <td class="p-3">Triggers a hearing-conservation programme</td>
+          </tr>
+          <tr>
+            <td class="p-3">OSHA permissible exposure limit</td>
+            <td class="p-3 font-mono">90 dBA over 8 hours</td>
+            <td class="p-3">5 dB</td>
+            <td class="p-3">Legal limit for workplace noise</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3">
+      Under NIOSH's 3 dB exchange rate, allowed time halves for every 3 dBA increase above 85 dBA. NIOSH also notes that noise around 85&ndash;90 dBA often makes you raise your voice to be heard by someone 3 feet away, and at 95 dBA or more you likely have to shout. OSHA's table runs from 90 dBA for 8 hours down to 115 dBA for a quarter of an hour or less, with a peak limit of 140 dB for impulsive noise. These are workplace standards, not an all-day headphone allowance, and a phone reading cannot establish compliance. Our <a class="underline underline-offset-4" href="/noise-limits/">noise limits guide</a> and <a class="underline underline-offset-4" href="/noise-exposure/">noise exposure guide</a> compare them in more detail.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">How to set a safer headphone volume: step by step</h2>
+    <ol class="list-decimal pl-5 mt-3 space-y-3 text-sm text-slate-300">
+      <li>
+        <strong>Quiet the surroundings first.</strong> The WHO recommends well-fitted, noise-cancelling headphones because they reduce the need to raise the volume in noisy settings, and earplugs or other hearing protection in loud places. If background noise is high, check it with the <a class="underline underline-offset-4" href="/background-noise-test/">background noise test</a> before turning the music up.
+      </li>
+      <li>
+        <strong>Start low and cap the maximum.</strong> WHO's practical advice is to keep device volume at no more than 60% of maximum. On an iPhone or iPad, Settings &gt; Sounds &amp; Haptics (or Sounds on iPad) &gt; Headphone Safety lets you turn on Headphone Notifications and Reduce Loud Audio, which automatically lowers headphone volume when it exceeds a level you set.
+      </li>
+      <li>
+        <strong>Treat 80 dB for 40 hours a week as an adult budget.</strong> That is the WHO-ITU reference exposure. If you listen all day at work and again on the commute, the weekly allowance adds up quickly. For children the reference exposure is 75 dB over the same 40 hours.
+      </li>
+      <li>
+        <strong>Use the dose tracking your phone already has.</strong> Apple's Headphone Notifications tell you when audio exposure has been loud enough for long enough to affect hearing, for example over 80 decibels for 40 hours total within the last 7 days, and alert you at 100% of that 7-day limit. After a notification, the next time you connect headphones the volume is set to a lower level, though you can turn it back up. Review alerts in the Health app under Browse &gt; Hearing &gt; Headphone Notifications, and check real-time headphone levels from the Hearing icon in Control Center. Apple says the 7-day limit applies only to media audio; phone calls do not count toward it.
+      </li>
+      <li>
+        <strong>Take breaks in quiet.</strong> The WHO suggests resting your ears in a quiet space for 10 minutes after every hour at clubs, concerts or other noisy venues, taking breaks between calls in a quiet environment, and pausing for 10 minutes every hour during long gaming sessions.
+      </li>
+      <li>
+        <strong>Watch for warning signs.</strong> The WHO lists persistent ringing or buzzing in the ears (tinnitus), trouble hearing high-pitched sounds such as birdsong or doorbells, difficulty understanding speech on the phone, and trouble following conversations in noisy places. Persistent tinnitus can indicate hearing damage; the WHO advises seeking medical advice if it continues. Our <a class="underline underline-offset-4" href="/hearing-age-test/">hearing age test</a> is an educational browser check, not a medical test.
+      </li>
+    </ol>
+
+    <h3 class="text-white font-semibold mt-5">Quick checklist for a safer listening session</h3>
+    <ul class="list-disc pl-5 mt-2 space-y-1 text-sm text-slate-300">
+      <li>Volume at or below 60% of maximum, and lower if someone else can hear your headphones clearly</li>
+      <li>Noise-cancelling or well-fitted headphones used in noisy places so you do not compete with background sound</li>
+      <li>Headphone notifications or a volume limit switched on</li>
+      <li>A quiet break every hour or so during long sessions</li>
+      <li>No ringing, muffled hearing or feeling of fullness afterward</li>
+    </ul>
+
+    <h2 class="text-white font-semibold mt-6">Why noise-cancelling headphones are not a free pass</h2>
+    <p class="mt-2">
+      Noise-cancelling headphones reduce the background noise reaching your ears, so you can hear your audio at a lower setting. The WHO recommends them for that reason. They do not measure or cap the level of the audio itself, though, so a quiet cabin or office with the volume at maximum is still a high sound level. The hearing benefit comes from the lower volume setting they make comfortable, not from any automatic protection against loud music.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Troubleshooting: when your headphone levels do not add up</h2>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">What you notice</th>
+            <th class="p-3 border-b border-slate-700">Likely explanation</th>
+            <th class="p-3 border-b border-slate-700">What to do</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr>
+            <td class="p-3">New headphones sound much louder at the same volume setting</td>
+            <td class="p-3">Different sensitivity and fit; the volume bar is not a decibel scale</td>
+            <td class="p-3">Turn the volume down and set a device volume limit where available</td>
+          </tr>
+          <tr>
+            <td class="p-3">A phone meter reads only moderate levels with music playing at the earcup</td>
+            <td class="p-3">The microphone is not sealed to the cup and the reading is uncalibrated</td>
+            <td class="p-3">Do not treat the number as the in-ear level; use the meter for room noise or relative checks instead</td>
+          </tr>
+          <tr>
+            <td class="p-3">One earcup sounds louder than the other</td>
+            <td class="p-3">Fit, seal or driver differences</td>
+            <td class="p-3">Re-seat the tips or adjust the headband, then check channel balance with our <a class="underline underline-offset-4" href="/speaker-test/">speaker test</a></td>
+          </tr>
+          <tr>
+            <td class="p-3">A headphone notification arrives after a week of listening</td>
+            <td class="p-3">A 7-day exposure limit was reached, such as over 80 dB for 40 hours total</td>
+            <td class="p-3">Follow the prompt to reduce volume, review the Hearing section of the Health app, and add more quiet breaks</td>
+          </tr>
+          <tr>
+            <td class="p-3">Ears ring or feel full after a session</td>
+            <td class="p-3">The WHO describes temporary hearing loss or tinnitus after loud sound; repeated exposure can make damage permanent</td>
+            <td class="p-3">Move to a quieter place and rest your ears; seek professional advice if symptoms persist</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3">
+      If you want to see how short loud bursts and long sessions add up, the <a class="underline underline-offset-4" href="/noise-exposure-calculator/">noise exposure calculator</a> shows the arithmetic behind the time limits. The <a class="underline underline-offset-4" href="/decibel-chart/">decibel chart</a> places everyday sounds side by side for context, and the <a class="underline underline-offset-4" href="/how-loud-is-a-city/">city noise guide</a> covers environmental levels outside the headphone.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Frequently asked questions</h2>
+    <h3 class="text-white font-semibold mt-4">How many decibels are headphones at maximum volume?</h3>
+    <p class="mt-1">
+      The US National Institute on Deafness and Other Communication Disorders lists music through headphones at maximum volume at 94–110 dBA, the same band it gives for concerts and sporting events. The exact figure depends on the headphone model, its fit and the device driving it, so treat the range as typical rather than fixed.
+    </p>
+    <h3 class="text-white font-semibold mt-4">How loud should I listen to headphones?</h3>
+    <p class="mt-1">
+      The WHO suggests keeping device volume at or below 60% of maximum and staying below an 80 dB average when using a monitoring app. The WHO-ITU safe-listening standard uses a reference exposure of 80 dB for 40 hours a week for adults and 75 dB for 40 hours a week for children.
+    </p>
+    <h3 class="text-white font-semibold mt-4">Is listening to headphones for eight hours a day safe?</h3>
+    <p class="mt-1">
+      It depends on the level. At 80 dB the WHO weekly allowance is 40 hours, at 85 dB it is about 12 hours 30 minutes and at 90 dB it is 4 hours. Eight hours every day adds up to 56 hours a week, which would exceed the 80 dB reference on its own; quieter sessions and breaks lower the total dose.
+    </p>
+    <h3 class="text-white font-semibold mt-4">Can I measure my headphone volume with a phone decibel meter?</h3>
+    <p class="mt-1">
+      Not reliably as an absolute sound pressure level. A phone microphone pressed into an earcup is not a sealed, calibrated acoustic coupler, so its reading changes with position and fit. Laboratory measurements place the headphone on an artificial ear instead. A phone or browser meter is still useful for checking room noise and for rough relative comparisons.
+    </p>
+    <h3 class="text-white font-semibold mt-4">Do noise-cancelling headphones protect your hearing?</h3>
+    <p class="mt-1">
+      They can help indirectly. The WHO recommends well-fitted, noise-cancelling headphones because they reduce the need to turn the volume up in noisy places. They do not limit the audio level itself, so the sound reaching your ear still depends on how high you set the volume.
+    </p>
+    <h3 class="text-white font-semibold mt-4">What are the warning signs of too much headphone volume?</h3>
+    <p class="mt-1">
+      The WHO lists persistent ringing or buzzing in the ears (tinnitus), trouble hearing high-pitched sounds such as birdsong or doorbells, difficulty understanding speech on the phone, and difficulty following conversations in noisy places. Persistent tinnitus can indicate hearing damage; the WHO advises getting your hearing checked and seeking medical advice if symptoms persist.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Sources and verification</h2>
+    <p class="mt-2">
+      <strong>Last verified: 19 December 2026.</strong> This guide is an educational explainer based on the official guidance and published standards listed below. It is not medical advice and does not describe hands-on testing. Browser or phone readings are estimates, not calibrated measurements.
+    </p>
+    <ul class="list-disc pl-5 mt-2 space-y-2 text-sm text-slate-300">
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.who.int/news-room/questions-and-answers/item/deafness-and-hearing-loss-safe-listening" target="_blank" rel="noopener">WHO &mdash; Deafness and hearing loss: Safe listening (Q&amp;A, 6 March 2026)</a>
+        (weekly safe-listening times table, 60% volume guidance, headphone and break advice, warning signs; accessed 19 December 2026).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.who.int/publications/i/item/9789241515276" target="_blank" rel="noopener">WHO &amp; ITU &mdash; Safe listening devices and systems: a WHO-ITU standard (2019)</a>
+        (Mode 1 adults 80 dB for 40 hours per week, Mode 2 children 75 dB for 40 hours per week, dosimetry and volume-limiting recommendations; accessed 19 December 2026).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.who.int/news-room/fact-sheets/detail/deafness-and-hearing-loss" target="_blank" rel="noopener">WHO &mdash; Deafness and hearing loss fact sheet (3 March 2026)</a>
+        (more than 1 billion young adults at risk from unsafe listening practices; accessed 19 December 2026).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.nidcd.nih.gov/health/noise-induced-hearing-loss" target="_blank" rel="noopener">NIH / NIDCD &mdash; Noise-Induced Hearing Loss</a>
+        (headphones at maximum volume 94&ndash;110 dBA, other familiar sound levels, 70 dBA and 85 dBA reference points, hair-cell damage; accessed 19 December 2026).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.cdc.gov/niosh/noise/about/noise.html" target="_blank" rel="noopener">CDC / NIOSH &mdash; Noise-Induced Hearing Loss</a>
+        and <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.cdc.gov/hearing-loss/prevention/index.html" target="_blank" rel="noopener">CDC &mdash; Preventing Noise-Induced Hearing Loss</a>
+        (85 dBA recommended exposure limit over 8 hours, 3 dB exchange rate, prevention steps; accessed 19 December 2026).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.95" target="_blank" rel="noopener">OSHA &mdash; 29 CFR 1910.95 Occupational noise exposure</a>
+        (permissible exposure table, action level, 5 dB exchange, 140 dB peak limit; accessed 19 December 2026).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://support.apple.com/en-us/108968" target="_blank" rel="noopener">Apple Support &mdash; Headphone notifications on your iPhone, iPad, or Apple Watch (updated 14 September 2026)</a>
+        (80 dB for 40 hours within 7 days, 100% exposure alert, Reduce Loud Audio, Health app review, media audio only; accessed 19 December 2026).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.itu.int/rec/T-REC-P.57/en" target="_blank" rel="noopener">ITU-T &mdash; Recommendation P.57: Artificial ears</a>
+        (standardised artificial ears used for headphone and telephony measurements; accessed 19 December 2026).
+      </li>
+    </ul>
+
+    <p class="mt-6 flex flex-wrap gap-3">
+      <a class="btn-primary focus-ring text-sm" href="/#measure">Check your surroundings with the live meter &#8594;</a>
+      <a class="btn-secondary focus-ring text-sm" href="/noise-limits/">Compare noise limits &#8594;</a>
+      <a class="btn-secondary focus-ring text-sm" href="/noise-exposure-calculator/">Estimate your noise dose &#8594;</a>
+    </p>
+  </Article>
+</Layout>

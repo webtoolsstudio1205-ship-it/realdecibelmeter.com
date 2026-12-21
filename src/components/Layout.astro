@@ -2,24 +2,7 @@
 import type { Dict, Locale } from '../i18n/dictionaries';
 import { LOCALES } from '../i18n/dictionaries';
 import { SITE, homepageHreflang, guideHreflang, localizedGuidePath, ogLocaleFor, isNoindexPath, organizationJsonLd, type GuideKey } from '../lib/seo';
-import AdSlot from './ads/AdSlot.astro';
-import AdNative from './ads/AdNative.astro';
-import AdExtras from './ads/AdExtras.astro';
 import '../styles/global.css';
-
-// Adsterra placements (site-wide). Keys are the publisher's own ad-unit keys;
-// one reserved box per placement keeps CLS at zero while the network fills it.
-const TOP_AD_UNITS = [
-  { key: 'c7e2b3f47472e2db91021252ce5a98a2', width: 728, height: 90, minWidth: 768 },
-  { key: '2492055d3cb398340bfff6e6ed29c9e6', width: 320, height: 50, minWidth: 0 },
-];
-const FOOTER_AD_UNITS = [
-  { key: '650d02b96143a4b830165adee134af65', width: 468, height: 60, minWidth: 520 },
-];
-const RAIL_AD_UNITS = [
-  { key: '951cc13a3a2bfb331347890b3af224ed', width: 160, height: 600, minWidth: 1600 },
-  { key: '0924d4699e5f0d422f3e2c3e6e00cd41', width: 160, height: 300, minWidth: 1500 },
-];
 
 interface Props {
   locale: Locale;
@@ -133,12 +116,18 @@ const guideLinks = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="monetag" content="f779d21db88045f0ae051950dc6e5e1a" />
-    <!-- Monetag tag ad (zone 323818) -->
+    <!-- Monetag ads (site-wide, one placement per zone, as high as possible in <head>):
+         - MultiTag "Interesting tag" (zone 12485404, tag data-zone 323818;
+           auto-loads extra formats zones 12485405, 12485406 and 12485407)
+         - Vignette Banner (zone 12485409)
+         - In-Page Push (zones 12540353, 12540399)
+         - MultiTag all-in-one: OnClick + Push + IPP + Vignette (zone 12540354)
+         Push/MultiTag service worker is public/sw.js -> /sw.js. -->
     <script is:inline src="https://quge5.com/88/tag.min.js" data-zone="323818" async data-cfasync="false"></script>
-    <!-- Monetag vignette ad (zone 12485409) -->
     <script is:inline>(function(s){s.dataset.zone='12485409',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
-    <!-- Monetag MultiTag/Push: register /sw.js (public/sw.js -> site root,
-         required by Monetag) after load so it never delays first paint. -->
+    <script is:inline>(function(s){s.dataset.zone='12540353',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+    <script is:inline src="https://5gvci.com/act/files/tag.min.js?z=12540354" data-cfasync="false" async></script>
+    <script is:inline>(function(s){s.dataset.zone='12540399',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
     <script is:inline>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
@@ -146,8 +135,6 @@ const guideLinks = {
         });
       }
     </script>
-    <!-- Adsterra popunder (once per page, head placement per their install code) -->
-    <AdExtras variant="popunder" />
     <!-- Google tag (gtag.js): queue events immediately, fetch after the page load. -->
     <script is:inline>
       window.dataLayer = window.dataLayer || [];
@@ -277,17 +264,8 @@ const guideLinks = {
       </div>
     </header>
     <main id="main">
-      {!isHome && (
-        <div class="ad-slot-wrap">
-          <AdSlot id="top" units={TOP_AD_UNITS} class="ad-top" />
-        </div>
-      )}
       <slot />
     </main>
-    <AdNative key="a12412991ea93a0d9096654bc5a4fe8b" label="Sponsored" />
-    <aside class="ad-rail" aria-label="Sponsored">
-      <AdSlot id="rail" units={RAIL_AD_UNITS} class="ad-rail-slot" />
-    </aside>
     <footer style="border-top:1px solid var(--border);background:var(--surface)">
       <div class="container-x py-12 grid gap-8 md:grid-cols-4">
         <div>
@@ -332,13 +310,10 @@ const guideLinks = {
           </ul>
         </nav>
       </div>
-      <div class="ad-slot-wrap ad-footer-wrap">
-        <AdSlot id="footer" units={FOOTER_AD_UNITS} class="ad-footer" />
-      </div>
       <div style="border-top:1px solid var(--border)">
         <div class="container-x py-4 flex flex-wrap gap-2 items-center text-xs" style="color:var(--muted)">
           <span>© {new Date().getFullYear()} Real Decibel Meter. {dict.footerRights}</span>
-          <a class="focus-ring underline-offset-4 hover:underline" href="https://araplhn.org/4/e48e3cc5ac869412309fc6cddaf6732c" target="_blank" rel="nofollow sponsored noopener">Sponsored</a>
+          <a class="focus-ring underline-offset-4 hover:underline" href="https://uplcm.com/4/12540432" target="_blank" rel="nofollow sponsored noopener">Sponsored</a>
           <span class="ml-auto flex flex-wrap gap-2" aria-label={dict.ui.languages}>
             {LOCALES.map((l) => (
               <a class="focus-ring underline-offset-4 hover:underline" href={l.path} hreflang={l.code}>{l.native}</a>
@@ -749,7 +724,5 @@ const guideLinks = {
         } catch (e) {}
       })();
     </script>
-    <!-- Adsterra Social Bar (floating, site-wide) -->
-    <AdExtras variant="social-bar" />
   </body>
 </html>

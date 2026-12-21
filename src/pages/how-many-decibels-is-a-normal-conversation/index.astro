@@ -1,0 +1,109 @@
+---
+import Layout from '../../components/Layout.astro';
+import Article from '../../components/Article.astro';
+import { getDict } from '../../i18n/dictionaries';
+import { SITE, articleJsonLd, breadcrumbJsonLd, faqJsonLd } from '../../lib/seo';
+
+const dict = getDict('en');
+const title = 'How Many Decibels Is Normal Conversation? (Whisper to Shout, With Distance)';
+const description = 'Normal conversation measures about 60–65 dBA at one metre: whispering ~30 dBA, raised voice ~70–75 dBA, shouting ~80–90 dBA. Real reference levels, restaurant noise, distance math, and how to measure.';
+const url = `${SITE}/how-many-decibels-is-a-normal-conversation/`;
+
+const faq = [
+  {
+    q: 'How many decibels is a normal conversation?',
+    a: 'Ordinary face-to-face conversation at about one metre typically measures around 60–65 dBA, with comfortable speech often cited near 60 dBA. Soft speech sits nearer 50–55 dBA, whispering around 30–40 dBA, a raised voice about 70–75 dBA, and a shout roughly 80–90 dBA. The exact figure depends on the speaker and how far away the listener stands.',
+  },
+  {
+    q: 'How far away can you hear a conversation?',
+    a: 'Speech levels fall roughly 6 dB per doubling of distance in open air: a 60 dBA conversation at 1 m would be about 54 dBA at 2 m, 48 dBA at 4 m and 42 dBA at 8 m — still intelligible if the room is quiet. Background noise eats into that range fast: once ambient noise approaches the speech level, words become hard to follow, which is why busy restaurants are exhausting.',
+  },
+  {
+    q: 'Is 65 dB loud for a conversation?',
+    a: 'No. 60–65 dBA is the normal, comfortable range for human speech and is far below the 85 dBA eight-hour screening boundary for hearing risk. The practical concern with conversational levels is intelligibility and annoyance, not hearing damage: sustained speech around 65–70 dBA makes it harder to hold a conversation with someone a couple of metres away.',
+  },
+  {
+    q: 'Why does a restaurant feel so loud even when people are just talking?',
+    a: 'A busy restaurant or open-plan office combines dozens of talkers, hard reflective surfaces and no sound absorption. Individual conversations at 60–65 dBA overlap into a steady 70–80+ dBA background, which forces everyone to raise their voice — which raises the background further. That feedback loop is why many people come home with tired voices and ringing-in-the-ears fatigue after a loud dinner.',
+  },
+];
+
+const jsonLd = [
+  articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-12-17', speakableSelectors: ['#short-answer', '#key-facts', '#quick-answer'] }),
+  faqJsonLd(faq),
+  breadcrumbJsonLd([
+    { name: 'Home', url: `${SITE}/` },
+    { name: 'Guides', url: `${SITE}/guides/` },
+    { name: 'Conversation dB', url },
+  ]),
+];
+---
+
+<Layout locale="en" dict={dict} title={`${title} | Real Decibel Meter`} description={description} path="/how-many-decibels-is-a-normal-conversation/" ogType="article" jsonLd={jsonLd}>
+  <Article
+    title={title}
+    intro="Normal conversation is one of the handiest reference points in acoustics — everyone knows what it sounds like, so it anchors a lot of other numbers. Here is where it actually measures, from whisper to shout, and how distance and room noise change the picture."
+    reviewed="2026-12-17"
+    breadcrumb={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides/' }, { name: 'Conversation dB', href: '/how-many-decibels-is-a-normal-conversation/' }]}
+    shortAnswer="Normal conversation at about one metre typically measures around 60–65 dBA. Soft speech is roughly 50–55 dBA, a whisper around 30–40 dBA, a raised voice about 70–75 dBA, and a shout roughly 80–90 dBA. These are comfortable, safe levels — far below the 85 dBA eight-hour hearing-risk boundary — but they are also the yardstick for intelligibility: once background noise climbs into the 60s–70s dBA, conversation becomes tiring."
+    keyFacts={[
+      'Normal conversation at 1 m: ~60–65 dBA.',
+      'Whisper ~30–40 dBA; soft speech ~50–55 dBA; raised voice ~70–75 dBA; shout ~80–90 dBA.',
+      'Speech drops ~6 dB per doubling of distance; background noise masks it faster.',
+      'Busy restaurants and open offices often average 70–80+ dBA from overlapping voices.',
+    ]}
+  >
+    <h2 id="quick-answer" class="text-white font-semibold">Quick answer: voice levels from whisper to shout</h2>
+    <table><caption class="sr-only">Typical decibel levels of human voice at one metre</caption><thead><tr><th>Vocal effort</th><th>Typical level at ~1 m</th><th>Where you hear it</th></tr></thead><tbody>
+      <tr><td>Whisper</td><td>30–40 dBA</td><td>Library, bedside, secrets</td></tr>
+      <tr><td>Soft / quiet speech</td><td>50–55 dBA</td><td>Relaxed one-to-one talk in a quiet room</td></tr>
+      <tr><td>Normal conversation</td><td>60–65 dBA</td><td>The everyday reference level</td></tr>
+      <tr><td>Raised voice / talking over noise</td><td>70–75 dBA</td><td>Across a table in a busy café</td></tr>
+      <tr><td>Loud calling across a room or street</td><td>75–80 dBA</td><td>Calling to someone several metres away</td></tr>
+      <tr><td>Shout / scream</td><td>80–90+ dBA</td><td>Emergency, sports ground, concert crowd</td></tr>
+    </tbody></table>
+    <p class="mt-2">Values move with the person and the room: a deep speaking voice has more low-frequency energy, a projected speaker adds a few dB, and a hard-walled kitchen reflects speech back at everyone in it. Treat these as reference bands, not exact measurements of your voice.</p>
+
+    <h2 class="text-white font-semibold mt-6">Distance changes everything</h2>
+    <p class="mt-2">Sound spreads out as it leaves the mouth. Outdoors in open air, each doubling of distance reduces the level by about 6 dB; indoors, reflections from walls and ceilings make the drop slower, but the direction is the same. Starting from a 60 dBA conversation at 1 m:</p>
+    <table><caption class="sr-only">Approximate conversation levels at increasing distance</caption><thead><tr><th>Distance from speaker</th><th>Approximate level</th><th>What it means</th></tr></thead><tbody>
+      <tr><td>0.5 m</td><td>~66 dBA</td><td>Close conversation, shared earbud distance</td></tr>
+      <tr><td>1 m</td><td>~60 dBA</td><td>The standard reference</td></tr>
+      <tr><td>2 m</td><td>~54 dBA</td><td>Comfortable across a small table</td></tr>
+      <tr><td>4 m</td><td>~48 dBA</td><td>Clear in a quiet room, marginal over background noise</td></tr>
+      <tr><td>8 m</td><td>~42 dBA</td><td>Intelligible only in a very quiet space</td></tr>
+    </tbody></table>
+
+    <h2 class="text-white font-semibold mt-6">Why speech is about intelligibility, not hearing risk</h2>
+    <p class="mt-2">Normal conversation sits 20–25 dB below the 85 dBA eight-hour screening boundary, so it poses no hearing risk — even a shout at 85–90 dBA is too brief to matter for a healthy ear. The useful way to think about conversational levels is <strong>signal versus background</strong>. Speech is easiest to understand when it is roughly 10–15 dB above the surrounding noise. Once background noise rises into the 60s–70s dBA, words start getting swallowed and listeners strain — which is why classrooms, open-plan offices and restaurants are judged by how loud they get when occupied.</p>
+    <p class="mt-2">That masking effect is also a neat measurement tool: a quiet room at ~35–40 dBA lets a 60 dBA conversation carry across a room, while a 70 dBA café forces voices up toward 75–80 dBA to compensate. The feedback loop explains the famous "cocktail party effect" where everyone ends up shouting a little louder than their neighbor. For the full safe-level framework see <a class="underline underline-offset-4" href="/noise-limits/">noise limits</a>, and for how conversational levels compare against appliances, try the <a class="underline underline-offset-4" href="/decibel-chart/">decibel comparison chart</a>.</p>
+
+    <h2 class="text-white font-semibold mt-6">Places where conversation levels matter</h2>
+    <ul class="list-disc pl-5 mt-2 space-y-1 text-sm">
+      <li><strong>Classrooms:</strong> a teacher's voice has to stay above room noise all day. The <a class="underline underline-offset-4" href="/decibel-meter-for-classroom/">classroom dB guide</a> covers typical bands and placement.</li>
+      <li><strong>Restaurants and open offices:</strong> many busy dining rooms average 70–80+ dBA during peak hours. If you have to shout across a table, the room is the problem — soft furnishings and taller booth dividers help.</li>
+      <li><strong>Sleep and nurseries:</strong> a conversation in the next room through a wall can sit in the 40s–50s dBA at pillow height, which is audible to light sleepers — see the <a class="underline underline-offset-4" href="/safe-noise-level-baby-sleep/">nursery sleep dB guide</a>.</li>
+      <li><strong>Hearing checks:</strong> difficulty following conversation at 60–65 dBA, especially in background noise, is a common early sign of hearing changes — worth a proper audiology check rather than a phone meter.</li>
+    </ul>
+
+    <h2 class="text-white font-semibold mt-6">How to measure a conversation</h2>
+    <ol class="list-decimal pl-5 mt-2 space-y-1 text-sm">
+      <li>Open the <a class="underline underline-offset-4" href="/#measure">browser meter</a> on dBA and Slow response, and place the phone about 1 m from the speakers — not on a table right beside the talker, where reflections and direct sound dominate.</li>
+      <li>Read a settled <strong>Leq</strong> over 30–60 seconds of natural back-and-forth conversation; single words spike and fade.</li>
+      <li>For a room-noise comparison, measure the empty room first with the same phone in the same spot, then with people talking — the difference shows how much the voices add.</li>
+      <li>Phone mics and browser meters are screening estimates until calibrated; see <a class="underline underline-offset-4" href="/calibration/">calibration</a> and <a class="underline underline-offset-4" href="/methodology/">methodology</a> for how the numbers are derived.</li>
+    </ol>
+
+    <h2 class="text-white font-semibold mt-6">Conversation dB FAQ</h2>
+    <div class="grid gap-2 mt-2">
+      {faq.map((f) => (
+        <details class="panel-raised px-4" style="border-radius:10px">
+          <summary class="cursor-pointer focus-ring font-medium text-[15px]" style="min-height:44px;display:flex;align-items:center">{f.q}</summary>
+          <p class="text-sm pb-4" style="color:var(--muted)">{f.a}</p>
+        </details>
+      ))}
+    </div>
+
+    <p class="mt-4"><a class="underline underline-offset-4" href="/#measure">Measure your room now →</a> · <a class="underline underline-offset-4" href="/decibel-chart/">Decibel comparison chart →</a> · <a class="underline underline-offset-4" href="/background-noise-test/">Background noise test →</a> · <a class="underline underline-offset-4" href="/noise-limits/">All safe-level thresholds →</a></p>
+  </Article>
+</Layout>

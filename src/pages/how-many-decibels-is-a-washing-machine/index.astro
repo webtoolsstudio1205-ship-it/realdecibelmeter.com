@@ -1,0 +1,108 @@
+---
+import Layout from '../../components/Layout.astro';
+import Article from '../../components/Article.astro';
+import { getDict } from '../../i18n/dictionaries';
+import { SITE, articleJsonLd, breadcrumbJsonLd, faqJsonLd } from '../../lib/seo';
+
+const dict = getDict('en');
+const title = 'How Many Decibels Is a Washing Machine? (Wash vs Spin, Front vs Top Load)';
+const description = 'Washing machines run roughly 50–65 dBA in the wash and 70–80 dBA during spin. Real ranges by type and phase, why spin is the loud one, quiet-mode tips, and how to measure yours.';
+const url = `${SITE}/how-many-decibels-is-a-washing-machine/`;
+
+const faq = [
+  {
+    q: 'How many decibels is a washing machine?',
+    a: 'A modern front-loading washer typically measures 50–60 dBA through the wash and 70–80 dBA at the spin peak, about a metre away. Top-loaders usually run 55–65 dBA while agitating and 70–75 dBA in spin, and older or unbalanced machines can spike higher. The number moves a lot across the cycle, so always pair it with the phase you measured.',
+  },
+  {
+    q: 'Why is the spin cycle so much louder than the wash?',
+    a: 'Spin turns the drum at hundreds to well over a thousand RPM. Rising rotational speed drives motor whine and air movement, while an uneven load makes the whole cabinet vibrate and radiate low-frequency thump into the floor. A balanced load and a level machine often pull the spin peak down several decibels without any new appliance.',
+  },
+  {
+    q: 'Is a washing machine loud enough to damage hearing?',
+    a: 'For home use, no realistic dose problem: even 75–80 dBA spin lasts maybe 10–20 minutes a few times a week, far below the 85 dBA over eight hours screening boundary. The practical issues are annoyance, sleep disturbance through walls, and shared-laundry-room tolerability in apartments — not hearing damage.',
+  },
+  {
+    q: 'How can I make my washing machine quieter?',
+    a: 'Start with the free fixes: level the feet, avoid overloading the drum, and re-run a tangled load before blaming the machine. Anti-vibration pads under the feet and a rubber mat reduce floor-borne thump noticeably. Use the eco or night cycle if it exists — it usually slows the final spin and can shave several dBA, at the cost of wetter laundry.',
+  },
+];
+
+const jsonLd = [
+  articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-12-17', speakableSelectors: ['#short-answer', '#key-facts', '#quick-answer'] }),
+  faqJsonLd(faq),
+  breadcrumbJsonLd([
+    { name: 'Home', url: `${SITE}/` },
+    { name: 'Guides', url: `${SITE}/guides/` },
+    { name: 'Washing machine dB', url },
+  ]),
+];
+---
+
+<Layout locale="en" dict={dict} title={`${title} | Real Decibel Meter`} description={description} path="/how-many-decibels-is-a-washing-machine/" ogType="article" jsonLd={jsonLd}>
+  <Article
+    title={title}
+    intro="A washer's noise is really two different machines sharing one cabinet: a steady wash hum and a spin peak that can be twenty decibels louder. Here are the honest ranges by type and phase, why the spin dominates, and how to bring the number down."
+    reviewed="2026-12-17"
+    breadcrumb={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides/' }, { name: 'Washing machine dB', href: '/how-many-decibels-is-a-washing-machine/' }]}
+    shortAnswer="Most modern washing machines measure about 50–60 dBA during the wash and 70–80 dBA at the spin peak, roughly one metre away. Top-loaders run a few decibels higher through the wash (55–65 dBA) and similar in spin. Older, unbalanced or heavily loaded machines can push past 80 dBA. For home use the dose is trivial — 85 dBA sustained over eight hours is the common screening boundary — so the real concerns are annoyance, sleep through walls and apartment courtesy."
+    keyFacts={[
+      'Wash phase: ~50–60 dBA (front-load), ~55–65 dBA (top-load).',
+      'Spin peak: ~70–80 dBA at 1 m — the loudest part of the cycle by far.',
+      'Unbalanced load or unlevel feet can add several dBA of floor thump.',
+      'Sound power on energy labels is not the same as pressure you hear in the room.',
+    ]}
+  >
+    <h2 id="quick-answer" class="text-white font-semibold">Quick answer by washer type and phase</h2>
+    <table><caption class="sr-only">Typical washing machine noise levels by type and cycle phase</caption><thead><tr><th>Type / phase</th><th>Typical level at ~1 m</th><th>Context</th></tr></thead><tbody>
+      <tr><td>Front-loader, wash / rinse</td><td>50–60 dBA</td><td>Gentle tumbling and water fill; often below the kitchen fridge</td></tr>
+      <tr><td>Front-loader, spin peak</td><td>70–80 dBA</td><td>High RPM whine plus cabinet resonance; the number people actually notice</td></tr>
+      <tr><td>Top-loader, wash / agitate</td><td>55–65 dBA</td><td>Agitator splashing and motor drive add a harsh edge</td></tr>
+      <tr><td>Top-loader, spin</td><td>70–75 dBA</td><td>Usually a touch shorter and lower-pitched than a front-loader's spin</td></tr>
+      <tr><td>Washer-dryer combo, drying</td><td>60–70 dBA</td><td>Compressor or fan runs for hours; steady, easier on the ear than spin</td></tr>
+      <tr><td>Laundromat / commercial front-loader</td><td>75–85 dBA</td><td>Bigger drums, longer spins, hard reflective rooms</td></tr>
+    </tbody></table>
+    <p class="mt-2">These are in-room estimates for a machine in normal working order. Distance matters hugely: the same spin that reads 76 dBA at the drum can read 64 dBA two metres further back in the same room. Manufacturers, meanwhile, publish a <strong>sound power</strong> rating measured in a test chamber — a comparison figure between machines, not the pressure your ear receives next to the cabinet.</p>
+
+    <h2 class="text-white font-semibold mt-6">Why spin dominates the cycle</h2>
+    <p class="mt-2">Three effects stack during the final spin, and each is worse when the machine is set up badly:</p>
+    <ol class="list-decimal pl-5 mt-2 space-y-1 text-sm">
+      <li><strong>Rotational speed:</strong> drum RPM climbs from around 50 in the wash to 1,000–1,600 in spin. Motor whine scales with speed, and so does the rush of air around the drum.</li>
+      <li><strong>Load imbalance:</strong> a twisted duvet or a single heavy towel makes the drum shake at every rotation. That motion couples straight into the cabinet and floor, which is why an unbalanced spin sounds like a drummer in the next room.</li>
+      <li><strong>Structure-borne vibration:</strong> low-frequency thump travels through floor joists and walls far better than airborne wash noise. A machine on a suspended wooden floor can sound louder in the room below than in the laundry itself.</li>
+    </ol>
+    <p class="mt-2">The wash phase is mostly water movement and a slow motor — broad, mild noise. That gap between wash and spin is normal, not a fault.</p>
+
+    <h2 class="text-white font-semibold mt-6">Is it hurting your ears or just your nerves?</h2>
+    <p class="mt-2">Run the exposure math: even a noisy 80 dBA spin lasting 15 minutes, four loads a week, is a rounding error against the 85 dBA sustained for eight hours screening boundary — our <a class="underline underline-offset-4" href="/noise-limits/">noise limits page</a> has the full table. Home laundry noise is an <em>annoyance and sleep</em> problem, not a hearing-risk problem. That said, a spin cycle on the other side of a bedroom wall can land right in the 40s–50s dBA at pillow height, enough to disrupt lighter sleep; the <a class="underline underline-offset-4" href="/safe-noise-level-baby-sleep/">baby sleep dB guide</a> covers how to think about night-time levels.</p>
+
+    <h2 class="text-white font-semibold mt-6">Practical ways to quiet a washing machine</h2>
+    <ul class="list-disc pl-5 mt-2 space-y-1 text-sm">
+      <li><strong>Level the feet first.</strong> Rock the machine corner to corner; any wobble becomes spin thump. Adjust the lock-nuts until it sits solid.</li>
+      <li><strong>Balance the load.</strong> Mix heavy towels with lighter items instead of washing one bath mat alone, and don't stuff the drum past its rating.</li>
+      <li><strong>Decouple it from the floor.</strong> Rubber anti-vibration pads or a purpose-made mat under the feet cut structure-borne thump noticeably for a few dollars.</li>
+      <li><strong>Use eco / night / reduced-spin modes.</strong> Lower final spin speeds can drop the peak several dBA; clothes come out wetter, so pair with a longer dry.</li>
+      <li><strong>Check the shipping bolts were removed</strong> if the machine has always sounded violent since installation — that is the classic cause of extreme spin noise on a new front-loader.</li>
+    </ul>
+
+    <h2 class="text-white font-semibold mt-6">How to measure your own washer</h2>
+    <ol class="list-decimal pl-5 mt-2 space-y-1 text-sm">
+      <li>Open the <a class="underline underline-offset-4" href="/#measure">browser meter</a> on dBA and Slow response, and place the phone ~1 m from the machine at roughly hip height — not resting on the vibrating cabinet.</li>
+      <li>Read a settled <strong>Leq</strong> during the wash phase, then again across the full spin peak. Note both numbers separately; a single average across the whole cycle hides the peak that actually annoys people.</li>
+      <li>Repeat with one variable changed — door open vs closed, load rebalanced, vibration pads fitted — to see the real delta. The same-phone comparison method on our <a class="underline underline-offset-4" href="/background-noise-test/">background noise test</a> applies here.</li>
+      <li>Browser readings are screening estimates until calibrated; a quick offset check on the <a class="underline underline-offset-4" href="/calibration/">calibration page</a> makes your figures comparable run to run.</li>
+    </ol>
+
+    <h2 class="text-white font-semibold mt-6">Washing machine FAQ</h2>
+    <div class="grid gap-2 mt-2">
+      {faq.map((f) => (
+        <details class="panel-raised px-4" style="border-radius:10px">
+          <summary class="cursor-pointer focus-ring font-medium text-[15px]" style="min-height:44px;display:flex;align-items:center">{f.q}</summary>
+          <p class="text-sm pb-4" style="color:var(--muted)">{f.a}</p>
+        </details>
+      ))}
+    </div>
+
+    <p class="mt-4"><a class="underline underline-offset-4" href="/#measure">Measure your washer now →</a> · <a class="underline underline-offset-4" href="/how-many-decibels-is-a-dishwasher/">Dishwasher dB guide →</a> · <a class="underline underline-offset-4" href="/how-many-decibels-is-a-refrigerator/">Refrigerator dB guide →</a> · <a class="underline underline-offset-4" href="/noise-limits/">All safe-level thresholds →</a></p>
+  </Article>
+</Layout>

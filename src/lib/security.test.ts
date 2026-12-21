@@ -345,6 +345,100 @@ describe('18: CSP is tight', () => {
     expect(csp).toContain("worker-src 'self' blob:");
     expect(csp).toContain('https://*.google-analytics.com');
     expect(csp).toContain('https://*.analytics.google.com');
+    // Cloudflare Pages silently drops a _headers value longer than this, which
+    // would ship the site with NO Content-Security-Policy at all.
+    expect(csp.length).toBeLessThan(2000);
+  });
+});
+
+// 18b — Monetag is the only ad network and every required placement ships.
+describe('18b: Monetag ad placements', () => {
+  const layout = readSrc('src/components/Layout.astro');
+  const csp = readSrc('public/_headers')
+    .split('\n')
+    .find((l) => l.trim().startsWith('Content-Security-Policy:'))!;
+  const directive = (name: string) =>
+    csp.match(new RegExp(`(?:^|;\\s*)${name}\\s([^;]+)`))?.[1] ?? '';
+
+  it('head contains every required Monetag placement and verification tag', () => {
+    expect(layout).toContain('<meta name="monetag" content="f779d21db88045f0ae051950dc6e5e1a" />');
+    expect(layout).toContain('src="https://quge5.com/88/tag.min.js" data-zone="323818"');
+    expect(layout).toContain("s.dataset.zone='12485409',s.src='https://n6wxm.com/vignette.min.js'");
+    expect(layout).toContain("s.dataset.zone='12540353',s.src='https://al5sm.com/tag.min.js'");
+    expect(layout).toContain('src="https://5gvci.com/act/files/tag.min.js?z=12540354"');
+    expect(layout).toContain("s.dataset.zone='12540399',s.src='https://nap5k.com/tag.min.js'");
+    expect(layout).toContain('href="https://uplcm.com/4/12540432"');
+  });
+
+  it('guide articles render the sponsored Direct Link CTA outside legal pages', () => {
+    const cta = readSrc('src/components/SponsoredCta.astro');
+    expect(cta).toContain('https://uplcm.com/4/12460335');
+    expect(cta).toContain('target="_blank"');
+    expect(cta).toContain('rel="nofollow sponsored noopener"');
+    const article = readSrc('src/components/Article.astro');
+    expect(article).toContain("import SponsoredCta from './SponsoredCta.astro'");
+    expect(article).toContain('{showSponsored && <SponsoredCta />}');
+    expect(article).toContain('!isNoindexPath(Astro.url.pathname)');
+  });
+
+  it('registers the Monetag service worker from public/sw.js', () => {
+    expect(layout).toContain("navigator.serviceWorker.register('/sw.js')");
+    const sw = readSrc('public/sw.js');
+    expect(sw).toContain('"domain": "5gvci.com"');
+    expect(sw).toContain('"zoneId": 12485407');
+    expect(sw).toContain("importScripts('https://5gvci.com/act/files/service-worker.min.js?r=sw')");
+  });
+
+  it('CSP allows Monetag script, helper and fallback hosts', () => {
+    const scriptSrc = directive('script-src');
+    for (const host of [
+      'https://quge5.com',
+      'https://n6wxm.com',
+      'https://al5sm.com',
+      'https://5gvci.com',
+      'https://nap5k.com',
+      'https://auqot.com',
+      'https://ekhay.com',
+      'https://b3mny.com',
+    ]) {
+      expect(scriptSrc, `script-src ${host}`).toContain(host);
+    }
+    const connectSrc = directive('connect-src');
+    for (const host of [
+      'https://6opo.com',
+      'https://e2ertt.com',
+      'https://255md.com',
+      'https://jhnwr.com',
+      'https://ldrws.com',
+      'https://zdzhk.com',
+      'https://dawac.com',
+    ]) {
+      expect(connectSrc, `connect-src ${host}`).toContain(host);
+    }
+    expect(directive('img-src')).toContain('https://indieship.app');
+  });
+
+  it('contains no Adsterra or old ad-slot references in src/public', () => {
+    const textExt = /\.(astro|ts|js|mjs|css|json|md|txt|html|xml|svg|webmanifest)$/;
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const p = join(dir, entry.name);
+        if (entry.isDirectory()) walk(p);
+        else if (textExt.test(entry.name) || entry.name === '_headers') files.push(p);
+      }
+    };
+    walk(join(root, 'src'));
+    walk(join(root, 'public'));
+    const banned = [/adsterra/i, /araplhn/i, /bauval/i, /abscloud/i, /AdSlot|AdNative|AdExtras/];
+    const self = fileURLToPath(import.meta.url);
+    for (const file of files) {
+      if (file === self) continue;
+      const content = readFileSync(file, 'utf8');
+      for (const pat of banned) {
+        expect(content, `${file} matches ${pat}`).not.toMatch(pat);
+      }
+    }
   });
 });
 

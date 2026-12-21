@@ -1,0 +1,107 @@
+---
+import Layout from '../../components/Layout.astro';
+import Article from '../../components/Article.astro';
+import { getDict } from '../../i18n/dictionaries';
+import { SITE, articleJsonLd, breadcrumbJsonLd, faqJsonLd } from '../../lib/seo';
+
+const dict = getDict('en');
+const title = 'How Many Decibels Is a Blender? (Real Ranges, Plus How to Make It Quieter)';
+const description = 'Blenders typically hit 80–90 dBA at the counter, with high-speed models reaching 94+ dBA. Real ranges by type, why distance matters so much, hearing-dose context, quiet tricks, and how to measure.';
+const url = `${SITE}/how-many-decibels-is-a-blender/`;
+
+const faq = [
+  {
+    q: 'How many decibels is a blender?',
+    a: 'A household blender typically measures 80–90 dBA at about one metre on high speed, with cheaper or high-power models often reaching 90–94 dBA and premium quiet models landing nearer 78–84 dBA. Because you usually stand right next to it, the level at your ear during blending is often several decibels higher than the one-metre figure.',
+  },
+  {
+    q: 'Can a blender damage your hearing?',
+    a: 'A single 30-second smoothie at ~88 dBA is a tiny slice of the daily dose — the common screening boundary is 85 dBA averaged over eight hours, halving allowed time every 3 dB up the scale. Blending every morning for years adds up closer to the limit than one burst suggests, so it is sensible not to linger with your ear beside the jar, and to step back while it runs.',
+  },
+  {
+    q: 'Why are blenders so much louder than other kitchen appliances?',
+    a: 'A blender spins a blade at 20,000–30,000 RPM in an open-topped plastic or glass jar. The blade tips tear through liquid and air, creating broadband turbulence and a sharp high-frequency whine that our ears are most sensitive to. The hard countertop underneath reflects that energy straight back up, and the jar itself resonates.',
+  },
+  {
+    q: 'How do I make a blender quieter?',
+    a: 'Put a silicone mat or folded towel under it to stop counter resonance, keep the lid on and the jar not overfilled, blend on lower speeds or pulse, and run it for the minimum time needed. A purpose-made blender enclosure or a thick towel wrapped loosely around the jar (never blocking the vents) can take the edge off several dBA. Standing a metre further back is the cheapest fix of all.',
+  },
+];
+
+const jsonLd = [
+  articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-12-17', speakableSelectors: ['#short-answer', '#key-facts', '#quick-answer'] }),
+  faqJsonLd(faq),
+  breadcrumbJsonLd([
+    { name: 'Home', url: `${SITE}/` },
+    { name: 'Guides', url: `${SITE}/guides/` },
+    { name: 'Blender dB', url },
+  ]),
+];
+---
+
+<Layout locale="en" dict={dict} title={`${title} | Real Decibel Meter`} description={description} path="/how-many-decibels-is-a-blender/" ogType="article" jsonLd={jsonLd}>
+  <Article
+    title={title}
+    intro="The blender is the loudest thing in most kitchens — briefly. Here is how loud it really gets by blender type and speed, why the jar-and-counter setup amplifies it, and what actually helps without buying a new machine."
+    reviewed="2026-12-17"
+    breadcrumb={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides/' }, { name: 'Blender dB', href: '/how-many-decibels-is-a-blender/' }]}
+    shortAnswer="A typical kitchen blender measures roughly 80–90 dBA at one metre on high speed; powerful or budget models can hit 90–94 dBA, while quiet-rated machines sit nearer 78–84 dBA. At the counter where you stand, expect a few decibels more. The bursts are short, so the hearing dose is small, but regular daily blending at 88–90 dBA is worth respecting: stand back, don't lean over the jar, and use lower speeds where the recipe allows."
+    keyFacts={[
+      'High-speed blending: ~80–90 dBA at 1 m; peaky models reach ~94 dBA.',
+      'Quiet / enclosure-equipped models: roughly 78–84 dBA.',
+      'Hearing loss depends on level × time; 85 dBA for 8 hours is the screening boundary.',
+      'Every doubling of distance removes roughly 6 dB — stepping back helps immediately.',
+    ]}
+  >
+    <h2 id="quick-answer" class="text-white font-semibold">Quick answer by blender type and speed</h2>
+    <table><caption class="sr-only">Typical blender noise levels by type and speed</caption><thead><tr><th>Blender / setting</th><th>Typical level at ~1 m</th><th>Notes</th></tr></thead><tbody>
+      <tr><td>Countertop blender, low / pulse</td><td>75–82 dBA</td><td>Short pulses; still sharp in character</td></tr>
+      <tr><td>Countertop blender, high speed</td><td>82–90 dBA</td><td>The everyday "smoothie" figure</td></tr>
+      <tr><td>High-power / commercial-style home blender</td><td>88–94 dBA</td><td>More motor power and blade speed, often a pinched whine</td></tr>
+      <tr><td>Quiet-rated or sound-enclosure blender</td><td>78–84 dBA</td><td>Enclosures and insulated housings cut the high frequencies most</td></tr>
+      <tr><td>Immersion (stick) blender</td><td>75–85 dBA at arm's length</td><td>Held right beside the ear during use — treat distance with care</td></tr>
+      <tr><td>Personal / bullet blender</td><td>85–92 dBA</td><td>Small motor spinning fast in a thin cup; surprisingly shrill</td></tr>
+    </tbody></table>
+    <p class="mt-2">Two caveats on those numbers. First, a phone microphone close to a blender can clip or read optimistically — the harsh high-frequency spectrum is also where phone mics vary most. Second, the level that matters for your ears is the one <em>at your ear</em>: leaning over the jar to check the consistency can easily add 4–6 dB over the one-metre figure.</p>
+
+    <h2 class="text-white font-semibold mt-6">Why blenders sound so loud for their size</h2>
+    <ul class="list-disc pl-5 mt-2 space-y-1 text-sm">
+      <li><strong>Blade-tip speed:</strong> small blades at 20,000–30,000 RPM create violent turbulence and a broadband hiss that peaks in the 2–6 kHz range — exactly where human hearing is most sensitive.</li>
+      <li><strong>The jar as a speaker:</strong> thin plastic and glass jars radiate motor and liquid noise outward like a small loudspeaker.</li>
+      <li><strong>The counter as a mirror:</strong> a hard granite or quartz worktop reflects sound straight back up at your ears and couples motor vibration into the cabinets below.</li>
+      <li><strong>Motor whine:</strong> universal motors spin fast and add a high-pitched electrical/mechanical tone on top of the liquid noise.</li>
+    </ul>
+
+    <h2 class="text-white font-semibold mt-6">Is blender noise a hearing risk?</h2>
+    <p class="mt-2">Put it against the dose math. The usual screening boundary is 85 dBA averaged across eight hours, with allowed time halving for every extra 3 dB — our <a class="underline underline-offset-4" href="/noise-limits/">noise limits page</a> lays out the whole table. A 30-second smoothie at ~88 dBA uses a tiny fraction of a day's allowance. What deserves a little respect is routine: someone blending daily for years, or using a stick blender beside their ear, is closer to the useful caution zone than a once-a-week user. Practical habits — step back a metre while it runs, use the lid, don't hold a stick blender at ear height — keep the exposure comfortably small. The chart page helps place blender levels against everyday sounds: <a class="underline underline-offset-4" href="/decibel-chart/">decibel comparison chart</a>.</p>
+
+    <h2 class="text-white font-semibold mt-6">Ways to make your blender quieter</h2>
+    <ol class="list-decimal pl-5 mt-2 space-y-1 text-sm">
+      <li><strong>Decouple it from the counter.</strong> A silicone mat, cork trivet or folded towel under the base stops the worktop resonating and softens the whole reading by a few dBA.</li>
+      <li><strong>Don't overfill and keep the lid on.</strong> A lid traps part of the high-frequency energy; a too-full jar splashes and lets liquid hit the lid.</li>
+      <li><strong>Use lower speed or pulse when the recipe allows.</strong> Speed reductions are the single biggest lever on motor and blade noise.</li>
+      <li><strong>Add soft surfaces around it.</strong> A corner with a tea towel or a purpose-made enclosure absorbs reflections; even moving it off a bare island onto a matted counter helps.</li>
+      <li><strong>Let it finish, then step in.</strong> Standing a metre or two away while it blends is free and effective — each metre roughly halves the sound energy (about 6 dB per doubling of distance in open space).</li>
+    </ol>
+
+    <h2 class="text-white font-semibold mt-6">How to measure your blender properly</h2>
+    <ol class="list-decimal pl-5 mt-2 space-y-1 text-sm">
+      <li>Open the <a class="underline underline-offset-4" href="/#measure">browser meter</a> on dBA, Slow response, and place the phone about 1 m away at counter height — not touching the base.</li>
+      <li>Run the blender on the setting you actually use for a full normal cycle and note the <strong>Leq</strong>; also watch the peak number.</li>
+      <li>Note that phone microphones can clip near very loud sources (see <a class="underline underline-offset-4" href="/accuracy/">accuracy and limitations</a>), so treat readings close to the jar as approximate.</li>
+      <li>Repeat with the mat/enclosure change and compare the two numbers on the same phone — that delta is the meaningful result, not the absolute figure.</li>
+    </ol>
+
+    <h2 class="text-white font-semibold mt-6">Blender FAQ</h2>
+    <div class="grid gap-2 mt-2">
+      {faq.map((f) => (
+        <details class="panel-raised px-4" style="border-radius:10px">
+          <summary class="cursor-pointer focus-ring font-medium text-[15px]" style="min-height:44px;display:flex;align-items:center">{f.q}</summary>
+          <p class="text-sm pb-4" style="color:var(--muted)">{f.a}</p>
+        </details>
+      ))}
+    </div>
+
+    <p class="mt-4"><a class="underline underline-offset-4" href="/#measure">Measure your blender now →</a> · <a class="underline underline-offset-4" href="/how-many-decibels-is-a-hair-dryer/">Hair dryer dB guide →</a> · <a class="underline underline-offset-4" href="/decibel-chart/">Decibel comparison chart →</a> · <a class="underline underline-offset-4" href="/noise-limits/">All safe-level thresholds →</a></p>
+  </Article>
+</Layout>

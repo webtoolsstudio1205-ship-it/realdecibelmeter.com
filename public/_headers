@@ -11,13 +11,38 @@
 #   per-response nonces, so 'unsafe-inline' is scoped and documented).
 #   blob: is required ONLY for the AudioWorklet module loaded from a Blob URL
 #   (src/lib/microphone.ts -> ctx.audioWorklet.addModule).
+# - Monetag ads (src/components/Layout.astro head): MultiTag "Interesting tag"
+#   script from quge5.com (zone 12485404, tag data-zone 323818) which
+#   auto-loads extra formats zones 12485405 (b3mny.com), 12485406
+#   (ekhay.com) and 12485407 (auqot.com); vignette.min.js from n6wxm.com
+#   (zone 12485409); tag.min.js from al5sm.com (zone 12540353); tag.min.js?z=
+#   from 5gvci.com (MultiTag zone 12540354, plus /sw.js service worker
+#   importScripts) and tag.min.js from nap5k.com (zone 12540399). Their
+#   loaders and helpers talk to 255md.com, jhnwr.com, ldrws.com,
+#   my.rtmark.net and the Monetag delivery endpoints 6opo.com,
+#   cdn.show-sb.com, cdn.show-creative1.com, jmosl.com, 094kk.com, plus zone
+#   tag hosts auqot.com, ekhay.com and b3mny.com and the quge5 metrics endpoint
+#   e2ertt.com. The 5gvci MultiTag/Push
+#   scripts also use event/fallback endpoints zdzhk.com, kbvcd.com, dawac.com
+#   (connect-src) plus push fallback banner hosts dulotadtor.com and
+#   abunownon.com (connect-src + img-src). public/sw.js is the MultiTag/Push
+#   service worker for zone 12485407. Each host is listed
+#   explicitly in the directives that need it (never `https:`, never a
+#   wildcard — see security.test.ts 'CSP is tight'). If the browser console
+#   reports a CSP violation for another Monetag ad-delivery host, add that
+#   exact https host here.
+# - The Monetag Direct Link (https://uplcm.com/4/12540432) is a normal
+#   top-level footer link navigation, which CSP does not restrict.
 # - CSS: same-origin stylesheet + inline style attributes used throughout.
+# - Header value limit: Cloudflare Pages silently drops a _headers value over
+#   ~2000 characters. The single CSP line below must stay under that cap
+#   (security.test.ts asserts it); trim/replace hosts instead of growing it.
 # - Google Analytics may send collection requests and image beacons only to
 #   the documented Google tag and Analytics endpoints.
 # - Images: self + Google Analytics beacons + Launchstag badge
-#   (https://launchstag.com/badge-dark.svg in footer).
-# - No other external fetches, fonts, Turnstile, or manifests.
-# - No data: or * sources: none are required by any feature.
+#   (https://launchstag.com/badge-dark.svg in footer) + IndieShip badge
+#   (https://indieship.app/badges/... in footer) + Monetag ad hosts.
+# - No fonts, Turnstile, or manifests. No data: or bare * sources.
 
 # Compression (Ahrefs "Not compressed" fix): Cloudflare Pages + browsers
 # negotiate Brotli/gzip automatically, but ONLY when `Cache-Control` allows
@@ -33,7 +58,7 @@
   X-Frame-Options: DENY
   Cross-Origin-Opener-Policy: same-origin-allow-popups
   Permissions-Policy: microphone=(self), camera=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), accelerometer=(), gyroscope=(), magnetometer=()
-  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' blob: https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://launchstag.com; font-src 'self'; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; media-src 'self' blob:; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' blob: https://www.googletagmanager.com https://n6wxm.com https://al5sm.com https://5gvci.com https://nap5k.com https://quge5.com https://auqot.com https://ekhay.com https://b3mny.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://launchstag.com https://indieship.app https://n6wxm.com https://al5sm.com https://5gvci.com https://nap5k.com https://6opo.com https://ldrws.com https://cdn.show-sb.com https://cdn.show-creative1.com https://auqot.com https://ekhay.com https://b3mny.com https://my.rtmark.net https://255md.com https://jhnwr.com https://dulotadtor.com https://abunownon.com https://jmosl.com https://094kk.com; font-src 'self'; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://n6wxm.com https://al5sm.com https://5gvci.com https://nap5k.com https://6opo.com https://e2ertt.com https://ldrws.com https://cdn.show-sb.com https://cdn.show-creative1.com https://auqot.com https://ekhay.com https://b3mny.com https://my.rtmark.net https://255md.com https://jhnwr.com https://zdzhk.com https://kbvcd.com https://dulotadtor.com https://abunownon.com https://dawac.com https://jmosl.com https://094kk.com; frame-src 'self' https://n6wxm.com https://al5sm.com https://5gvci.com https://nap5k.com https://6opo.com https://ldrws.com https://cdn.show-sb.com https://cdn.show-creative1.com https://auqot.com https://ekhay.com https://b3mny.com https://my.rtmark.net https://255md.com https://jhnwr.com https://jmosl.com https://094kk.com; media-src 'self' blob:; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable

@@ -1,5 +1,7 @@
 ---
 import AnswerBox from './AnswerBox.astro';
+import SponsoredCta from './SponsoredCta.astro';
+import { isNoindexPath } from '../lib/seo';
 interface Props {
   title: string;
   intro: string;
@@ -40,6 +42,8 @@ const CTA: Record<string, { title: string; body: string; link: string }> = {
   },
 };
 const cta = CTA[ctaLocale] ?? CTA.en;
+// Keep legal/utility pages (noindex) free of the guide Sponsored CTA.
+const showSponsored = !isNoindexPath(Astro.url.pathname);
 ---
 
 <div class="container-x py-10" style="max-width:1120px">
@@ -76,5 +80,6 @@ const cta = CTA[ctaLocale] ?? CTA.en;
       <p class="font-semibold" style="color:var(--text)">{cta.title}</p>
       <p class="mt-1 text-sm">{cta.body} <a class="underline underline-offset-4 focus-ring" href={homeHref}>{cta.link}</a></p>
     </div>
+    {showSponsored && <SponsoredCta />}
   </div>
 </div>

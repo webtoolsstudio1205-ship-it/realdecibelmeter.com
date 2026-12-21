@@ -48,5 +48,14 @@ Notes:
   H1s (asserted in `seo.test.ts`). No keyword stuffing, no thin keyword pages, no exact-match anchor
   repetition added by this pass.
 
+## 2026-12-17 batch (long-tail "how many decibels" expansion)
+- Added five answer pages, each with unique title/description/H1, Article + FAQPage + BreadcrumbList JSON-LD, FAQ section and internal links:
+  - `/how-many-decibels-is-a-washing-machine/` — washing machine (wash vs spin, front vs top load, vibration fixes).
+  - `/how-many-decibels-is-a-blender/` — blender (speed/type ranges, hearing-dose context, quiet tricks).
+  - `/how-many-decibels-is-a-lawn-mower/` — lawn mower (petrol/electric/ride-on/robot, hearing protection, neighbor-distance math).
+  - `/how-many-decibels-is-a-dog-bark/` — dog bark (size ranges, distance, nuisance-rule context).
+  - `/how-many-decibels-is-a-normal-conversation/` — normal conversation (whisper-to-shout table, distance, intelligibility).
+- All five are added to the sitemap priority list (`astro.config.mjs`) and linked from `/guides/`.
+
 ## 2026-09-16 pass (this session)
 - No keyword changes. 404/500 pages target no keywords (noindex, recovery links only).
