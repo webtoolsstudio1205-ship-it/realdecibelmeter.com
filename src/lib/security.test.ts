@@ -385,7 +385,7 @@ describe('18b: Monetag ad placements', () => {
     expect(layout).toContain("navigator.serviceWorker.register('/sw.js')");
     const sw = readSrc('public/sw.js');
     expect(sw).toContain('"domain": "5gvci.com"');
-    expect(sw).toContain('"zoneId": 12485407');
+    expect(sw).toContain('"zoneId": 12540354');
     expect(sw).toContain("importScripts('https://5gvci.com/act/files/service-worker.min.js?r=sw')");
   });
 

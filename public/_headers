@@ -26,7 +26,7 @@
 #   scripts also use event/fallback endpoints zdzhk.com, kbvcd.com, dawac.com
 #   (connect-src) plus push fallback banner hosts dulotadtor.com and
 #   abunownon.com (connect-src + img-src). public/sw.js is the MultiTag/Push
-#   service worker for zone 12485407. Each host is listed
+#   service worker for zone 12540354. Each host is listed
 #   explicitly in the directives that need it (never `https:`, never a
 #   wildcard — see security.test.ts 'CSP is tight'). If the browser console
 #   reports a CSP violation for another Monetag ad-delivery host, add that
