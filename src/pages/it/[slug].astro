@@ -2,10 +2,11 @@
 import Layout from '../../components/Layout.astro';
 import Article from '../../components/Article.astro';
 import { getDict } from '../../i18n/dictionaries';
-import { SITE, articleJsonLd, breadcrumbJsonLd, guideHreflang, type GuideKey } from '../../lib/seo';
+import { SITE, articleJsonLd, breadcrumbJsonLd, faqJsonLd, guideHreflang, type GuideKey } from '../../lib/seo';
 
 interface ItalianGuide {
-  slug: string; key: GuideKey; title: string; description: string; intro: string; label: string; body: string; article?: boolean;
+  slug: string; key: GuideKey; title: string; description: string; intro: string; label: string; body: string; article?: boolean; dateModified?: string;
+  shortAnswer?: string; keyFacts?: string[]; faq?: { q: string; a: string }[];
 }
 
 const pages: ItalianGuide[] = [
@@ -13,12 +14,23 @@ const pages: ItalianGuide[] = [
     slug: 'guide', key: 'guides', title: 'Guide al Fonometro Online',
     description: 'Guide in italiano per misurazione del suono online, calibrazione, accuratezza, tabella dei decibel, dB vs dBA e risoluzione problemi microfono.',
     intro: 'Scegli la guida più adatta alla tua esigenza. Senza calibrazione, il browser mostra un valore stimato nominale; la calibrazione di riferimento migliora l\'accuratezza specifica del dispositivo.', label: 'Guide',
-    body: `<h2>Misura e orientamento</h2><ul><li><a href="/it/calibrazione/">Calibrare il fonometro</a> — definisci un offset del dispositivo con una sorgente di riferimento affidabile.</li><li><a href="/it/accuratezza/">Accuratezza del fonometro online</a> — comprendi hardware, controllo automatico del guadagno e limiti.</li><li><a href="/it/tabella-decibel/">Tabella dei decibel</a> — livelli di rumore tipici della vita quotidiana.</li></ul><h2>Concetti e risoluzione problemi</h2><ul><li><a href="/it/db-vs-dba/">Differenza tra dB e dBA</a> — spiegazione chiara delle ponderazioni A, C e Z.</li><li><a href="/it/microfono-non-funziona/">Microfono non funziona</a> — verifica permessi, selezione dispositivo e browser.</li></ul><p><a href="/it/#measure">Misura il rumore online adesso →</a></p>`,
+    body: `<h2>Misura e orientamento</h2><ul><li><a href="/it/calibrazione/">Calibrare il fonometro</a> — definisci un offset del dispositivo con una sorgente di riferimento affidabile.</li><li><a href="/it/accuratezza/">Accuratezza del fonometro online</a> — comprendi hardware, controllo automatico del guadagno e limiti.</li><li><a href="/it/tabella-decibel/">Tabella dei decibel</a> — livelli di rumore tipici della vita quotidiana.</li></ul><h2>Concetti e risoluzione problemi</h2><ul><li><a href="/it/db-vs-dba/">Differenza tra dB e dBA</a> — spiegazione chiara delle ponderazioni A, C e Z.</li><li><a href="/it/microfono-non-funziona/">Microfono non funziona</a> — verifica permessi, selezione dispositivo e browser.</li></ul><p>Strumenti gratuiti nel browser: <a href="/tools/">tutti gli strumenti audio</a>, tra cui il <a href="/tools/online-decibel-meter/">fonometro online</a>, il <a href="/tools/spl-calculator/">calcolatore SPL</a> e il <a href="/tools/noise-dose-calculator/">calcolatore dose di rumore</a>.</p><p><a href="/it/#measure">Misura il rumore online adesso →</a></p>`,
   },
   {
-    slug: 'calibrazione', key: 'calibration', title: 'Calibrare il Fonometro Online',
-    description: 'Come calibrare un fonometro online nel browser con un dispositivo di riferimento e un offset specifico.',
-    intro: 'La calibrazione confronta il browser con un fonometro di riferimento nella stessa posizione e salva la differenza come offset. Migliora la stima del livello ma non sostituisce un dispositivo certificato.', label: 'Calibrazione', article: true,
+    slug: 'calibrazione', key: 'calibration', title: 'Calibrare il fonometro online: guida e offset',
+    description: 'Come calibrare un fonometro online: confronto con uno strumento di riferimento nello stesso punto, offset specifico del dispositivo e verifica quando ripetere la calibrazione.',
+    intro: 'La calibrazione confronta il browser con un fonometro di riferimento nella stessa posizione e salva la differenza come offset. Migliora la stima del livello ma non sostituisce un dispositivo certificato.', label: 'Calibrazione', article: true, dateModified: '2026-12-23',
+    shortAnswer: 'Per calibrare il fonometro del browser, metti il dispositivo accanto a un fonometro di riferimento nello stesso punto e con la stessa ponderazione, misura un suono stabile intorno ai 70 dBA e salva come offset la differenza tra riferimento e lettura del browser. L’offset vale solo per quel microfono, browser e impostazione: migliora la stima ma non rende il telefono uno strumento certificato.',
+    keyFacts: [
+      'Offset = livello di riferimento − lettura del browser, nello stesso punto e con gli stessi parametri.',
+      'Valido per un solo microfono, browser, custodia e ponderazione; da ricontrollare dopo ogni modifica.',
+      'Senza calibrazione due telefoni possono differire di 5–10 dB sullo stesso suono.',
+    ],
+    faq: [
+      { q: 'Come calibrare senza un calibratore acustico?', a: 'Puoi usare un altro fonometro già calibrato come riferimento: affianca i due dispositivi, misura un suono stabile intorno ai 70 dBA con la stessa ponderazione e sottrai la lettura del browser dal valore di riferimento. Un tono riprodotto da un altoparlante senza livello noto non basta.' },
+      { q: 'Perché l’offset non funziona più dopo aver cambiato dispositivo?', a: 'Microfono, custodia e browser elaborano il suono in modo diverso, e un aggiornamento può cambiare il guadagno automatico. L’offset non va copiato su un altro telefono: occorre ripetere il confronto con il riferimento.' },
+      { q: 'Quanto è preciso un fonometro web calibrato?', a: 'La calibrazione corregge il livello globale di quella configurazione, spesso entro pochi dB sui suoni medi stabili. Bassi profondi, stanze molto silenziose e picchi elevati restano poco affidabili. Per lavoro, sicurezza o uso legale serve uno strumento certificato Classe 1 o Classe 2.' },
+    ],
     body: `<h2>Cosa occorre</h2><ul><li>Un fonometro calibrato o un calibratore acustico con livello noto.</li><li>Lo stesso microfono, browser e posizione che userai per le misurazioni.</li><li>Ponderazioni A, C o Z e costante di tempo Fast/Slow corrispondenti.</li></ul><h2>Calibrazione in quattro passaggi</h2><ol><li>Posiziona il dispositivo di riferimento e lo smartphone/PC vicini, lasciando liberi i microfoni.</li><li>Genera un suono di riferimento stabile finché le letture non si stabilizzano.</li><li>Registra la media digitale nella schermata di calibrazione e inserisci il valore del fonometro di riferimento.</li><li>Salva il profilo e verifica la lettura ottenuta.</li></ol><p><a href="/it/#measure">Apri il fonometro in italiano →</a> · <a href="/it/guide/">Tutte le guide →</a></p>`,
   },
   {
@@ -28,21 +40,54 @@ const pages: ItalianGuide[] = [
     body: `<h2>Fattori che influenzano la lettura</h2><ul><li><strong>Hardware:</strong> microfoni, capsule e preamplificatori variano da dispositivo a dispositivo.</li><li><strong>Controllo automatico guadagno (AGC):</strong> i sistemi operativi possono alterare la sensibilità in base al livello.</li><li><strong>Ponderazione e frequenza:</strong> un offset costante non corregge la risposta in frequenza non lineare.</li></ul><h2>Quando occorre uno strumento certificato</h2><p>Per conformità sul lavoro, pratiche legali o valutazioni mediche è necessario un fonometro di Classe 1 o Classe 2 omologato.</p><p><a href="/it/#measure">Avvia misurazione →</a> · <a href="/it/tabella-decibel/">Tabella dei decibel →</a> · <a href="/it/guide/">Tutte le guide →</a></p>`,
   },
   {
-    slug: 'tabella-decibel', key: 'decibel-chart', title: 'Tabella dei Decibel',
-    description: 'Tabella dei decibel indicativa in dBA: da camera da letto silenziosa, biblioteca, conversazione fino a traffico e concerti.',
-    intro: 'I valori riportati sono indicativi. Distanza, ambiente, durata e ponderazione influiscono sul livello sonoro reale.', label: 'Tabella decibel', article: true,
+    slug: 'tabella-decibel', key: 'decibel-chart', title: 'Tabella dei decibel: livelli dBA di 30–120',
+    description: 'Tabella dei decibel con livelli dBA indicativi da 30 a 120: camera da letto, biblioteca, conversazione, traffico, tosaerba, concerto e sirena per orientarsi.',
+    intro: 'I valori riportati sono indicativi. Distanza, ambiente, durata e ponderazione influiscono sul livello sonoro reale.', label: 'Tabella decibel', article: true, dateModified: '2026-12-23',
+    shortAnswer: 'Una tabella dei decibel mette a confronto i suoni quotidiani in dBA: circa 30 dBA in una camera da letto silenziosa, 60 dBA in una conversazione normale, 70–80 dBA nel traffico intenso, 90 dBA vicino a un tosaerba e 120 dBA accanto a una sirena. I valori sono indicativi perché distanza, stanza e ponderazione cambiano la lettura; meglio confrontare il Leq su 30–60 secondi in risposta Lenta.',
+    keyFacts: [
+      '30 dBA camera silenziosa · 40 dBA biblioteca · 60 dBA conversazione · 70–80 dBA traffico.',
+      '90 dBA tosaerba o moto · 100 dBA concerto · 120 dBA sirena vicina.',
+      'Ogni +10 dB corrisponde a circa 10 volte l’energia e al doppio della sonorità percepita.',
+    ],
+    faq: [
+      { q: 'Quanto è più forte 70 dB rispetto a 60 dB?', a: '70 dB hanno circa dieci volte l’energia sonora di 60 dB perché la scala è logaritmica: +10 dB corrispondono a 10× energia e +3 dB a circa 2×. La sonorità percepita raddoppia all’incirca ogni 10 dB.' },
+      { q: '50 dB sono tanti?', a: 'No. 50 dBA equivalgono a una stanza tranquilla o a una pioggia moderata, ben sotto la zona in cui l’esposizione prolungata inizia a contare. Per confrontare con la tabella leggi la media energetica (Leq) in modalità Lenta per 30–60 secondi.' },
+      { q: 'Posso misurare questi livelli con lo smartphone?', a: 'Sì, come stima di screening: calibra il fonometro del browser con un riferimento nello stesso punto, scegli dBA e risposta Lenta e confronta il Leq con la tabella. Senza calibrazione due telefoni differiscono spesso di 5–10 dB; le misure ufficiali richiedono un fonometro certificato Classe 1 o 2.' },
+    ],
     body: `<table><thead><tr><th>Livello (circa)</th><th>Esempio ambientale</th></tr></thead><tbody><tr><td>30 dBA</td><td>Camera da letto silenziosa di notte</td></tr><tr><td>40 dBA</td><td>Biblioteca silenziosa</td></tr><tr><td>50 dBA</td><td>Ufficio tranquillo, pioggia moderata</td></tr><tr><td>60 dBA</td><td>Conversazione normale</td></tr><tr><td>70 dBA</td><td>Traffico stradale intenso ravvicinato</td></tr><tr><td>80 dBA</td><td>Ristorante affollato</td></tr><tr><td>90 dBA</td><td>Tosaerba o motocicletta</td></tr><tr><td>100 dBA</td><td>Concerto dal vivo vicinanze palco</td></tr><tr><td>110 dBA</td><td>Utensili elettrici rumorosi</td></tr><tr><td>120 dBA</td><td>Sirena d'emergenza ravvicinata</td></tr></tbody></table><p><a href="/it/#measure">Misura rumore online →</a> · <a href="/it/db-vs-dba/">Capire dB e dBA →</a> · <a href="/it/guide/">Tutte le guide →</a></p>`,
   },
   {
-    slug: 'db-vs-dba', key: 'db-vs-dba', title: 'Differenza tra dB e dBA',
-    description: 'Differenza tra dB e dBA spiegata in modo semplice: scopri le curve di ponderazione A, C e Z per misurare il rumore online nel browser gratuitamente.',
-    intro: 'dB misura un rapporto logaritmico. A, C e Z indicano le curve di ponderazione in frequenza applicate al segnale audio.', label: 'dB e dBA', article: true,
+    slug: 'db-vs-dba', key: 'db-vs-dba', title: 'Differenza tra dB e dBA: A, C e Z spiegate',
+    description: 'Differenza tra dB e dBA spiegata in modo semplice: cosa sono le ponderazioni A, C e Z, quando usare dBC o dBZ e cosa impostare sul fonometro online.',
+    intro: 'dB misura un rapporto logaritmico. A, C e Z indicano le curve di ponderazione in frequenza applicate al segnale audio.', label: 'dB e dBA', article: true, dateModified: '2026-12-23',
+    shortAnswer: 'Il dB è l’unità di un rapporto logaritmico; dBA, dBC e dBZ indicano la ponderazione in frequenza applicata. Il dBA attenua i bassi e gli acuti estremi in modo simile all’orecchio umano ed è l’unità standard per i limiti di rumore. Il dBC mantiene più energia sui bassi (musica, macchinari) e il dBZ mostra il livello senza filtro.',
+    keyFacts: [
+      'dB indica l’unità; la lettera finale (A, C, Z) specifica il filtro di frequenza.',
+      'dBA è lo standard per rumore ambientale, elettrodomestici e limiti di esposizione.',
+      'Una differenza di circa 15 dB tra dBC e dBA segnala la dominanza delle basse frequenze.',
+    ],
+    faq: [
+      { q: 'Cosa significa dBA?', a: 'dBA indica decibel con ponderazione A. Il filtro riduce basse frequenze e acuti estremi in modo simile alla sensibilità dell’orecchio a livelli quotidiani. Per questo le norme sul rumore e le etichette degli elettrodomestici usano quasi sempre il dBA.' },
+      { q: 'Quando usare dBC invece di dBA?', a: 'Per musica con molti bassi, subwoofer, macchinari pesanti o picchi impulsivi, perché la ponderazione C conserva più energia grave. Confronta lo stesso suono in dBA e dBC: se dBC supera dBA di circa 15 dB o più, dominano i bassi.' },
+      { q: 'A cosa serve il dBZ?', a: 'Il dBZ è il livello con ponderazione Z (piatta), senza correzione di frequenza. Serve per calcoli di calibrazione, confronti spettrali e lavori tecnici in cui tutte le frequenze devono contare allo stesso modo.' },
+    ],
     body: `<h2>dBFS vs dB SPL</h2><p>Nel browser i valori digitali sono in dBFS (dB Full Scale) e sono generalmente negativi. Un livello acustico ambientale espresso in dBA richiede la calibrazione con uno strumento di riferimento.</p><h2>Ponderazioni A, C e Z</h2><ul><li><strong>dBA:</strong> approssima la sensibilità dell'orecchio umano.</li><li><strong>dBC:</strong> include maggiormente le basse frequenze.</li><li><strong>dBZ:</strong> risposta piatta senza filtri in frequenza.</li></ul><p><a href="/it/#measure">Apri fonometro →</a> · <a href="/it/accuratezza/">Accuratezza →</a></p>`,
   },
   {
-    slug: 'microfono-non-funziona', key: 'microphone-not-working', title: 'Microfono Non Funziona',
-    description: 'Cosa fare se il browser non rileva il microfono: permessi, impostazioni HTTPS, selezione dispositivo e risoluzione problemi.',
-    intro: 'Se il fonometro rimane in stato "--", segui questi passaggi per ripristinare l\'accesso al microfono.', label: 'Aiuto microfono', article: true,
+    slug: 'microfono-non-funziona', key: 'microphone-not-working', title: 'Microfono non funziona nel browser: come risolvere',
+    description: 'Il fonometro non riceve audio? Passo dopo passo: permessi del browser, sito HTTPS, dispositivo di input, altre app che usano il microfono e test rapidi per Chrome, Safari e mobile.',
+    intro: 'Se il fonometro rimane in stato "--", segui questi passaggi per ripristinare l\'accesso al microfono.', label: 'Aiuto microfono', article: true, dateModified: '2026-12-23',
+    shortAnswer: 'Se il microfono non funziona nel browser, controlla nell’ordine: la pagina è in HTTPS, il permesso microfono del sito è attivo, il dispositivo di input selezionato è quello giusto e nessun’altra app lo sta usando. Chiudi chiamate o registrazioni, ricarica e premi di nuovo Start; se resta "--", prova una finestra privata o un altro browser per escludere estensioni che bloccano la cattura.',
+    keyFacts: [
+      'Il fonometro mostra “--” finché non arrivano campioni audio reali: non simula alcun valore.',
+      'Permesso negato o sito non HTTPS sono le cause più comuni; riattivalo dall’icona del lucchetto.',
+      'Chiudi call, registratori e altre schede che occupano il microfono prima di riprovare.',
+    ],
+    faq: [
+      { q: 'Perché il browser non chiede il permesso del microfono?', a: 'Il permesso viene richiesto una sola volta per sito, dopo un gesto dell’utente come Start. Se in passato l’hai bloccato, il browser non lo richiede più: apri l’icona del lucchetto nella barra degli indirizzi, reimposta il microfono su Consenti, ricarica la pagina e premi Start.' },
+      { q: 'Perché il fonometro resta su due trattini?', a: 'I due trattini indicano che non stanno arrivando campioni reali dal microfono. Verifica il permesso del sito, seleziona l’input corretto nelle impostazioni del browser e assicurati che il sistema operativo permetta al browser di usare il microfono.' },
+      { q: 'Il microfono funziona in un’app ma non nel browser: perché?', a: 'Di solito è un’impostazione di privacy del browser o del sistema operativo, oppure un’estensione che blocca la cattura audio. Prova in una finestra privata con le estensioni disattivate e controlla le autorizzazioni del sistema per il browser.' },
+    ],
     body: `<h2>1. Controlla i permessi del browser</h2><p>Clicca sull'icona del lucchetto nella barra degli indirizzi e assicurati che il microfono sia impostato su "Consenti".</p><h2>2. Seleziona il microfono corretto</h2><p>Verifica che il microfono predefinito del sistema sia quello desiderato (es. microfono interno o cuffie USB).</p><h2>3. Chiudi altre app in uso</h2><p>Applicazioni di chiamata o registrazione possono bloccare l'accesso al microfono.</p><p><a href="/it/#measure">Riprova misurazione →</a> · <a href="/it/guide/">Tutte le guide →</a></p>`,
   },
 ];
@@ -58,14 +103,39 @@ if (!page) throw new Error(`Unknown Italian guide route: ${slug}`);
 const dict = getDict('it');
 const path = `/it/${page.slug}/`;
 const url = `${SITE}${path}`;
+const faqLabel = 'Domande frequenti';
 const jsonLd = [
-  ...(page.article ? [articleJsonLd({ headline: page.title, description: page.description, url, inLanguage: 'it', dateModified: '2026-09-24' })] : []),
+  ...(page.article ? [articleJsonLd({ headline: page.title, description: page.description, url, inLanguage: 'it', dateModified: page.dateModified ?? '2026-09-24' })] : []),
+  ...(page.faq && page.faq.length > 0 ? [faqJsonLd(page.faq)] : []),
   breadcrumbJsonLd([{ name: 'Home', url: `${SITE}/it/` }, { name: page.label, url }]),
 ];
 ---
 
 <Layout locale="it" dict={dict} title={`${page.title} — Real Decibel Meter`} description={page.description} path={path} hreflang={guideHreflang(page.key)} jsonLd={jsonLd} ogType={page.article ? 'article' : 'website'}>
-  <Article title={page.title} intro={page.intro} reviewed="2026-09-24" breadcrumb={[{ name: 'Home', href: '/it/' }, { name: page.label, href: path }]}>
+  <Article
+    title={page.title}
+    intro={page.intro}
+    reviewed={page.dateModified ?? "2026-09-24"}
+    breadcrumb={[{ name: 'Home', href: '/it/' }, { name: page.label, href: path }]}
+    shortAnswer={page.shortAnswer}
+    keyFacts={page.keyFacts}
+  >
     <div class="article-rich" set:html={page.body} />
+    {page.faq && page.faq.length > 0 && (
+      <section class="mt-6" aria-labelledby="faq-heading">
+        <h2 id="faq-heading" class="text-white font-semibold">{faqLabel}</h2>
+        <div class="grid gap-2 mt-2">
+          {page.faq.map((f) => (
+            <details class="panel-raised px-4" style="border-radius:10px">
+              <summary class="cursor-pointer focus-ring font-medium text-[15px]" style="min-height:44px;display:flex;align-items:center">{f.q}</summary>
+              <p class="text-sm pb-4" style="color:var(--muted)">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
+    {page.article && (
+      <p class="mt-5 text-sm"><a class="underline underline-offset-4" href="/tools/">Tutti gli strumenti audio gratuiti →</a> · <a class="underline underline-offset-4" href="/it/#measure">Apri il fonometro →</a></p>
+    )}
   </Article>
 </Layout>

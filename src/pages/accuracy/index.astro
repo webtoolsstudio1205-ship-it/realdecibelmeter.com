@@ -2,13 +2,32 @@
 import Layout from '../../components/Layout.astro';
 import Article from '../../components/Article.astro';
 import { getDict } from '../../i18n/dictionaries';
-import { SITE, articleJsonLd, breadcrumbJsonLd, guideHreflang } from '../../lib/seo';
+import { SITE, articleJsonLd, breadcrumbJsonLd, faqJsonLd, guideHreflang } from '../../lib/seo';
 const dict = getDict('en');
-const title = 'Decibel Meter Accuracy & Limits';
-const description = 'Browser decibel readings are estimates, not certified measurements. Learn how hardware, AGC and calibration affect accuracy.';
+const title = 'How Accurate Is a Browser Decibel Meter?';
+const description = 'Browser decibel meters are screening estimates, not certified instruments. See how microphone hardware, auto-gain, frequency response and calibration affect accuracy.';
 const url = `${SITE}/accuracy/`;
+const faq = [
+  {
+    q: 'How accurate is a browser decibel meter?',
+    a: 'An uncalibrated browser meter is a rough screening estimate: two phones on the same sound commonly differ by 5–10 dB. After calibrating one device against a known reference at the same spot, comparisons can land within a few dB for steady midrange sounds, but bass, very quiet rooms and loud clipping remain unreliable.',
+  },
+  {
+    q: 'Why do two phones show different decibel readings?',
+    a: 'Microphone capsules, preamplifier gain, phone cases and automatic gain or noise-suppression processing all differ between models. The browser also receives audio after those stages, so the same sound produces different raw dBFS values on each device.',
+  },
+  {
+    q: 'Can a browser meter replace a certified sound level meter?',
+    a: 'No. Certified Class 1 or Class 2 meters have documented frequency response and traceable calibration for workplace, legal and safety decisions. A calibrated browser meter is fine for personal awareness, before-and-after checks and classroom exploration only.',
+  },
+  {
+    q: 'At what levels does a phone microphone fail?',
+    a: 'Consumer phone microphones often read high below roughly 30 dBA due to their own noise floor, clip near 95–100 dBA on loud peaks, and under-report deep bass. Treat readings near those edges as unreliable and use a calibrated instrument when the number matters.',
+  },
+];
 const jsonLd = [
-  articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-09-19' }),
+  articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-12-23' }),
+  faqJsonLd(faq),
   breadcrumbJsonLd([
     { name: 'Home', url: `${SITE}/` },
     { name: 'Accuracy', url },
@@ -17,7 +36,7 @@ const jsonLd = [
 ---
 
 <Layout locale="en" dict={dict} title={`${title} — Real Decibel Meter`} description={description} path="/accuracy/" hreflang={guideHreflang('accuracy')} jsonLd={jsonLd}>
-  <Article title={title} intro="Your microphone was built for calls, not metrology. This page states plainly what the meter can and cannot claim." reviewed="2026-09-19" breadcrumb={[{ name: 'Home', href: '/' }, { name: 'Accuracy', href: '/accuracy/' }]}
+  <Article title={title} intro="Your microphone was built for calls, not metrology. This page states plainly what the meter can and cannot claim." reviewed="2026-12-23" breadcrumb={[{ name: 'Home', href: '/' }, { name: 'Accuracy', href: '/accuracy/' }]}
     shortAnswer="A browser decibel meter is a screening estimator, not a calibrated sound level meter. Two phones on the same sound commonly differ by 5–10 dB before calibration, readings below about 30 dBA run high, and peaks near 95–100 dBA may clip. Calibrate against a known reference, and use Class 1 or 2 hardware for safety, workplace or legal decisions."
     keyFacts={['Uncalibrated readings are weighted dBFS plus a nominal +100 dB offset — always labeled estimates.', 'Round to whole decibels and average 30–60 seconds (Leq) instead of chasing peaks.', 'Formal verdicts always need a calibrated instrument plus a qualified operator.']}>
     <h2 class="text-white font-semibold">What the number means</h2>
@@ -53,6 +72,17 @@ const jsonLd = [
     </ul>
     <h2 class="text-white font-semibold mt-6">Sources and technical references</h2>
     <p class="mt-2">The practical limits above are consistent with <a class="underline underline-offset-4" href="https://www.cdc.gov/niosh/noise/about/app.html">CDC/NIOSH guidance on sound-level apps</a> and the browser permission model documented by <a class="underline underline-offset-4" href="https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia">MDN getUserMedia()</a>.</p>
-    <p class="mt-4"><a class="underline underline-offset-4" href="/calibration/">Next: calibration →</a> · <a class="underline underline-offset-4" href="/methodology/">Methodology →</a> · <a class="underline underline-offset-4" href="/#measure">Open the online decibel meter →</a></p>
+    <h2 class="text-white font-semibold mt-6">Accuracy FAQ</h2>
+    <div class="grid gap-2 mt-2">
+      {faq.map((f) => (
+        <details class="panel-raised px-4" style="border-radius:10px">
+          <summary class="cursor-pointer focus-ring font-medium text-[15px]" style="min-height:44px;display:flex;align-items:center">{f.q}</summary>
+          <p class="text-sm pb-4" style="color:var(--muted)">{f.a}</p>
+        </details>
+      ))}
+    </div>
+    <h2 class="text-white font-semibold mt-6">Check accuracy and raw input with free tools</h2>
+    <p class="mt-2">Compare readings in the <a class="underline underline-offset-4" href="/tools/online-decibel-meter/">online decibel meter</a> or <a class="underline underline-offset-4" href="/tools/microphone-decibel-meter/">microphone decibel meter</a>, inspect raw levels with the <a class="underline underline-offset-4" href="/tools/microphone-input-level-monitor/">microphone input level monitor</a>, test sensitivity with the <a class="underline underline-offset-4" href="/tools/microphone-sensitivity-tester/">microphone sensitivity tester</a>, or browse all <a class="underline underline-offset-4" href="/tools/">audio tools</a>.</p>
+    <p class="mt-4"><a class="underline underline-offset-4" href="/calibration/">Next: calibration →</a> · <a class="underline underline-offset-4" href="/methodology/">Methodology →</a> · <a class="underline underline-offset-4" href="/tools/">All audio tools →</a> · <a class="underline underline-offset-4" href="/#measure">Open the online decibel meter →</a></p>
   </Article>
 </Layout>

@@ -11,13 +11,24 @@ interface Props {
   facts?: string[];
   answerId?: string;
   factsId?: string;
+  /** Visible prefix before the answer; localized by Article. */
+  label?: string;
+  /** Accessible name for the answer section; localized by Article. */
+  ariaLabel?: string;
 }
-const { answer, facts = [], answerId = 'short-answer', factsId = 'key-facts' } = Astro.props;
+const {
+  answer,
+  facts = [],
+  answerId = 'short-answer',
+  factsId = 'key-facts',
+  label = 'Short answer: ',
+  ariaLabel = 'Short answer',
+} = Astro.props;
 ---
 
-<section class="panel p-5" data-aeo="short-answer" aria-label="Short answer" style="border-left:3px solid #5E6AD2">
+<section class="panel p-5" data-aeo="short-answer" aria-label={ariaLabel} style="border-left:3px solid #5E6AD2">
   <p id={answerId} class="text-[15px] leading-7" style="max-width:75ch">
-    <strong>Short answer: </strong>{answer}
+    <strong>{label}</strong>{answer}
   </p>
   {facts.length > 0 && (
     <ul id={factsId} class="mt-3 grid gap-1.5 text-sm" style="color:var(--muted);max-width:75ch">

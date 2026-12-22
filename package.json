@@ -15,6 +15,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "audit:site": "node scripts/site-audit.mjs",
+    "indexnow": "node scripts/indexnow.mjs",
     "deploy": "astro build && wrangler pages deploy ./dist"
   },
   "dependencies": {

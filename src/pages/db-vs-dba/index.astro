@@ -2,13 +2,32 @@
 import Layout from '../../components/Layout.astro';
 import Article from '../../components/Article.astro';
 import { getDict } from '../../i18n/dictionaries';
-import { SITE, articleJsonLd, breadcrumbJsonLd, guideHreflang } from '../../lib/seo';
+import { SITE, articleJsonLd, breadcrumbJsonLd, faqJsonLd, guideHreflang } from '../../lib/seo';
 const dict = getDict('en');
-const title = 'dB vs dBA: A, C, Z Weighting';
-const description = 'What dB, dBA, dBC and dBZ mean, how A/C/Z weighting works, and which setting to pick on the online decibel meter.';
+const title = 'dB vs dBA: A, C & Z Weighting Explained';
+const description = 'What dB, dBA, dBC and dBZ mean, how A, C and Z weighting differ, and which setting to choose on an online decibel meter — with everyday examples.';
 const url = `${SITE}/db-vs-dba/`;
+const faq = [
+  {
+    q: 'What does dBA mean?',
+    a: 'dBA means decibels measured with the A-weighting filter, which reduces low and very high frequencies to approximate how human hearing responds at everyday levels. It is the default unit for noise limits, appliance ratings and hearing-safety guidance.',
+  },
+  {
+    q: 'What is the difference between dB and dBA?',
+    a: 'dB is the unit; dBA is a dB value shaped by A-weighting. A plain dB number does not say which frequency filter was applied, while dBA, dBC and dBZ name the weighting explicitly so readings stay comparable.',
+  },
+  {
+    q: 'When should I use dBC instead of dBA?',
+    a: 'Use dBC for bass-heavy music, subwoofers, heavy machinery or impulse peaks, because C-weighting keeps much more low-frequency energy. Compare dBA and dBC on the same sound: a gap of about 15 dB or more signals bass dominance.',
+  },
+  {
+    q: 'What is dBZ used for?',
+    a: 'dBZ is Z-weighted (flat) decibels with no frequency correction. Use it for calibration math, spectrum comparisons and technical work where every frequency should count equally.',
+  },
+];
 const jsonLd = [
-  articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-09-16' }),
+  articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-12-23' }),
+  faqJsonLd(faq),
   breadcrumbJsonLd([
     { name: 'Home', url: `${SITE}/` },
     { name: 'dB vs dBA', url },
@@ -17,7 +36,7 @@ const jsonLd = [
 ---
 
 <Layout locale="en" dict={dict} title={`${title} — Real Decibel Meter`} description={description} path="/db-vs-dba/" hreflang={guideHreflang('db-vs-dba')} jsonLd={jsonLd}>
-  <Article title={title} intro="dB is the unit; the trailing letter says which frequency weighting was applied." reviewed="2026-09-16" breadcrumb={[{ name: 'Home', href: '/' }, { name: 'dB vs dBA', href: '/db-vs-dba/' }]}
+  <Article title={title} intro="dB is the unit; the trailing letter says which frequency weighting was applied." reviewed="2026-12-23" breadcrumb={[{ name: 'Home', href: '/' }, { name: 'dB vs dBA', href: '/db-vs-dba/' }]}
     shortAnswer="dB is the unit; dBA, dBC and dBZ say which frequency weighting shaped the number. A-weighting (dBA) follows human hearing and suits everyday checks, C-weighting (dBC) keeps more bass for loud music and machinery, and Z-weighting (dBZ) stays flat for diagnostics. Use A for exposure talk and C or Z for bass-heavy comparisons."
     keyFacts={['dBA: speech-like, default for everyday and chart comparisons.', 'dBC: flatter, better near loud peaks and bass-heavy sources.', 'dBZ: flat, best for calibration math and speaker comparisons.']}>
     <ul class="space-y-3 mt-2">
@@ -40,6 +59,17 @@ const jsonLd = [
     <p class="mt-2">Fast at 125 ms chases door slams while Slow at 1 s steadies the line, yet Leq keeps its own energy average regardless of that smoothing. Average 30 to 60 seconds for everyday rooms and ignore single decimals, since model spreads of 5 to 10 dB dwarf them.</p>
     <h2 class="text-white font-semibold mt-6">Keep weighting locked for the whole comparison</h2>
     <p class="mt-2">Choose once per question, then freeze it. Bedroom-to-bedroom night comparisons belong on A. Bass troubleshooting belongs on C with an occasional Z glance for the unweighted picture. Calibrate with the same weighting you later measure with, because the offset belongs to that curve. When you want a worked room routine, follow the <a class="underline underline-offset-4" href="/background-noise-test/">background-noise test</a>; when the low end puzzles you, read the <a class="underline underline-offset-4" href="/frequency-analyzer/">frequency analyzer guide</a>.</p>
-    <p class="mt-4"><a class="underline underline-offset-4" href="/#measure">Open the online decibel meter →</a> · <a class="underline underline-offset-4" href="/methodology/">How the meter works →</a></p>
+    <h2 class="text-white font-semibold mt-6">dB vs dBA FAQ</h2>
+    <div class="grid gap-2 mt-2">
+      {faq.map((f) => (
+        <details class="panel-raised px-4" style="border-radius:10px">
+          <summary class="cursor-pointer focus-ring font-medium text-[15px]" style="min-height:44px;display:flex;align-items:center">{f.q}</summary>
+          <p class="text-sm pb-4" style="color:var(--muted)">{f.a}</p>
+        </details>
+      ))}
+    </div>
+    <h2 class="text-white font-semibold mt-6">Compare weightings with the browser tools</h2>
+    <p class="mt-2">Switch between A, C and Z weighting live with the <a class="underline underline-offset-4" href="/tools/online-decibel-meter/">online decibel meter</a> or the <a class="underline underline-offset-4" href="/tools/microphone-decibel-meter/">microphone decibel meter</a>, compare two readings with the <a class="underline underline-offset-4" href="/tools/noise-level-comparison-tool/">noise level comparison tool</a>, and average a set of measurements with the <a class="underline underline-offset-4" href="/tools/average-decibel-calculator/">average decibel calculator</a>.</p>
+    <p class="mt-4"><a class="underline underline-offset-4" href="/tools/online-decibel-meter/">Open the online decibel meter →</a> · <a class="underline underline-offset-4" href="/#measure">Open the meter →</a> · <a class="underline underline-offset-4" href="/methodology/">How the meter works →</a></p>
   </Article>
 </Layout>

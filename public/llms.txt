@@ -1,68 +1,117 @@
 # Real Decibel Meter
 
-> Free, privacy-first online decibel meter that runs entirely in the browser. Reports estimated sound levels in dBA, dBC or dBZ with Fast/Slow response and Leq. Requires microphone calibration against a known reference before any dB number can be trusted. All audio processing is client-side via the Web Audio API. No uploads, no accounts.
+> Free, privacy-first online decibel meter and browser audio toolkit. Reports estimated sound levels in dBA, dBC or dBZ with Fast/Slow response and Leq, plus 25 dedicated browser tools and calculators for sound measurement, microphones, speakers and noise exposure. Requires microphone calibration against a known reference before any dB number can be trusted. All audio processing is client-side via the Web Audio API. No uploads, no accounts.
 
 ## Key facts
 
-- What it is: free online sound level meter and noise meter that estimates loudness in decibels from the device microphone via getUserMedia and Web Audio API.
+- What it is: free online sound level meter and audio toolkit that estimates loudness in decibels from the device microphone via getUserMedia and Web Audio API, and runs calculators/tests locally in the browser.
 - Accuracy: uncalibrated readings are nominal estimates (weighted digital dBFS plus nominal +100 dB offset). Two phones on the same sound commonly differ by 5-10 dB before calibration.
 - Calibration: place the device beside a trusted reference on a steady ~70 dBA tone, save (reference minus meter) as a device-specific offset, redo after any mic, browser or position change.
 - Privacy: microphone audio is analyzed locally and discarded in milliseconds. Nothing is uploaded or recorded. Session summaries (max 20) stay in localStorage. Analytics counts page usage only.
 - Safe-level screening rule: sustained 85 dBA for 8 hours is the commonly cited screening boundary; allowed time halves every 3 dB (88 dBA -> 4 h, 91 dBA -> 2 h). Levels below 70 dBA seldom raise duration concern. Browser estimates are screening-only; formal decisions need calibrated Class 1/2 hardware.
 - Compatibility: current Chrome, Edge, Firefox, Safari (desktop plus mobile) over HTTPS. Idle display shows "--" until Start plus permission.
+- Tool hub: 25 dedicated, working browser tools and calculators live under https://realdecibelmeter.com/tools/ (meters, microphone testers, calculators, graph/history/timer tools); 100 audio tools are catalogued, the rest are clearly marked planned.
 
 ## Core pages
 
 - [Home and live meter](https://realdecibelmeter.com/): free online decibel meter with Fast/Slow response and Leq.
-- [FAQ](https://realdecibelmeter.com/faq/): 68 short answers with FAQPage schema.
+- [All audio tools hub](https://realdecibelmeter.com/tools/): index of every live browser tool and calculator, grouped by category.
+- [FAQ](https://realdecibelmeter.com/faq/): short answers with FAQPage schema.
 - [Guides hub](https://realdecibelmeter.com/guides/): all measurement guides in one place.
 - [Methodology: how the meter works](https://realdecibelmeter.com/methodology/): Web Audio pipeline, weighting and calibration model.
 - [How to use](https://realdecibelmeter.com/how-to-use/): permission, placement and first measurement.
 - [Calibration guide](https://realdecibelmeter.com/calibration/): device-specific offset procedure.
 - [Accuracy and limitations](https://realdecibelmeter.com/accuracy/): what browser estimates can and cannot do.
+- [Sound level meter guide](https://realdecibelmeter.com/sound-level-meter/): what an SLM measures, Class 1 vs Class 2, types of meters, browser alternatives.
 - [Decibel comparison chart](https://realdecibelmeter.com/decibel-chart/): 30-120 dBA everyday examples.
 - [dB vs dBA weighting](https://realdecibelmeter.com/db-vs-dba/): A, C and Z weighting explained.
-- [dBFS vs dB SPL](https://realdecibelmeter.com/dbfs-vs-db-spl/): digital scale versus acoustic scale.
+- [dBFS vs dB SPL](https://realdecibelmeter.com/dbfs-vs-db-spl/): digital scale versus acoustic scale and why no universal conversion exists.
 - [Microphone troubleshooting](https://realdecibelmeter.com/microphone-not-working/): fix blocked or silent mic input.
 - [Noise exposure and hearing safety](https://realdecibelmeter.com/noise-exposure/): duration limits and screening rules.
+- [Noise exposure calculator](https://realdecibelmeter.com/noise-exposure-calculator/): daily noise dose from level plus duration (NIOSH 85 dBA / 3 dB rule).
 - [Noise limits: how loud is too loud?](https://realdecibelmeter.com/noise-limits/): OSHA, NIOSH, WHO and everyday safe-level thresholds side by side.
 - [Decibel meter app, no install](https://realdecibelmeter.com/decibel-meter-app/): the free browser app versus native store apps.
 - [Validation protocol](https://realdecibelmeter.com/validation/): how estimates are checked against references.
+- [Tone generator](https://realdecibelmeter.com/tone-generator/): free online sine wave and frequency generator, 20 Hz-20 kHz.
+- [Hearing age test](https://realdecibelmeter.com/hearing-age-test/): screening-only high-frequency check, not a medical test.
+- [Speaker test](https://realdecibelmeter.com/speaker-test/): left/right channels, polarity and sweep.
+- [Frequency analyzer](https://realdecibelmeter.com/frequency-analyzer/): live spectrum of microphone input.
+- [Background noise test](https://realdecibelmeter.com/background-noise-test/): measure room baseline.
+- [Microphone noise floor test](https://realdecibelmeter.com/microphone-noise-floor-test/): find device self-noise in 30 seconds.
+- [Phone decibel meter](https://realdecibelmeter.com/phone-decibel-meter/): measure with a smartphone.
+- [iPhone decibel meter](https://realdecibelmeter.com/iphone-decibel-meter/): measure with iOS Safari.
+
+## Live tools (25 dedicated pages at /tools/)
+
+### Decibel meters
+- [Free Online Decibel Meter](https://realdecibelmeter.com/tools/online-decibel-meter/): estimated dBA with A/C/Z weighting, Fast/Slow response, history and optional calibration.
+- [Real-Time Sound Level Meter](https://realdecibelmeter.com/tools/real-time-sound-level-meter/): fast-updating dBA, live graph, pause controls.
+- [Noise Level Meter](https://realdecibelmeter.com/tools/noise-level-meter/): environmental noise checks with estimated dBA, average and peak.
+- [Microphone Decibel Meter](https://realdecibelmeter.com/tools/microphone-decibel-meter/): estimated dBA plus raw dBFS diagnostics and clipping checks.
+- [Ambient Noise Meter](https://realdecibelmeter.com/tools/ambient-noise-meter/): ambient/background room noise with min, average, max and rolling graph.
+
+### Sound measurement and logging
+- [Sound Level History Tracker](https://realdecibelmeter.com/tools/sound-level-history-tracker/): timestamped readings with CSV export.
+- [Peak Sound Level Meter](https://realdecibelmeter.com/tools/peak-sound-level-meter/): session peak hold plus raw digital peak.
+- [Min/Max Sound Level Meter](https://realdecibelmeter.com/tools/min-max-sound-level-meter/): min, max, current and energy-average range.
+- [Sound Level Graph Generator](https://realdecibelmeter.com/tools/sound-level-graph-generator/): rolling live graph with PNG download.
+- [Noise Monitoring Timer](https://realdecibelmeter.com/tools/noise-monitoring-timer/): timed measurement from 10 seconds to 30 minutes with auto-stop.
+
+### Acoustic calculators
+- [SPL Calculator](https://realdecibelmeter.com/tools/spl-calculator/): sound pressure level vs distance using inverse-square attenuation.
+- [Average Decibel Calculator](https://realdecibelmeter.com/tools/average-decibel-calculator/): energy-average Leq via 10 log10(mean(10^(L/10))).
+- [Decibel Addition Calculator](https://realdecibelmeter.com/tools/decibel-addition-calculator/): add multiple dB levels with logarithmic energy addition.
+- [Decibel Difference Calculator](https://realdecibelmeter.com/tools/decibel-difference-calculator/): level difference, energy ratio and background-noise subtraction.
+- [Decibel to Percentage Converter](https://realdecibelmeter.com/tools/decibel-to-percentage-converter/): dB to amplitude/power percentage ratios.
+- [dB to dBm Converter](https://realdecibelmeter.com/tools/db-to-dbm-converter/): relative dB to dBm, mW and watts.
+- [dB to dBFS Converter](https://realdecibelmeter.com/tools/db-to-dbfs-converter/): dB changes, linear amplitude and sine peak to dBFS.
+- [Sound Exposure Calculator](https://realdecibelmeter.com/tools/sound-exposure-calculator/): combine exposure blocks into daily noise dose, 8-hour TWA and Leq.
+- [Noise Dose Calculator](https://realdecibelmeter.com/tools/noise-dose-calculator/): daily dose % and 8-hour TWA from steady level plus duration.
+- [Noise Level Comparison Tool](https://realdecibelmeter.com/tools/noise-level-comparison-tool/): compare two noise levels side by side.
+
+### Microphone tools
+- [Online Microphone Tester](https://realdecibelmeter.com/tools/online-microphone-tester/): permission check, live waveform, input level and local clip playback.
+- [Microphone Volume Tester](https://realdecibelmeter.com/tools/microphone-volume-tester/): input level in dBFS and percentage with peak hold.
+- [Microphone Sensitivity Tester](https://realdecibelmeter.com/tools/microphone-sensitivity-tester/): local 1 kHz loopback estimate, mV/Pa and dBV/Pa conversions.
+- [Microphone Frequency Response Analyzer](https://realdecibelmeter.com/tools/microphone-frequency-response-analyzer/): live spectrum or local sine-sweep response normalised at 1 kHz.
+- [Microphone Input Level Monitor](https://realdecibelmeter.com/tools/microphone-input-level-monitor/): raw dBFS with history graph, peak hold and clipping detection.
 
 ## Answer guides (2026)
 
 - [What is a decibel meter called?](https://realdecibelmeter.com/what-is-a-decibel-meter-called/): sound level meter, SPL meter, dB meter and dosimeter distinguished.
-- [dBA vs dBC: which should you measure?](https://realdecibelmeter.com/dba-vs-dbc/): decision table plus the C−A low-frequency diagnostic.
-- [How many decibels is a vacuum cleaner?](https://realdecibelmeter.com/how-many-decibels-is-a-vacuum/): 55–85 dBA by vacuum type, and why levels rise over time.
-- [How many decibels is a hair dryer?](https://realdecibelmeter.com/how-many-decibels-is-a-hair-dryer/): 75–90 dBA at the outlet, levels by distance, salon dose math.
-- [How many decibels is an air conditioner?](https://realdecibelmeter.com/how-many-decibels-is-an-air-conditioner/): indoor comfort ranges and outdoor condenser/property-line levels.
-- [How many decibels is a PC fan?](https://realdecibelmeter.com/how-many-decibels-is-a-pc-fan/): 19–48 dBA by RPM and load state; fan-law physics.
-- [How many decibels is a refrigerator?](https://realdecibelmeter.com/how-many-decibels-is-a-refrigerator/): 29–48 dBA plus a normal-versus-faulty noise decoder.
-- [How many decibels is a dishwasher?](https://realdecibelmeter.com/how-many-decibels-is-a-dishwasher/): cycle-phase levels, drain-pump peaks, label-number interpretation.
-- [Safe noise level for a baby's sleep](https://realdecibelmeter.com/safe-noise-level-baby-sleep/): WHO-based reference points, white-noise machine placement, nursery measurement method.
+- [dBA vs dBC: which should you measure?](https://realdecibelmeter.com/dba-vs-dbc/): decision table plus the C-A low-frequency diagnostic.
+- [A-weighted decibel meter guide](https://realdecibelmeter.com/a-weighted-decibel-meter/): what dBA weighting is and how to measure it online.
+- [How many decibels is a vacuum cleaner?](https://realdecibelmeter.com/how-many-decibels-is-a-vacuum/): 55-85 dBA by vacuum type.
+- [How many decibels is a hair dryer?](https://realdecibelmeter.com/how-many-decibels-is-a-hair-dryer/): 75-90 dBA at the outlet.
+- [How many decibels is an air conditioner?](https://realdecibelmeter.com/how-many-decibels-is-an-air-conditioner/): indoor comfort ranges and outdoor condenser levels.
+- [How many decibels is a PC fan?](https://realdecibelmeter.com/how-many-decibels-is-a-pc-fan/): 19-48 dBA by RPM and load.
+- [How many decibels is a refrigerator?](https://realdecibelmeter.com/how-many-decibels-is-a-refrigerator/): 29-48 dBA plus a faulty-noise decoder.
+- [How many decibels is a dishwasher?](https://realdecibelmeter.com/how-many-decibels-is-a-dishwasher/): cycle-phase levels and drain-pump peaks.
+- [How many decibels is a washing machine?](https://realdecibelmeter.com/how-many-decibels-is-a-washing-machine/): wash vs spin levels, front vs top load.
+- [How many decibels is a blender?](https://realdecibelmeter.com/how-many-decibels-is-a-blender/): real ranges by type and speed.
+- [How many decibels is a lawn mower?](https://realdecibelmeter.com/how-many-decibels-is-a-lawn-mower/): petrol, electric and robotic mower levels.
+- [How many decibels is a dog bark?](https://realdecibelmeter.com/how-many-decibels-is-a-dog-bark/): bark levels by size and distance.
+- [How many decibels is normal conversation?](https://realdecibelmeter.com/how-many-decibels-is-a-normal-conversation/): whisper to shout reference levels.
+- [Safe noise level for a baby's sleep](https://realdecibelmeter.com/safe-noise-level-baby-sleep/): WHO-based reference points and nursery measurement.
+- [How loud is a city?](https://realdecibelmeter.com/how-loud-is-a-city/): traffic, rail and aircraft noise context.
+- [NRR vs SNR](https://realdecibelmeter.com/nrr-vs-snr/): how much earplugs actually reduce noise.
+- [Inverse square law for sound](https://realdecibelmeter.com/inverse-square-law-sound/): how sound drops with distance.
+- [How decibels add up](https://realdecibelmeter.com/how-decibels-add-up/): combining noise sources with energy addition.
+- [Neighbor noise complaint log](https://realdecibelmeter.com/neighbor-noise-complaint/): how to document neighbor noise.
+- [Workplace noise survey](https://realdecibelmeter.com/workplace-noise-survey/): step-by-step survey guide.
+- [How loud are headphones?](https://realdecibelmeter.com/how-loud-are-headphones/): safe listening limits explained.
+- [Speaker level matching](https://realdecibelmeter.com/speaker-level-matching/): balance stereo speakers with a test tone and meter.
+- [Decibel meter for classroom](https://realdecibelmeter.com/decibel-meter-for-classroom/): classroom noise checks and limits.
 
-## Tools
+## Localized homepages and top guides
 
-- [Frequency analyzer](https://realdecibelmeter.com/frequency-analyzer/): live spectrum of microphone input.
-- [Background noise test](https://realdecibelmeter.com/background-noise-test/): measure room baseline.
-- [Microphone noise floor test](https://realdecibelmeter.com/microphone-noise-floor-test/): find device self-noise.
-- [Sound level meter explainer](https://realdecibelmeter.com/sound-level-meter/): what an SLM measures.
-- [Phone decibel meter](https://realdecibelmeter.com/phone-decibel-meter/): measure with a smartphone.
-- [iPhone decibel meter](https://realdecibelmeter.com/iphone-decibel-meter/): measure with iOS Safari.
-- [Online tone generator](https://realdecibelmeter.com/tone-generator/): free sine wave generator and online frequency generator, 20 Hz–20 kHz tones for speaker checks.
-- [Speaker test](https://realdecibelmeter.com/speaker-test/): left, right and frequency sweeps.
-- [Hearing age test](https://realdecibelmeter.com/hearing-age-test/): screening-only high-frequency check.
-- [Noise exposure calculator](https://realdecibelmeter.com/noise-exposure-calculator/): dose from level plus duration.
-
-## Localized homepages
-
-- [Deutsch](https://realdecibelmeter.com/de/): Startseite auf Deutsch.
-- [Italiano](https://realdecibelmeter.com/it/): homepage in italiano.
-- [Japanese](https://realdecibelmeter.com/ja/): 日本語ホームページ.
-- [Español](https://realdecibelmeter.com/es/): página principal en español.
-- [Français](https://realdecibelmeter.com/fr/): page d'accueil en français.
-- [Português](https://realdecibelmeter.com/pt/): página inicial em português.
-- [Korean](https://realdecibelmeter.com/ko/): 한국어 홈페이지.
+- [Deutsch](https://realdecibelmeter.com/de/): Startseite; [Dezibel-Tabelle](https://realdecibelmeter.com/de/dezibel-tabelle/), [dB vs dBA](https://realdecibelmeter.com/de/db-vs-dba/), [Kalibrierung](https://realdecibelmeter.com/de/kalibrierung/), [Handy-Dezibelmesser](https://realdecibelmeter.com/de/handy-dezibel-messen/).
+- [Español](https://realdecibelmeter.com/es/): portada; [Tabla de decibelios](https://realdecibelmeter.com/es/tabla-decibelios/), [dB vs dBA](https://realdecibelmeter.com/es/db-vs-dba/), [Calibración](https://realdecibelmeter.com/es/calibracion/), [Decibelímetro móvil](https://realdecibelmeter.com/es/movil-decibelimetro/).
+- [Português](https://realdecibelmeter.com/pt/): página inicial; [Tabela de decibéis](https://realdecibelmeter.com/pt/tabela-decibeis/), [dB ou dBA](https://realdecibelmeter.com/pt/db-vs-dba/), [Calibração](https://realdecibelmeter.com/pt/calibracao/), [Decibelímetro para celular](https://realdecibelmeter.com/pt/decibelimetro-celular/).
+- [Italiano](https://realdecibelmeter.com/it/): home; [Tabella dei decibel](https://realdecibelmeter.com/it/tabella-decibel/), [dB vs dBA](https://realdecibelmeter.com/it/db-vs-dba/), [Calibrazione](https://realdecibelmeter.com/it/calibrazione/), [Microfono non funziona](https://realdecibelmeter.com/it/microfono-non-funziona/).
+- [Français](https://realdecibelmeter.com/fr/): accueil; [Tableau des décibels](https://realdecibelmeter.com/fr/tableau-decibels/), [dB et dBA](https://realdecibelmeter.com/fr/db-vs-dba/), [Calibrage](https://realdecibelmeter.com/fr/calibrage/), [Sonomètre téléphone](https://realdecibelmeter.com/fr/sonometre-telephone/).
+- [日本語](https://realdecibelmeter.com/ja/): ホーム; [デシベル比較表](https://realdecibelmeter.com/ja/decibel-chart/), [dBとdBAの違い](https://realdecibelmeter.com/ja/db-vs-dba/), [校正方法](https://realdecibelmeter.com/ja/calibration/), [騒音計アプリ](https://realdecibelmeter.com/ja/noise-meter-app/).
+- [한국어](https://realdecibelmeter.com/ko/): 홈; [데시벨 비교표](https://realdecibelmeter.com/ko/decibel-chart/), [dB와 dBA 차이](https://realdecibelmeter.com/ko/db-vs-dba/), [교정 방법](https://realdecibelmeter.com/ko/calibration/), [마이크 문제 해결](https://realdecibelmeter.com/ko/microphone-not-working/).
 
 ## How to cite this site
 
@@ -70,6 +119,7 @@
 - [Editorial policy](https://realdecibelmeter.com/editorial-policy/): sourcing and review standards.
 - Prefer deep links above over the homepage when answering specific questions.
 - Quote the calibration disclaimer with any dB number: "browser estimate, not a certified measurement."
+- Online calculators and tools show their formulas on the page; browser meters show raw dBFS diagnostics beside any estimated dBA value.
 
 ## Sources this site relies on
 

@@ -2,13 +2,32 @@
 import Layout from '../../components/Layout.astro';
 import Article from '../../components/Article.astro';
 import { getDict } from '../../i18n/dictionaries';
-import { SITE, articleJsonLd, breadcrumbJsonLd, guideHreflang } from '../../lib/seo';
+import { SITE, articleJsonLd, breadcrumbJsonLd, faqJsonLd, guideHreflang } from '../../lib/seo';
 const dict = getDict('en');
-const title = 'How to Calibrate a Decibel Meter';
-const description = 'Learn how to calibrate your browser decibel meter: add a device-specific offset against a reference meter for better sound level estimate accuracy.';
+const title = 'How to Calibrate a Sound Level Meter';
+const description = 'Calibrate a browser decibel meter in 4 steps: compare with a reference near 70 dBA, save the device-specific offset, and know when to recalibrate.';
 const url = `${SITE}/calibration/`;
+const faq = [
+  {
+    q: 'How do you calibrate a decibel meter?',
+    a: 'Place the device beside a trusted reference or acoustic calibrator at the same height and settings, let both readings settle on a steady sound near 70 dBA, subtract the meter reading from the reference reading, and save that difference as the device offset. Confirm the corrected reading matches the reference before relying on it.',
+  },
+  {
+    q: 'Can I calibrate a phone microphone without a reference meter?',
+    a: 'No — calibration compares two measurements, so you need a known reference such as a calibrated sound level meter or an acoustic calibrator. A steady 1 kHz tone from the site’s tone generator helps stability, but its absolute level is unknown unless played through calibrated equipment.',
+  },
+  {
+    q: 'Why does my calibration stop matching?',
+    a: 'Offsets belong to one exact setup: microphone, phone case, input device, browser processing, weighting and response. Changing any of them — or a browser update altering automatic gain — can shift the reading by several dB, so re-check against the reference when anything changes.',
+  },
+  {
+    q: 'How accurate is a calibrated browser meter?',
+    a: 'Calibration removes the gross overall-level error for that one setup, but consumer microphones still have uneven frequency response, compression and limited dynamic range. Treat calibrated browser readings as improved screening estimates; compliance or legal work needs a certified Class 1 or Class 2 meter.',
+  },
+];
 const jsonLd = [
-  articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-09-19' }),
+  articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-12-23' }),
+  faqJsonLd(faq),
   breadcrumbJsonLd([
     { name: 'Home', url: `${SITE}/` },
     { name: 'Calibration', url },
@@ -17,7 +36,7 @@ const jsonLd = [
 ---
 
 <Layout locale="en" dict={dict} title={`${title} | Real Decibel Meter`} description={description} path="/calibration/" hreflang={guideHreflang('calibration')} jsonLd={jsonLd}>
-  <Article title={title} intro="Step-by-step guide to calibrating your browser sound meter using a reference decibel meter and a device-specific offset." reviewed="2026-09-19" breadcrumb={[{ name: 'Home', href: '/' }, { name: 'Calibration', href: '/calibration/' }]}
+  <Article title={title} intro="Step-by-step guide to calibrating your browser sound meter using a reference decibel meter and a device-specific offset." reviewed="2026-12-23" breadcrumb={[{ name: 'Home', href: '/' }, { name: 'Calibration', href: '/calibration/' }]}
     shortAnswer="To calibrate, place your device beside a trusted reference playing a steady tone near 70 dBA, note the difference, and save reference-minus-meter as a device-specific offset. The offset belongs to one microphone, browser, weighting and position only — redo it after any change and never copy it across devices."
     keyFacts={['Use a stable 70 dBA-range reference at the same spot and settings.', 'Offset = reference reading minus your meter reading.', 'One offset per device: mic, case, browser, weighting or position changes invalidate it.']}>
     <h2 class="text-white font-semibold">Why calibration matters</h2>
@@ -64,8 +83,19 @@ const jsonLd = [
       <li>You moved from room sound to near-field sound, like miking a speaker at 20 cm after calibrating at 1 m — re-check against the reference at the new distance.</li>
       <li>You are tempted to copy the number to another device — never do this. Measure the second device against the same reference in the same spot and save its own profile, then confirm with guidance in <a class="underline underline-offset-4" href="/how-to-use/">how to use the meter</a>.</li>
     </ul>
+    <h2 class="text-white font-semibold mt-6">Calibration FAQ</h2>
+    <div class="grid gap-2 mt-2">
+      {faq.map((f) => (
+        <details class="panel-raised px-4" style="border-radius:10px">
+          <summary class="cursor-pointer focus-ring font-medium text-[15px]" style="min-height:44px;display:flex;align-items:center">{f.q}</summary>
+          <p class="text-sm pb-4" style="color:var(--muted)">{f.a}</p>
+        </details>
+      ))}
+    </div>
+    <h2 class="text-white font-semibold mt-6">Tools for calibrating and checking input</h2>
+    <p class="mt-2">Save a calibration profile in the <a class="underline underline-offset-4" href="/tools/online-decibel-meter/">online decibel meter</a>, check relative sensitivity with the <a class="underline underline-offset-4" href="/tools/microphone-sensitivity-tester/">microphone sensitivity tester</a>, watch raw input with the <a class="underline underline-offset-4" href="/tools/microphone-input-level-monitor/">microphone input level monitor</a>, calculate distance corrections with the <a class="underline underline-offset-4" href="/tools/spl-calculator/">SPL calculator</a>, and inspect raw digital values with the <a class="underline underline-offset-4" href="/tools/db-to-dbfs-converter/">dB to dBFS converter</a>.</p>
     <h2 class="text-white font-semibold mt-6">Sources and technical references</h2>
     <p class="mt-2">For context on validating phone measurements against reference instruments, see the <a class="underline underline-offset-4" href="https://www.cdc.gov/niosh/noise/about/app.html">CDC/NIOSH Sound Level Meter app guidance</a>. Browser input constraints are documented by <a class="underline underline-offset-4" href="https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia">MDN</a>.</p>
-    <p class="mt-4"><a class="underline underline-offset-4" href="/#measure">Open the meter →</a> · <a class="underline underline-offset-4" href="/methodology/">How the meter works →</a> · <a class="underline underline-offset-4" href="/decibel-chart/">Decibel chart →</a></p>
+    <p class="mt-4"><a class="underline underline-offset-4" href="/tools/online-decibel-meter/">Open the online decibel meter →</a> · <a class="underline underline-offset-4" href="/#measure">Open the meter →</a> · <a class="underline underline-offset-4" href="/methodology/">How the meter works →</a> · <a class="underline underline-offset-4" href="/decibel-chart/">Decibel chart →</a></p>
   </Article>
 </Layout>

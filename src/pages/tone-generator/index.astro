@@ -5,7 +5,7 @@ import { getDict } from '../../i18n/dictionaries';
 import { SITE, articleJsonLd, breadcrumbJsonLd, faqJsonLd, webAppJsonLd, howToJsonLd } from '../../lib/seo';
 
 const dict = getDict('en');
-const title = 'Free Online Tone Generator';
+const title = 'Online Tone Generator – Free Sine Wave Generator';
 const description =
   'Free online tone generator: play sine, triangle, square and sawtooth tones from 20 Hz to 20 kHz. Online frequency generator with safe volume cap, no install.';
 const url = `${SITE}/tone-generator/`;
@@ -37,7 +37,7 @@ const faq = [
 ];
 const jsonLd = [
   webAppJsonLd({ name: title, url, description, inLanguage: 'en' }),
-  articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-10-01' }),
+  articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-12-23' }),
   faqJsonLd(faq),
   howToJsonLd({
     name: 'How to generate a tone online',
@@ -156,7 +156,8 @@ const jsonLd = [
       <p>A tone tells you a pitch path works, never how loud your room is in decibels and never how your hearing thresholds score — chase those questions with the <a href="/#measure">online decibel meter</a> and the screening test instead. For everyday level context, skim the <a href="/decibel-chart/">decibel comparison chart</a>, and for method questions browse the <a href="/faq/">frequently asked questions</a>.</p>
       <h2>What it is good for</h2>
       <p>Checking a speaker still plays a given pitch, comparing left and right channels with the <a href="/speaker-test/">speaker test</a>, producing a steady 1 kHz reference for <a href="/calibration/">calibration</a> comparisons, and demonstrating the <a href="/frequency-analyzer/">frequency spectrum</a> live: play a tone here and watch the meter spectrum react in another tab.</p>
-      <p><a href="/hearing-age-test/">Hearing age test →</a> · <a href="/speaker-test/">Speaker test →</a> · <a href="/#measure">Open the decibel meter →</a></p>
+      <p>Pair the tone with the <a href="/tools/microphone-frequency-response-analyzer/">microphone frequency response analyzer</a> to sweep a local sine wave through your speakers and mic, check playback routing end to end with the <a href="/tools/online-microphone-tester/">online microphone tester</a>, or measure relative input level with the <a href="/tools/microphone-volume-tester/">microphone volume tester</a>.</p>
+      <p><a href="/tools/microphone-frequency-response-analyzer/">Microphone frequency response analyzer →</a> · <a href="/hearing-age-test/">Hearing age test →</a> · <a href="/speaker-test/">Speaker test →</a> · <a href="/#measure">Open the decibel meter →</a></p>
     </div>
 
     <section class="panel p-6 mt-6" aria-labelledby="tg-faq">
@@ -185,6 +186,18 @@ const jsonLd = [
         <a href="/speaker-test/" class="block p-3 rounded-xl border border-hairline hover:border-strong transition">
           <strong class="block text-primary">Speaker Test</strong>
           <span class="text-xs text-muted">Left/right channels, polarity and sweep</span>
+        </a>
+        <a href="/tools/microphone-frequency-response-analyzer/" class="block p-3 rounded-xl border border-hairline hover:border-strong transition">
+          <strong class="block text-primary">Mic Frequency Response</strong>
+          <span class="text-xs text-muted">Live spectrum or local sine-sweep response test</span>
+        </a>
+        <a href="/tools/online-microphone-tester/" class="block p-3 rounded-xl border border-hairline hover:border-strong transition">
+          <strong class="block text-primary">Microphone Tester</strong>
+          <span class="text-xs text-muted">Permission, waveform, level and local clip playback</span>
+        </a>
+        <a href="/tools/microphone-volume-tester/" class="block p-3 rounded-xl border border-hairline hover:border-strong transition">
+          <strong class="block text-primary">Microphone Volume Tester</strong>
+          <span class="text-xs text-muted">Input level in dBFS and percentage with peak hold</span>
         </a>
       </div>
     </section>

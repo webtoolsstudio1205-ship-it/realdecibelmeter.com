@@ -5,7 +5,7 @@ import { getDict } from '../../i18n/dictionaries';
 import { SITE, articleJsonLd, breadcrumbJsonLd } from '../../lib/seo';
 
 const dict = getDict('en');
-const title = 'A-Weighted Decibel Meter: What Is dBA & How to Measure Online';
+const title = 'A-Weighted Decibel Meter: What Is dBA?';
 const description = 'What is an A-weighted decibel meter? Learn how dBA weighting mirrors human hearing, frequency response curves, and how to measure dBA online for free.';
 const url = `${SITE}/a-weighted-decibel-meter/`;
 const jsonLd = [
@@ -14,7 +14,7 @@ const jsonLd = [
     description,
     url,
     inLanguage: 'en',
-    dateModified: '2026-11-01',
+    dateModified: '2026-12-23',
   }),
   breadcrumbJsonLd([
     { name: 'Home', url: `${SITE}/` },
@@ -35,7 +35,7 @@ const jsonLd = [
   <Article
     title="What Is an A-Weighted Decibel Meter?"
     intro="An A-weighted decibel meter measures sound levels using the standardized A-weighting curve (dBA) to match human ear sensitivity across frequencies. Learn how it works, when to use it, and how to measure dBA in your browser."
-    reviewed="2026-11-01"
+    reviewed="2026-12-23"
     breadcrumb={[
       { name: 'Home', href: '/' },
       { name: 'Guides', href: '/guides/' },
@@ -122,9 +122,10 @@ const jsonLd = [
     </p>
 
     <p class="mt-6 flex flex-wrap gap-3">
-      <a class="btn-primary focus-ring text-sm" href="/#measure">Launch Live A-Weighted Meter →</a>
+      <a class="btn-primary focus-ring text-sm" href="/tools/online-decibel-meter/">Launch Live A-Weighted Meter →</a>
+      <a class="btn-secondary focus-ring text-sm" href="/tools/microphone-decibel-meter/">Microphone Decibel Meter →</a>
       <a class="btn-secondary focus-ring text-sm" href="/decibel-chart/">View Decibel Comparison Chart →</a>
-      <a class="btn-secondary focus-ring text-sm" href="/blog/">Read Calibration Blog →</a>
+      <a class="btn-secondary focus-ring text-sm" href="/tools/">All Audio Tools →</a>
     </p>
   </Article>
 </Layout>

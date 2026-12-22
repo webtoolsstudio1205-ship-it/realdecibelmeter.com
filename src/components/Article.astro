@@ -42,6 +42,19 @@ const CTA: Record<string, { title: string; body: string; link: string }> = {
   },
 };
 const cta = CTA[ctaLocale] ?? CTA.en;
+// AEO answer blocks keep their ids (#short-answer / #key-facts) in every
+// language so SpeakableSpecification works, but the visible labels are localized.
+const ANSWER_LABELS: Record<string, { label: string; aria: string; reviewed: string }> = {
+  en: { label: 'Short answer: ', aria: 'Short answer', reviewed: 'Last materially reviewed:' },
+  de: { label: 'Kurzantwort: ', aria: 'Kurzantwort', reviewed: 'Zuletzt inhaltlich geprüft:' },
+  es: { label: 'Respuesta breve: ', aria: 'Respuesta breve', reviewed: 'Última revisión de contenido:' },
+  fr: { label: 'Réponse courte : ', aria: 'Réponse courte', reviewed: 'Dernière révision du contenu :' },
+  it: { label: 'Risposta breve: ', aria: 'Risposta breve', reviewed: 'Ultima revisione dei contenuti:' },
+  ja: { label: '結論：', aria: '要点', reviewed: '最終内容確認：' },
+  ko: { label: '짧은 답변: ', aria: '짧은 답변', reviewed: '최종 내용 검토:' },
+  pt: { label: 'Resposta curta: ', aria: 'Resposta curta', reviewed: 'Última revisão de conteúdo:' },
+};
+const answerLabels = ANSWER_LABELS[ctaLocale] ?? ANSWER_LABELS.en;
 // Keep legal/utility pages (noindex) free of the guide Sponsored CTA.
 const showSponsored = !isNoindexPath(Astro.url.pathname);
 ---
@@ -66,12 +79,12 @@ const showSponsored = !isNoindexPath(Astro.url.pathname);
   <p class="mt-2 text-xs" style="color:var(--muted)">
     By <a href="/about/" class="underline underline-offset-4 focus-ring" rel="author">Bhagya Masalawala</a>
     {reviewed && (
-      <span> · Last materially reviewed: <time datetime={reviewed}>{reviewed}</time></span>
+      <span> · {answerLabels.reviewed} <time datetime={reviewed}>{reviewed}</time></span>
     )}
   </p>
   {shortAnswer && (
     <div class="mt-5" style="max-width:78ch">
-      <AnswerBox answer={shortAnswer} facts={keyFacts ?? []} />
+      <AnswerBox answer={shortAnswer} facts={keyFacts ?? []} label={answerLabels.label} ariaLabel={answerLabels.aria} />
     </div>
   )}
   <div class="panel p-6 mt-6 text-[15px] leading-7 anim-rise" style="--d:120ms;color:var(--muted);max-width:78ch">

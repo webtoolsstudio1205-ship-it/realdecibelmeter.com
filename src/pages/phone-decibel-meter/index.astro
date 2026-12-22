@@ -5,11 +5,11 @@ import { getDict } from '../../i18n/dictionaries';
 import { SITE, articleJsonLd, breadcrumbJsonLd } from '../../lib/seo';
 
 const dict = getDict('en');
-const title = 'Using Your Phone as a Decibel Meter';
-const description = 'Turn a smartphone browser into a practical sound checker: mic placement, iOS and Android differences, best practices and honest limits.';
+const title = 'Phone Decibel Meter: Measure dB in Your Browser';
+const description = 'Turn a smartphone browser into a practical sound checker: microphone placement, iOS and Android differences, calibration steps, best practices and honest limits.';
 const url = `${SITE}/phone-decibel-meter/`;
 const jsonLd = [
-  articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-09-21' }),
+  articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-12-23' }),
   breadcrumbJsonLd([
     { name: 'Home', url: `${SITE}/` },
     { name: 'Guides', url: `${SITE}/guides/` },
@@ -19,7 +19,14 @@ const jsonLd = [
 ---
 
 <Layout locale="en" dict={dict} title={`${title} — Real Decibel Meter`} description={description} path="/phone-decibel-meter/" jsonLd={jsonLd}>
-  <Article title={title} intro="Every smartphone already carries a microphone. Here is how to get useful browser readings from yours — and where to stop trusting them." reviewed="2026-09-21" breadcrumb={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides/' }, { name: 'Phone meter', href: '/phone-decibel-meter/' }]}>
+  <Article title={title} intro="Every smartphone already carries a microphone. Here is how to get useful browser readings from yours — and where to stop trusting them." reviewed="2026-12-23" breadcrumb={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides/' }, { name: 'Phone meter', href: '/phone-decibel-meter/' }]}
+    shortAnswer="A smartphone browser can work as a decibel meter for everyday screening: open the page over HTTPS, allow microphone access, choose dBA with Slow response and read the Leq over 30–60 seconds. Phone microphones vary by 5–10 dB uncalibrated, so calibrate against a known reference at the same spot before comparing numbers."
+    keyFacts={[
+      'Use dBA with Slow response and average 30–60 seconds (Leq), not a single flickering peak.',
+      'Place the phone with the mic port uncovered at ear height; remove the case if it blocks the port.',
+      'Uncalibrated phone readings commonly differ by 5–10 dB between models.',
+      'Calibrate per phone, browser, case and weighting; never copy another device’s offset.',
+    ]}>
     <h2 class="text-white font-semibold">Can a phone measure decibels?</h2>
     <p class="mt-2">Yes, for everyday questions. Open this site in a current mobile browser, press Start and grant microphone permission — the page becomes a phone decibel meter with live estimated dBA, dBC or dBZ plus Leq, minimum and maximum. It answers practical questions well: how loud is this room, is the street noisy tonight, how strong is the speaker at one metre, how quiet is the bedroom. These are relative and reference checks, exactly what a phone microphone suits. Learn the three-step flow in <a class="underline underline-offset-4" href="/how-to-use/">how to use the meter</a>.</p>
 
@@ -51,6 +58,6 @@ const jsonLd = [
     <h2 class="text-white font-semibold mt-6">When a phone is not enough</h2>
     <p class="mt-2">A phone is never evidence. Noise complaints, workplace assessments, legal disputes and regulatory checks need a calibrated Class 1 or Class 2 instrument operated by a qualified person — see the <a class="underline underline-offset-4" href="/validation/">validation protocol</a> and <a class="underline underline-offset-4" href="/disclaimer/">measurement disclaimer</a>. For exposure context, continue with <a class="underline underline-offset-4" href="/noise-exposure/">noise exposure</a> and the <a class="underline underline-offset-4" href="/decibel-chart/">decibel comparison chart</a>.</p>
 
-    <p class="mt-4"><a class="underline underline-offset-4" href="/#measure">Open the online decibel meter →</a> · <a class="underline underline-offset-4" href="/microphone-not-working/">Microphone troubleshooting →</a></p>
+    <p class="mt-4"><a class="underline underline-offset-4" href="/tools/online-decibel-meter/">Open the online decibel meter →</a> · <a class="underline underline-offset-4" href="/tools/microphone-decibel-meter/">Microphone decibel meter →</a> · <a class="underline underline-offset-4" href="/tools/real-time-sound-level-meter/">Real-time sound level meter →</a> · <a class="underline underline-offset-4" href="/microphone-not-working/">Microphone troubleshooting →</a></p>
   </Article>
 </Layout>

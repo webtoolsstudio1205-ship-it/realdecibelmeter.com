@@ -2,14 +2,33 @@
 import Layout from '../../components/Layout.astro';
 import Article from '../../components/Article.astro';
 import { getDict } from '../../i18n/dictionaries';
-import { SITE, articleJsonLd, breadcrumbJsonLd } from '../../lib/seo';
+import { SITE, articleJsonLd, breadcrumbJsonLd, faqJsonLd } from '../../lib/seo';
 
 const dict = getDict('en');
 const title = 'Sound Level Meter Guide: Types, Classes & Online Tools';
-const description = 'What is a sound level meter? How Class 1 and Class 2 hardware works, and when a free browser sound level meter is enough for everyday noise checks.';
+const description = 'What is a sound level meter? Learn what it measures, the types and Class 1 vs Class 2 accuracy classes, and when a free browser sound level meter is enough.';
 const url = `${SITE}/sound-level-meter/`;
+const faq = [
+  {
+    q: 'What does a sound level meter measure?',
+    a: 'A sound level meter measures sound pressure level in decibels (dB SPL) after applying a frequency weighting such as dBA or dBC and a time response such as Fast or Slow. Better meters also report Leq, minimum, maximum and peak levels with a stated accuracy class.',
+  },
+  {
+    q: 'What is the difference between Class 1 and Class 2 sound level meters?',
+    a: 'Class 1 instruments have tighter tolerance limits and are intended for precise laboratory or compliance work; Class 2 instruments are slightly looser but still certified and are the common choice for occupational and environmental field surveys. Both need periodic calibration against a traceable reference.',
+  },
+  {
+    q: 'What are the different types of sound level meters?',
+    a: 'Types include integrating sound level meters (Leq and dose), integrating-averaging meters, impulse meters for short peaks, and personal noise dosimeters worn by a worker. Ordinary handheld meters remain useful for spot checks; browser sound level meters are screening estimators only.',
+  },
+  {
+    q: 'Is a phone sound level meter accurate?',
+    a: 'A calibrated browser or app meter can estimate everyday levels within a few dB for one fixed setup, but uncalibrated readings often differ by 5–10 dB between devices and accuracy breaks down at low levels, clipping and bass frequencies. Formal measurements require a certified Class 1 or Class 2 instrument.',
+  },
+];
 const jsonLd = [
-  articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-10-30' }),
+  articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-12-23' }),
+  faqJsonLd(faq),
   breadcrumbJsonLd([
     { name: 'Home', url: `${SITE}/` },
     { name: 'Guides', url: `${SITE}/guides/` },
@@ -19,7 +38,19 @@ const jsonLd = [
 ---
 
 <Layout locale="en" dict={dict} title={`${title} | Real Decibel Meter`} description={description} path="/sound-level-meter/" jsonLd={jsonLd}>
-  <Article title="What Is a Sound Level Meter?" intro="A sound level meter measures sound pressure level in decibels. Learn how sound meters work, hardware classes (Class 1 vs Class 2), and how browser sound level meters compare." reviewed="2026-10-30" breadcrumb={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides/' }, { name: 'Sound level meter', href: '/sound-level-meter/' }]}>
+  <Article
+    title="What Is a Sound Level Meter?"
+    intro="A sound level meter measures sound pressure level in decibels. Learn how sound meters work, hardware classes (Class 1 vs Class 2), and how browser sound level meters compare."
+    reviewed="2026-12-23"
+    breadcrumb={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides/' }, { name: 'Sound level meter', href: '/sound-level-meter/' }]}
+    shortAnswer="A sound level meter measures sound pressure level in decibels, applying a frequency weighting like dBA or dBC and a time response like Fast or Slow. Hardware meters are certified as Class 1 or Class 2 with traceable calibration; a browser sound level meter uses your device microphone to give a free screening estimate that improves after device-specific calibration."
+    keyFacts={[
+      'Measures sound pressure level (dB SPL) with A/C/Z weighting and Fast/Slow response.',
+      'Certified classes: Class 1 for precision and compliance, Class 2 for common field surveys.',
+      'Types include integrating/Leq meters, impulse meters and personal noise dosimeters.',
+      'Browser meter: free screening estimate; uncalibrated devices can differ by 5–10 dB.',
+    ]}
+  >
     <h2 class="text-white font-semibold">One job, three common names</h2>
     <p class="mt-2">A decibel meter reports how intense the sound in the air is, in decibels. Engineers tend to say sound level meter, the public often says noise meter or dB meter, and an online sound meter is the same function running in a browser. For everyday checks the terms are interchangeable: place the microphone where you want to measure, allow access, and read the live dB value. The scale behind the number is covered in the <a class="underline underline-offset-4" href="/decibel-chart/">decibel comparison chart</a>, and the weightings in <a class="underline underline-offset-4" href="/db-vs-dba/">dB vs dBA</a>.</p>
 
@@ -51,6 +82,17 @@ const jsonLd = [
     <h2 class="text-white font-semibold mt-6">Read the result without fooling yourself</h2>
     <p class="mt-2">You get five numbers per run: current, minimum, Leq, maximum and duration, drawn as a 240-point graph. Ignore the decimal place; round to the nearest whole decibel and watch the Leq line. Below about 30 dBA most consumer capsules read high on their own noise floor, above roughly 95 to 100 dBA they clip and read low, and deep bass arrives under-reported. Levels under 70 dBA accept a full day without a second thought, while 85 dBA allows around 8 hours with allowance halving every 3 dB — screening only, per <a class="underline underline-offset-4" href="/noise-exposure/">noise exposure</a>. Anything needing proof belongs on a Class 1 or Class 2 instrument, as described in <a class="underline underline-offset-4" href="/dbfs-vs-db-spl/">dBFS vs dB SPL</a>.</p>
 
-    <p class="mt-4"><a class="underline underline-offset-4" href="/#measure">Open the online decibel meter →</a> · <a class="underline underline-offset-4" href="/frequency-analyzer/">Frequency analyzer →</a> · <a class="underline underline-offset-4" href="/faq/">Common questions →</a> · <a class="underline underline-offset-4" href="/what-is-a-decibel-meter-called/">What is a decibel meter called? →</a></p>
+    <h2 class="text-white font-semibold mt-6">Sound level meter FAQ</h2>
+    <div class="grid gap-2 mt-2">
+      {faq.map((f) => (
+        <details class="panel-raised px-4" style="border-radius:10px">
+          <summary class="cursor-pointer focus-ring font-medium text-[15px]" style="min-height:44px;display:flex;align-items:center">{f.q}</summary>
+          <p class="text-sm pb-4" style="color:var(--muted)">{f.a}</p>
+        </details>
+      ))}
+    </div>
+    <h2 class="text-white font-semibold mt-6">Try free browser sound level tools</h2>
+    <p class="mt-2">Run the <a class="underline underline-offset-4" href="/tools/real-time-sound-level-meter/">real-time sound level meter</a>, track short events with the <a class="underline underline-offset-4" href="/tools/peak-sound-level-meter/">peak sound level meter</a>, record a <a class="underline underline-offset-4" href="/tools/sound-level-graph-generator/">sound level graph</a>, watch minimum and maximum levels with the <a class="underline underline-offset-4" href="/tools/min-max-sound-level-meter/">min/max sound level meter</a>, or browse the full <a class="underline underline-offset-4" href="/tools/">audio tools hub</a>.</p>
+    <p class="mt-4"><a class="underline underline-offset-4" href="/tools/real-time-sound-level-meter/">Real-time sound level meter →</a> · <a class="underline underline-offset-4" href="/tools/">All audio tools →</a> · <a class="underline underline-offset-4" href="/#measure">Open the online decibel meter →</a> · <a class="underline underline-offset-4" href="/frequency-analyzer/">Frequency analyzer →</a> · <a class="underline underline-offset-4" href="/faq/">Common questions →</a> · <a class="underline underline-offset-4" href="/what-is-a-decibel-meter-called/">What is a decibel meter called? →</a></p>
   </Article>
 </Layout>

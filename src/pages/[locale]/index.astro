@@ -135,6 +135,107 @@ const guidesMoreLabel: Record<string, string> = {
   ko: '영어 전체 가이드 읽기 →',
 };
 const hasGuideSubpages = locale === 'de' || locale === 'ja';
+const TOOLS_COPY: Record<string, { eyebrow: string; title: string; blurb: string; all: string; links: { href: string; label: string }[] }> = {
+  de: {
+    eyebrow: 'KOSTENLOSE WERKZEUGE',
+    title: 'Audio-Tools: Messung, Rechner und Mikrofontest',
+    blurb: 'Jedes Tool läuft lokal im Browser — ohne Installation und ohne Konto.',
+    all: 'Alle 25 Audio-Tools ansehen →',
+    links: [
+      { href: '/tools/online-decibel-meter/', label: 'Online-Dezibelmesser' },
+      { href: '/tools/spl-calculator/', label: 'SPL-Rechner (Abstand)' },
+      { href: '/tools/noise-dose-calculator/', label: 'Lärmdosis-Rechner' },
+      { href: '/tools/online-microphone-tester/', label: 'Mikrofon testen' },
+      { href: '/tools/microphone-frequency-response-analyzer/', label: 'Frequenzgang-Analyse' },
+      { href: '/tools/sound-level-graph-generator/', label: 'Pegelverlauf-Grafik' },
+    ],
+  },
+  es: {
+    eyebrow: 'HERRAMIENTAS GRATIS',
+    title: 'Herramientas de audio: medición, calculadoras y test de micrófono',
+    blurb: 'Cada herramienta funciona en tu navegador, sin instalar nada y sin cuenta.',
+    all: 'Ver las 25 herramientas de audio →',
+    links: [
+      { href: '/tools/online-decibel-meter/', label: 'Medidor de decibelios online' },
+      { href: '/tools/spl-calculator/', label: 'Calculadora SPL (distancia)' },
+      { href: '/tools/noise-dose-calculator/', label: 'Calculadora de dosis de ruido' },
+      { href: '/tools/online-microphone-tester/', label: 'Probar micrófono' },
+      { href: '/tools/microphone-frequency-response-analyzer/', label: 'Respuesta en frecuencia del micrófono' },
+      { href: '/tools/sound-level-graph-generator/', label: 'Gráfico de nivel sonoro' },
+    ],
+  },
+  fr: {
+    eyebrow: 'OUTILS GRATUITS',
+    title: 'Outils audio : mesure, calculateurs et test de microphone',
+    blurb: 'Chaque outil s’exécute dans votre navigateur, sans installation ni compte.',
+    all: 'Voir les 25 outils audio →',
+    links: [
+      { href: '/tools/online-decibel-meter/', label: 'Sonomètre en ligne' },
+      { href: '/tools/spl-calculator/', label: 'Calculateur SPL (distance)' },
+      { href: '/tools/noise-dose-calculator/', label: 'Calculateur de dose de bruit' },
+      { href: '/tools/online-microphone-tester/', label: 'Tester le microphone' },
+      { href: '/tools/microphone-frequency-response-analyzer/', label: 'Réponse en fréquence du micro' },
+      { href: '/tools/sound-level-graph-generator/', label: 'Graphique du niveau sonore' },
+    ],
+  },
+  it: {
+    eyebrow: 'STRUMENTI GRATUITI',
+    title: 'Strumenti audio: misura, calcolatori e test del microfono',
+    blurb: 'Ogni strumento funziona nel browser, senza installazione né account.',
+    all: 'Vedi tutti i 25 strumenti audio →',
+    links: [
+      { href: '/tools/online-decibel-meter/', label: 'Fonometro online' },
+      { href: '/tools/spl-calculator/', label: 'Calcolatore SPL (distanza)' },
+      { href: '/tools/noise-dose-calculator/', label: 'Calcolatore dose di rumore' },
+      { href: '/tools/online-microphone-tester/', label: 'Test microfono' },
+      { href: '/tools/microphone-frequency-response-analyzer/', label: 'Risposta in frequenza del microfono' },
+      { href: '/tools/sound-level-graph-generator/', label: 'Grafico del livello sonoro' },
+    ],
+  },
+  ja: {
+    eyebrow: '無料ツール',
+    title: '音の測定・計算・マイクテスト用オーディオツール',
+    blurb: 'すべてブラウザ内で動作。インストールも登録も不要です。',
+    all: 'オーディオツール25個をすべて見る →',
+    links: [
+      { href: '/tools/online-decibel-meter/', label: 'オンラインデシベル計' },
+      { href: '/tools/spl-calculator/', label: 'SPL計算ツール（距離）' },
+      { href: '/tools/noise-dose-calculator/', label: '騒音の線量計算' },
+      { href: '/tools/online-microphone-tester/', label: 'マイクテスト' },
+      { href: '/tools/microphone-frequency-response-analyzer/', label: 'マイク周波数特性アナライザー' },
+      { href: '/tools/sound-level-graph-generator/', label: '音圧レベルグラフ' },
+    ],
+  },
+  ko: {
+    eyebrow: '무료 도구',
+    title: '소음 측정·계산·마이크 테스트 오디오 도구',
+    blurb: '모든 도구는 브라우저에서 바로 실행되며 설치나 가입이 필요 없어요.',
+    all: '오디오 도구 25개 모두 보기 →',
+    links: [
+      { href: '/tools/online-decibel-meter/', label: '온라인 데시벨 측정기' },
+      { href: '/tools/spl-calculator/', label: 'SPL 계산기(거리)' },
+      { href: '/tools/noise-dose-calculator/', label: '소음 노출량 계산기' },
+      { href: '/tools/online-microphone-tester/', label: '마이크 테스터' },
+      { href: '/tools/microphone-frequency-response-analyzer/', label: '마이크 주파수 응답 분석기' },
+      { href: '/tools/sound-level-graph-generator/', label: '소음 수준 그래프' },
+    ],
+  },
+  pt: {
+    eyebrow: 'FERRAMENTAS GRÁTIS',
+    title: 'Ferramentas de áudio: medição, calculadoras e teste de microfone',
+    blurb: 'Cada ferramenta roda no navegador, sem instalação e sem conta.',
+    all: 'Ver todas as 25 ferramentas de áudio →',
+    links: [
+      { href: '/tools/online-decibel-meter/', label: 'Medidor de decibéis online' },
+      { href: '/tools/spl-calculator/', label: 'Calculadora SPL (distância)' },
+      { href: '/tools/noise-dose-calculator/', label: 'Calculadora de dose de ruído' },
+      { href: '/tools/online-microphone-tester/', label: 'Testar microfone' },
+      { href: '/tools/microphone-frequency-response-analyzer/', label: 'Resposta de frequência do microfone' },
+      { href: '/tools/sound-level-graph-generator/', label: 'Gráfico do nível sonoro' },
+    ],
+  },
+};
+const toolsCopy = TOOLS_COPY[locale] ?? TOOLS_COPY.de;
 const langName: Record<string, string> = { de: 'de', it: 'it', ja: 'ja', es: 'es', fr: 'fr', pt: 'pt', ko: 'ko' };
 const jsonLd = [
   webAppJsonLd({
@@ -305,6 +406,21 @@ const jsonLd = [
           <a class="underline underline-offset-4 focus-ring text-[#828fff]" href="/guides/" hreflang="en">{guidesMoreLabel[locale]}</a>
         </p>
       )}
+    </section>
+
+    <!-- Free browser tools -->
+    <section data-reveal aria-labelledby="tools" class="mt-8">
+      <div class="mb-4">
+        <p class="eyebrow">{toolsCopy.eyebrow}</p>
+        <h2 id="tools" class="text-2xl font-semibold tracking-tight text-white mt-1">{toolsCopy.title}</h2>
+        <p class="mt-2 text-sm text-[#8a8f98]">{toolsCopy.blurb}</p>
+      </div>
+      <div class="flex flex-wrap gap-2.5">
+        {toolsCopy.links.map((l) => (
+          <a href={l.href} class="panel focus-ring px-4 py-2.5 text-sm text-[#f7f8f8] hover:border-[#5e6ad2]/50 transition-colors" style="border-radius:10px">{l.label}</a>
+        ))}
+      </div>
+      <p class="mt-4 text-sm"><a class="underline underline-offset-4 focus-ring text-[#828fff]" href="/tools/">{toolsCopy.all}</a></p>
     </section>
   </div>
 </Layout>

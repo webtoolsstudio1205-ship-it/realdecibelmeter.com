@@ -2,10 +2,11 @@
 import Layout from '../../components/Layout.astro';
 import Article from '../../components/Article.astro';
 import { getDict } from '../../i18n/dictionaries';
-import { SITE, articleJsonLd, breadcrumbJsonLd, guideHreflang, type GuideKey } from '../../lib/seo';
+import { SITE, articleJsonLd, breadcrumbJsonLd, faqJsonLd, guideHreflang, type GuideKey } from '../../lib/seo';
 
 interface GermanGuide {
   slug: string; key: GuideKey; title: string; description: string; intro: string; label: string; body: string; article?: boolean; dateModified?: string;
+  shortAnswer?: string; keyFacts?: string[]; faq?: { q: string; a: string }[];
 }
 
 const pages: GermanGuide[] = [
@@ -13,12 +14,23 @@ const pages: GermanGuide[] = [
     slug: 'anleitungen', key: 'guides', title: 'Anleitungen zum Online-Dezibelmesser',
     description: 'Deutsche Anleitungen zu Online-Schallpegelmessung, Kalibrierung, Genauigkeit, Dezibel-Tabelle, dB und dBA sowie Mikrofonproblemen.',
     intro: 'Wählen Sie die Anleitung passend zu Ihrer Aufgabe. Unkalibriert zeigt der Browser einen klar gekennzeichneten nominalen Schätzwert; eine Referenzkalibrierung verbessert die gerätespezifische Genauigkeit.', label: 'Anleitungen',
-    body: `<h2>Messen und einordnen</h2><ul><li><a href="/de/schallpegelmesser/">Schallpegelmesser Online</a> — Grundlagen, Geräteklassen (Klasse 1 vs 2) und Schallpegelmessung im Browser.</li><li><a href="/de/laerm-messen/">Lärm messen mit dem Handy</a> — Lärmpegel bei Ruhestörung, Verkehr und Nachbarn ermitteln.</li><li><a href="/de/ton-generator/">Online Ton Generator</a> — Sinustöne von 20 bis 20.000 Hz erzeugen und Lautsprecher testen.</li><li><a href="/de/handy-dezibel-messen/">Handy: Dezibel messen</a> — Kostenlos online ohne App (iPhone & Android).</li><li><a href="/de/kalibrierung/">Dezibelmesser kalibrieren</a> — einen Geräte-Offset mit einer verlässlichen Referenz bestimmen.</li><li><a href="/de/genauigkeit/">Genauigkeit von Online-Dezibelmessern</a> — Hardware, automatische Verstärkung und Grenzen verstehen.</li><li><a href="/de/dezibel-tabelle/">Dezibel-Tabelle</a> — typische Alltagsgeräusche als grobe Orientierung.</li></ul><h2>Begriffe und Fehlerbehebung</h2><ul><li><a href="/de/db-vs-dba/">Unterschied zwischen dB und dBA</a> — A-, C- und Z-Bewertung verständlich erklärt.</li><li><a href="/de/mikrofon-funktioniert-nicht/">Mikrofon funktioniert nicht</a> — Berechtigungen, Geräteauswahl und Browser prüfen.</li></ul><p><a href="/de/#measure">Jetzt Lautstärke online messen →</a></p>`,
+    body: `<h2>Messen und einordnen</h2><ul><li><a href="/de/schallpegelmesser/">Schallpegelmesser Online</a> — Grundlagen, Geräteklassen (Klasse 1 vs 2) und Schallpegelmessung im Browser.</li><li><a href="/de/laerm-messen/">Lärm messen mit dem Handy</a> — Lärmpegel bei Ruhestörung, Verkehr und Nachbarn ermitteln.</li><li><a href="/de/ton-generator/">Online Ton Generator</a> — Sinustöne von 20 bis 20.000 Hz erzeugen und Lautsprecher testen.</li><li><a href="/de/handy-dezibel-messen/">Handy: Dezibel messen</a> — Kostenlos online ohne App (iPhone & Android).</li><li><a href="/de/kalibrierung/">Dezibelmesser kalibrieren</a> — einen Geräte-Offset mit einer verlässlichen Referenz bestimmen.</li><li><a href="/de/genauigkeit/">Genauigkeit von Online-Dezibelmessern</a> — Hardware, automatische Verstärkung und Grenzen verstehen.</li><li><a href="/de/dezibel-tabelle/">Dezibel-Tabelle</a> — typische Alltagsgeräusche als grobe Orientierung.</li></ul><h2>Begriffe und Fehlerbehebung</h2><ul><li><a href="/de/db-vs-dba/">Unterschied zwischen dB und dBA</a> — A-, C- und Z-Bewertung verständlich erklärt.</li><li><a href="/de/mikrofon-funktioniert-nicht/">Mikrofon funktioniert nicht</a> — Berechtigungen, Geräteauswahl und Browser prüfen.</li></ul><p>Kostenlose Browser-Werkzeuge: <a href="/tools/">alle Audio-Tools</a> — darunter der <a href="/tools/online-decibel-meter/">Online-Dezibelmesser</a>, der <a href="/tools/spl-calculator/">SPL-Rechner</a> und der <a href="/tools/noise-dose-calculator/">Lärmdosis-Rechner</a>.</p><p><a href="/de/#measure">Jetzt Lautstärke online messen →</a></p>`,
   },
   {
-    slug: 'kalibrierung', key: 'calibration', title: 'Online-Dezibelmesser kalibrieren',
-    description: 'So kalibrieren Sie einen Online-Dezibelmesser mit Referenzgerät, passender Bewertung und einem gerätespezifischen Offset.',
-    intro: 'Kalibrierung bedeutet hier: Sie vergleichen Browser und Referenz am selben Ort und speichern die Differenz als festen Offset. Das verbessert den Gesamtpegel, macht den Browser aber nicht zum zertifizierten Messgerät.', label: 'Kalibrierung', article: true,
+    slug: 'kalibrierung', key: 'calibration', title: 'Kalibrierung Schallpegelmesser: Anleitung & Offset',
+    description: 'Schallpegelmesser kalibrieren: Browser-Messgerät mit Referenz vergleichen, Offset für das eigene Gerät speichern und wissen, wann Sie neu kalibrieren müssen.',
+    intro: 'Kalibrierung bedeutet hier: Sie vergleichen Browser und Referenz am selben Ort und speichern die Differenz als festen Offset. Das verbessert den Gesamtpegel, macht den Browser aber nicht zum zertifizierten Messgerät.', label: 'Kalibrierung', article: true, dateModified: '2026-12-23',
+    shortAnswer: 'Kalibrierung vergleicht Ihren Browser-Dezibelmesser mit einem Referenzgerät am selben Ort. Für den Schallpegelmesser stellen Sie einen stabilen Pegel um 70 dBA ein, ziehen den angezeigten Wert vom Referenzwert ab und speichern die Differenz als gerätespezifischen Offset. Das verbessert den Gesamtpegel für genau dieses Mikrofon, diesen Browser und diese Bewertung — ein zertifiziertes Klasse-1- oder Klasse-2-Messgerät ersetzt es nicht.',
+    keyFacts: [
+      'Offset = Referenzpegel minus angezeigter dB-Wert, gemessen am selben Ort bei gleicher Gewichtung (A/C/Z) und Zeitbewertung (Fast/Slow).',
+      'Nur für genau eine Kombination aus Mikrofon, Browser, Gehäuse und Bewertung gültig; nach Änderungen neu prüfen.',
+      'Ohne Kalibrierung weichen zwei Smartphones beim gleichen Geräusch häufig 5–10 dB voneinander ab.',
+    ],
+    faq: [
+      { q: 'Wie kalibriere ich einen Schallpegelmesser ohne Kalibrator?', a: 'Sie können statt eines akustischen Kalibrators ein bereits kalibriertes Referenz-Schallpegelmesser daneben stellen. Beide Geräte messen dasselbe stabile Geräusch (etwa 70 dBA), die Differenz wird als Offset gespeichert. Ein unbekannter Lautsprecherton allein genügt nicht, weil sein wahrer Pegel unbekannt ist.' },
+      { q: 'Warum stimmt mein Offset nach einem Gerätewechsel nicht mehr?', a: 'Jedes Mikrofon, Gehäuse und jeder Browser verarbeitet Schall anders. Schon ein anderes Telefon, eine Hülle vor dem Mikrofon oder eine neue Browser-Version mit automatischer Verstärkung verschiebt den Pegel um mehrere dB. Kalibrieren Sie deshalb pro Gerät und prüfen Sie nach Änderungen erneut gegen die Referenz.' },
+      { q: 'Wie genau ist ein kalibrierter Browser-Schallpegelmesser?', a: 'Die Kalibrierung korrigiert den Gesamtpegel für ein festes Setup, meist auf wenige dB bei gleichmäßigen mittleren Geräuschen. Tiefe Bässe, sehr leise Räume und laute Spitzen nahe der Übersteuerung bleiben unzuverlässig. Für Arbeitsschutz, Gutachten oder rechtliche Fragen brauchen Sie ein zertifiziertes Klasse-1- oder Klasse-2-Gerät.' },
+    ],
     body: `<h2>Was Sie benötigen</h2><ul><li>Ein kalibriertes Schallpegelmessgerät oder einen akustischen Kalibrator mit bekanntem Pegel.</li><li>Dasselbe Mikrofon, denselben Browser und dieselbe Position, die Sie später verwenden.</li><li>Übereinstimmende A-, C- oder Z-Bewertung und Fast- oder Slow-Zeitbewertung.</li></ul><h2>Kalibrierung in vier Schritten</h2><ol><li>Stellen Sie Referenzgerät und Browser-Gerät dicht nebeneinander; Mikrofonöffnungen bleiben frei.</li><li>Nutzen Sie einen möglichst stabilen Referenzschall und warten Sie, bis beide Anzeigen ruhig sind.</li><li>Erfassen Sie im Messdialog den digitalen Mittelwert und geben Sie den bekannten Referenzpegel ein.</li><li>Speichern Sie das Profil und kontrollieren Sie die Anzeige erneut gegen die Referenz.</li></ol><h2>Wann das Profil nicht mehr passt</h2><p>Wechseln Sie Mikrofon, Headset, Browser-Verarbeitung, Bewertung oder Geräteposition, muss die Kalibrierung geprüft werden. Ein Offset eines anderen Telefons ist nicht übertragbar. Lesen Sie auch <a href="/de/genauigkeit/">Genauigkeit und Grenzen</a> sowie <a href="/de/db-vs-dba/">dB und dBA</a>.</p><p><a href="/de/#measure">Deutschen Dezibelmesser öffnen →</a> · <a href="/de/anleitungen/">Alle Anleitungen →</a></p>`,
   },
   {
@@ -28,9 +40,20 @@ const pages: GermanGuide[] = [
     body: `<h2>Warum Geräte unterschiedliche Werte zeigen</h2><ul><li><strong>Hardware:</strong> Mikrofonkapsel, Vorverstärker, Gehäuse und Einbauort unterscheiden sich.</li><li><strong>Automatische Verarbeitung:</strong> Betriebssystem oder Browser können Verstärkung, Rauschunterdrückung und Echounterdrückung anwenden.</li><li><strong>Frequenzgang:</strong> Ein einzelner Offset korrigiert keine frequenzabhängigen Abweichungen.</li><li><strong>Aufstellung:</strong> Abstand, Reflexionen, Wind und Handgeräusche verändern das Ergebnis.</li></ul><h2>Was Kalibrierung verbessert</h2><p>Ein Vergleich mit einem verlässlichen Messgerät kann den Gesamtpegel näher an die Referenz bringen. Er beseitigt weder Clipping noch wechselnde automatische Verstärkung. Die genaue Vorgehensweise steht unter <a href="/de/kalibrierung/">Dezibelmesser kalibrieren</a>.</p><h2>Wann ein zertifiziertes Messgerät nötig ist</h2><p>Für Arbeitsschutz, Rechtsfragen, Gehörschutzentscheidungen oder den Nachweis einer Norm benötigen Sie ein geeignetes, kalibriertes Klasse-1- oder Klasse-2-Gerät. Dieser Online-Schallpegelmesser gibt keine medizinische oder rechtliche Bewertung aus.</p><p><a href="/de/#measure">Messung starten →</a> · <a href="/de/dezibel-tabelle/">Dezibel-Tabelle →</a> · <a href="/de/anleitungen/">Alle Anleitungen →</a></p>`,
   },
   {
-    slug: 'dezibel-tabelle', key: 'decibel-chart', title: 'Dezibel-Tabelle: Lautstärke im Alltag',
-    description: 'Dezibel-Tabelle mit ungefähren dBA-Werten für Schlafzimmer, Bibliothek, Gespräch, Verkehr, Rasenmäher und Konzert.',
-    intro: 'Die Beispiele dienen nur der Orientierung. Abstand, Raum, Dauer und Frequenzbewertung können den tatsächlichen Pegel stark verändern.', label: 'Dezibel-Tabelle', article: true,
+    slug: 'dezibel-tabelle', key: 'decibel-chart', title: 'Dezibel-Tabelle: 30–120 dBA Beispiele im Alltag',
+    description: 'Dezibel-Tabelle mit Alltagsgeräuschen von 30 bis 120 dBA: Schlafzimmer, Bibliothek, Gespräch, Verkehr, Rasenmäher, Konzert und Sirene — plus Einordnung der Werte.',
+    intro: 'Die Beispiele dienen nur der Orientierung. Abstand, Raum, Dauer und Frequenzbewertung können den tatsächlichen Pegel stark verändern.', label: 'Dezibel-Tabelle', article: true, dateModified: '2026-12-23',
+    shortAnswer: 'Eine Dezibel-Tabelle ordnet Alltagsgeräusche in dBA ein: etwa 30 dBA im ruhigen Schlafzimmer, 60 dBA bei normalem Gespräch, 70–80 dBA im dichten Verkehr, 90 dBA am Rasenmäher und 120 dBA nahe einer Sirene. Die Werte sind Näherungen, weil Abstand, Raumhall und Frequenzbewertung die Messung verändern; vergleichen Sie am besten den Leq über 30–60 Sekunden im Slow-Modus.',
+    keyFacts: [
+      '30 dBA ruhiges Schlafzimmer · 40 dBA Bibliothek · 60 dBA Gespräch · 70–80 dBA Verkehr.',
+      '90 dBA Rasenmäher · 100 dBA Konzert oder Motor · 110 dBA Schreien · 120 dBA Sirene in der Nähe.',
+      '+10 dB bedeuten etwa die zehnfache Schallenergie und ungefähr die doppelte empfundene Lautstärke.',
+    ],
+    faq: [
+      { q: 'Was bedeuten 60 dB und 70 dB im Vergleich?', a: '70 dB haben rund zehnmal so viel Schallenergie wie 60 dB, weil die Dezibelskala logarithmisch ist. +10 dB entsprechen etwa 10× Energie, +3 dB etwa 2× Energie; die empfundene Lautstärke verdoppelt sich ungefähr bei +10 dB.' },
+      { q: 'Sind 50 dB laut?', a: 'Nein. 50 dBA entsprechen einem ruhigen Raum oder mäßigem Regen und liegen deutlich unter dem Bereich, in dem dauerhafte Belastung für die meisten Menschen relevant wird. Lesen Sie für stabile Vergleiche den Slow-Mittelwert (Leq) über 30–60 Sekunden.' },
+      { q: 'Kann ich die Tabelle mit dem Smartphone prüfen?', a: 'Ja, als Screening-Schätzung: Kalibrieren Sie den Browser-Dezibelmesser an Ihrem Gerät gegen eine Referenz, wählen Sie dBA mit Slow und vergleichen Sie den Leq mit der Tabelle. Unkalibrierte Telefone weichen häufig um 5–10 dB ab; formelle Messungen erfordern ein zertifiziertes Gerät.' },
+    ],
     body: `<table><caption class="sr-only">Ungefähre Alltagspegel in dBA</caption><thead><tr><th>Pegel (ca.)</th><th>Beispiel</th></tr></thead><tbody><tr><td>30 dBA</td><td>Ruhiges Schlafzimmer nachts</td></tr><tr><td>40 dBA</td><td>Ruhige Bibliothek</td></tr><tr><td>50 dBA</td><td>Leiser Büroraum, mäßiger Regen</td></tr><tr><td>60 dBA</td><td>Normales Gespräch</td></tr><tr><td>70 dBA</td><td>Dichter Verkehr in kurzer Entfernung</td></tr><tr><td>80 dBA</td><td>Lautes Restaurant</td></tr><tr><td>90 dBA</td><td>Rasenmäher oder Motorrad</td></tr><tr><td>100 dBA</td><td>Vorderer Konzertbereich</td></tr><tr><td>110 dBA</td><td>Laute Elektrowerkzeuge</td></tr><tr><td>120 dBA</td><td>Sirene in kurzer Entfernung</td></tr></tbody></table><h2>Die Werte richtig verwenden</h2><p>Die Dezibelskala ist logarithmisch: 10 dB mehr entsprechen ungefähr der zehnfachen Schallenergie. Vergleichen Sie Browserwerte nur nach <a href="/de/kalibrierung/">Kalibrierung</a> und mit passender A-Bewertung. Die Tabelle ist keine Grundlage für Sicherheitsentscheidungen; beachten Sie die <a href="/de/genauigkeit/">Messgrenzen</a>.</p><p><a href="/de/#measure">Lautstärke online messen →</a> · <a href="/de/db-vs-dba/">dB und dBA verstehen →</a> · <a href="/de/anleitungen/">Alle Anleitungen →</a></p>`,
   },
   {
@@ -40,15 +63,38 @@ const pages: GermanGuide[] = [
     body: `<h2>dBFS ist nicht dB SPL</h2><p>Der Browser erhält digitale Werte in dBFS. 0 dBFS ist der höchste darstellbare digitale Pegel, nicht Stille; normale Werte sind negativ. Ein Umgebungs-Schalldruckpegel in dB SPL benötigt Mikrofonempfindlichkeit und eine <a href="/de/kalibrierung/">Referenzkalibrierung</a>.</p><h2>A-, C- und Z-Bewertung</h2><ul><li><strong>dBA:</strong> betont Frequenzen ähnlich der menschlichen Hörwahrnehmung und wird oft für Alltagsschall genutzt.</li><li><strong>dBC:</strong> ist flacher und lässt tiefe Frequenzen stärker einfließen.</li><li><strong>dBZ:</strong> verwendet keine Frequenzbewertung.</li></ul><h2>Fast und Slow</h2><p>Fast folgt kurzen Änderungen schneller; Slow glättet die Anzeige. Für faire Vergleiche müssen Bewertung, Zeitkonstante, Position und Kalibrierprofil gleich bleiben.</p><p><a href="/de/#measure">Messgerät öffnen →</a> · <a href="/de/dezibel-tabelle/">Dezibel-Tabelle →</a> · <a href="/de/genauigkeit/">Genauigkeit →</a></p>`,
   },
   {
-    slug: 'mikrofon-funktioniert-nicht', key: 'microphone-not-working', title: 'Mikrofon funktioniert nicht',
-    description: 'Wenn der Online-Dezibelmesser kein Mikrofon erkennt: Berechtigung, Eingabegerät, HTTPS, andere Apps und Browser prüfen.',
-    intro: 'Beginnen Sie mit der Browserberechtigung und arbeiten Sie die Schritte der Reihe nach ab. Der Messwert bleibt „--“, solange kein echtes Audiosignal vorliegt.', label: 'Mikrofon-Hilfe', article: true,
+    slug: 'mikrofon-funktioniert-nicht', key: 'microphone-not-working', title: 'Mikrofon funktioniert nicht: Browser-Hilfe & Fixes',
+    description: 'Mikrofon funktioniert nicht im Browser? Prüfen Sie Berechtigung, HTTPS, Eingabegerät, andere Apps und Erweiterungen — Schritt für Schritt für Chrome, Safari und Handy.',
+    intro: 'Beginnen Sie mit der Browserberechtigung und arbeiten Sie die Schritte der Reihe nach ab. Der Messwert bleibt „--“, solange kein echtes Audiosignal vorliegt.', label: 'Mikrofon-Hilfe', article: true, dateModified: '2026-12-23',
+    shortAnswer: 'Wenn das Mikrofon im Browser nicht funktioniert, prüfen Sie der Reihe nach: Die Seite muss über HTTPS geladen sein, die Mikrofonberechtigung für die Website erlaubt, das richtige Eingabegerät gewählt und kein anderes Programm darf das Mikrofon belegen. Schließen Sie Anrufe oder Aufnahmen, laden Sie neu und drücken Sie erneut auf Start. Bleibt es bei „--“, hilft ein privates Fenster oder ein anderer Browser, um blockierende Erweiterungen auszuschließen.',
+    keyFacts: [
+      'Der Dezibelmesser zeigt „--“, bis echte Mikrofonsignale ankommen — er simuliert keinen Wert.',
+      'Häufigste Ursachen: verweigerte Berechtigung und eine Adresse ohne HTTPS; erlauben Sie den Zugriff über das Schloss-Symbol.',
+      'Beenden Sie Anrufe, Rekorder und andere Tabs, die das Mikrofon gerade nutzen, bevor Sie erneut starten.',
+    ],
+    faq: [
+      { q: 'Warum fragt der Browser nicht nach der Mikrofonberechtigung?', a: 'Die Berechtigung wird pro Website nur einmal nach einem Klick wie Start abgefragt. Wenn Sie sie früher blockiert haben, fragt der Browser nicht erneut: Öffnen Sie das Schloss-Symbol in der Adressleiste, setzen Sie Mikrofon auf Zulassen, laden Sie die Seite neu und drücken Sie Start.' },
+      { q: 'Der Messwert bleibt bei zwei Balken stehen. Was tun?', a: 'Zwei Striche bedeuten, dass keine echten Mikrofonsignale ankommen. Prüfen Sie die Website-Berechtigung, wählen Sie in den Browsereinstellungen das richtige Eingabegerät und stellen Sie sicher, dass das Betriebssystem dem Browser die Mikrofonnutzung erlaubt.' },
+      { q: 'Das Mikrofon geht in einer App, aber nicht im Browser — warum?', a: 'Meist ist eine Datenschutzeinstellung des Browsers oder Systems oder eine Erweiterung schuld, die die Audioaufnahme blockiert. Testen Sie ein privates Fenster mit deaktivierten Erweiterungen und prüfen Sie die Systemberechtigungen für den Browser.' },
+    ],
     body: `<h2>1. Berechtigung prüfen</h2><p>Öffnen Sie über das Schloss- oder Einstellungs-Symbol in der Adressleiste die Website-Berechtigungen. Setzen Sie Mikrofon auf „Zulassen“, laden Sie die Seite neu und starten Sie erneut.</p><h2>2. Richtiges Eingabegerät wählen</h2><p>Prüfen Sie die Audioeinstellungen des Betriebssystems. Nach dem Anschließen eines USB-Mikrofons oder Headsets aktualisieren Sie die Geräteliste oder laden die Seite neu.</p><h2>3. Andere Anwendungen schließen</h2><p>Telefonie-, Konferenz- oder Aufnahmeprogramme können das Mikrofon exklusiv belegen. Beenden Sie diese Anwendungen und versuchen Sie es erneut.</p><h2>4. Browser und sichere Verbindung</h2><p>Mikrofonzugriff erfordert HTTPS. Verwenden Sie eine aktuelle Version von Chrome, Edge, Firefox oder Safari. Private Fenster oder verwaltete Geräte können den Zugriff zusätzlich sperren.</p><p><a href="/de/#measure">Erneut messen →</a> · <a href="/de/genauigkeit/">Messgenauigkeit →</a> · <a href="/de/kalibrierung/">Kalibrierung →</a> · <a href="/de/anleitungen/">Alle Anleitungen →</a></p>`,
   },
   {
-    slug: 'handy-dezibel-messen', key: 'noise-meter-app', title: 'Lautstärke messen mit Handy (kostenlos)',
-    description: 'Lautstärke messen mit Handy oder iPhone ohne App: Kostenloser Online-Dezibelmesser im Browser für genaue dBA-Schätzungen und Lautstärkevergleiche.',
-    intro: 'Ihr Handy ist bereits ein Schallmesser: Browser öffnen, Start tippen, Mikrofon erlauben – schon sehen Sie live geschätzte Dezibel. Kostenlos, ohne App, ohne Download.', label: 'Handy-Messung', article: true,
+    slug: 'handy-dezibel-messen', key: 'noise-meter-app', title: 'Dezibel messen mit Handy & iPhone ohne App',
+    description: 'Dezibel messen mit Handy oder iPhone ohne App: Browser öffnen, Mikrofon erlauben, in dBA mit Slow messen und mit Referenz kalibrieren — kostenlos, ohne Download.',
+    intro: 'Ihr Handy ist bereits ein Schallmesser: Browser öffnen, Start tippen, Mikrofon erlauben – schon sehen Sie live geschätzte Dezibel. Kostenlos, ohne App, ohne Download.', label: 'Handy-Messung', article: true, dateModified: '2026-12-23',
+    shortAnswer: 'Sie können mit Ihrem Handy ohne App Dezibel messen: Öffnen Sie die Seite im Browser über HTTPS, tippen Sie auf Start und erlauben Sie den Mikrofonzugriff. Wählen Sie dBA mit Slow, halten Sie das Mikrofon frei und lesen Sie den energiegemittelten Leq über 30–60 Sekunden. Unkalibriert ist das eine Schätzung; für belastbare Werte vergleichen Sie einmal mit einem Referenzgerät am selben Ort.',
+    keyFacts: [
+      'Kostenlos ohne App und Download: Chrome, Safari, Firefox und Edge auf iPhone, Android, PC und Mac.',
+      'Mikrofonöffnung freihalten, Hülle entfernen, Handy auf Ohrhöhe zur Schallquelle halten.',
+      'Unkalibriert weichen Smartphones am selben Geräusch oft 5–10 dB voneinander ab.',
+      'Die Audioanalyse läuft lokal im Browser; Aufnahmen werden nicht hochgeladen.',
+    ],
+    faq: [
+      { q: 'Kann ich mit dem iPhone ohne App Dezibel messen?', a: 'Ja. Öffnen Sie die Seite in Safari oder einem anderen Browser auf dem iPhone, tippen Sie auf Start und erlauben Sie den Mikrofonzugriff. Die Messung läuft direkt im Browser über die Web Audio API, ohne Installation und ohne Konto.' },
+      { q: 'Wie genau ist die Lautstärkemessung ohne App?', a: 'Ohne Kalibrierung ist es eine Schätzung: Mikrofonempfindlichkeit und automatische Verstärkung unterscheiden sich je nach Modell, zwei Telefone weichen häufig 5–10 dB ab. Nach einem Abgleich mit einem Referenzgerät am selben Ort werden gleichmäßige mittlere Geräusche für dieses Gerät recht gut vergleichbar.' },
+      { q: 'Warum zeigt der Bildschirm „--“ an?', a: 'Die Anzeige bleibt bei „--“, bis echte Mikrofonsignale eintreffen. Prüfen Sie dann die Browserberechtigung, ob die Seite über HTTPS geladen ist und ob eine andere App das Mikrofon belegt.' },
+    ],
     body: `<div style="border:1px solid var(--border);border-radius:12px;padding:16px;background:linear-gradient(135deg,rgba(59,130,246,.14),rgba(59,130,246,.03))"><p><strong>Jetzt testen – in 10 Sekunden, ohne App:</strong></p><ol><li>Seite auf dem <strong>Handy oder iPhone</strong> öffnen.</li><li><a href="/de/#measure">Messung starten →</a> und Mikrofon erlauben.</li><li>Live <strong>geschätzte dBA</strong> ablesen – 30–60 Sekunden mitteln.</li></ol><p>Audio bleibt auf Ihrem Gerät. Keine Aufnahme, kein Upload.</p></div><h2>Kann man Dezibel mit dem Handy messen?</h2><p>Ja, für Alltagsfragen. Ob <strong>Dezibel messen mit Handy, iPhone oder Android</strong>: Diese Seite ist ein <strong>kostenloser Online-Dezibelmesser ohne App</strong> – dBA, dBC oder dBZ live, dazu Leq, Minimum, Maximum und Verlaufsdiagramm. Eine <strong>Dezibelmesser-App</strong> müssen Sie dafür nicht installieren.</p><h2>Dezibel messen: iPhone, Handy, App oder online?</h2><ul><li><strong>Dezibel messen iPhone:</strong> In Safari diese Seite öffnen, Start drücken, Mikrofon erlauben. Einmal pro iPhone gegen eine Referenz <a href="/de/kalibrierung/">kalibrieren</a>.</li><li><strong>Dezibel messen Handy (Android):</strong> In Chrome öffnen. Dieses Tool bittet darum, Echo- und Rauschunterdrückung auszuschalten, und zeigt den Verarbeitungsstatus an.</li><li><strong>Dezibel messen App kostenlos:</strong> Die Browser-Seite ersetzt eine kostenlose App – kein Store, kein Konto, immer aktuell. Native Apps lohnen nur für Offline- oder Dauerlogging.</li><li><strong>Dezibel messen online ohne App:</strong> Genau das hier – <a href="/de/#measure">online messen →</a>, Verlauf als CSV oder JSON exportieren.</li></ul><h2>Wie kann man Dezibel messen – Anleitung</h2><ol><li>Mikrofon erlauben und Mikrofonöffnung freilassen.</li><li>Handy in Ohrhöhe halten, Mikrofon zur Quelle, Abstand notieren.</li><li>Ruhig bleiben, Anzeige beruhigen lassen, 30–60 Sekunden <strong>Mittelwert oder Leq</strong> ablesen.</li><li>Für Vergleiche Bewertung (A/C/Z), Fast/Slow, Position und Profil gleich lassen.</li></ol><h2>Wie kann man Dezibel zuhause messen?</h2><p>Handy dort platzieren, wo Sie sitzen, 1–2 Minuten ohne eigene Geräusche messen, Leq notieren. Datum, Uhrzeit, Raum und Abstand dazu schreiben – das hilft bei Nachbarschafts- oder Wohnlärm am meistem.</p><h2>Dezibelmesser, Schallmesser, Lärmmesser – was ist das?</h2><p>Alle drei meinen dasselbe: ein Gerät, das Schall in Dezibel anzeigt. <strong>Dezibelmesser, Schallmesser und Online-Dezibelmesser</strong> unterscheiden sich nur durch Hardware gegen Browser-Schätzung. Für Arbeitsschutz oder Rechtsfragen brauchen Sie ein kalibriertes Klasse-1- oder Klasse-2-Gerät – siehe <a href="/de/genauigkeit/">Genauigkeit und Grenzen</a>.</p><h2>Wie genau ist Handy-Dezibel messen?</h2><p>Als grobe Schätzung auf wenige dB: Zwei Handys weichen am gleichen Geräusch oft 5–10 dB ab, unter ca. 30 dBA rauscht das Mikrofon, über ca. 95–100 dBA clippt es, tiefe Bässe werden zu leise angezeigt. Einmal <a href="/de/kalibrierung/">kalibrieren</a> verbessert den Gesamtpegel deutlich. Details unter <a href="/de/db-vs-dba/">dB und dBA</a> und <a href="/de/dezibel-tabelle/">Dezibel-Tabelle</a>.</p><h2>Häufige Fragen zum Dezibel messen</h2><h3>Wie kann ich Dezibel messen?</h3><p>Browser öffnen, Start drücken, Mikrofon erlauben, 30–60 Sekunden mitteln – fertig. Siehe Anleitung oben.</p><h3>Kann ich mit dem Handy Dezibel messen?</h3><p>Ja. Diese Seite ist dafür gebaut und kostenlos – <a href="/de/#measure">jetzt messen →</a>.</p><h3>Dezibel messen kostenlos?</h3><p>Ja, ohne Kosten, ohne Konto, ohne App-Installation.</p><h3>Online-Dezibelmesser – wie genau?</h3><p>Nützlich für Vergleiche, keine zertifizierte Messung. Für Nachweise brauchen Sie Profi-Hardware.</p><p><a href="/de/#measure">Lautstärke online messen →</a> · <a href="/de/kalibrierung/">Kalibrierung →</a> · <a href="/de/genauigkeit/">Genauigkeit →</a> · <a href="/de/anleitungen/">Alle Anleitungen →</a></p><h2>Tool in Ihrer Sprache – kein Download nötig</h2><p>Dieses Web-Tool braucht in jeder Sprache <strong>keinen Download und keine Installation</strong> – passende Startseite öffnen, Start tippen, messen:</p><ul><li><a href="/iphone-decibel-meter/" hreflang="en">English: iPhone decibel meter – free online, no download →</a> · <a href="/#measure" hreflang="en">Open the English meter →</a></li><li><a href="/ja/noise-meter-app/" hreflang="ja">日本語: 騒音計アプリ・デシベル計測 →</a> · <a href="/ja/#measure" hreflang="ja">日本のメーターを開く →</a></li></ul>`,
   },
   {
@@ -158,14 +204,39 @@ if (!page) throw new Error(`Unknown German guide route: ${slug}`);
 const dict = getDict('de');
 const path = `/de/${page.slug}/`;
 const url = `${SITE}${path}`;
+const faqLabel = 'Häufige Fragen';
 const jsonLd = [
   ...(page.article ? [articleJsonLd({ headline: page.title, description: page.description, url, inLanguage: 'de', dateModified: page.dateModified ?? '2026-09-19' })] : []),
+  ...(page.faq && page.faq.length > 0 ? [faqJsonLd(page.faq)] : []),
   breadcrumbJsonLd([{ name: 'Startseite', url: `${SITE}/de/` }, { name: page.label, url }]),
 ];
 ---
 
 <Layout locale="de" dict={dict} title={`${page.title} | Real Decibel Meter`} description={page.description} path={path} hreflang={guideHreflang(page.key)} jsonLd={jsonLd} ogType={page.article ? 'article' : 'website'}>
-  <Article title={page.title} intro={page.intro} reviewed={page.dateModified ?? "2026-09-19"} breadcrumb={[{ name: 'Startseite', href: '/de/' }, { name: page.label, href: path }]}>
+  <Article
+    title={page.title}
+    intro={page.intro}
+    reviewed={page.dateModified ?? "2026-09-19"}
+    breadcrumb={[{ name: 'Startseite', href: '/de/' }, { name: page.label, href: path }]}
+    shortAnswer={page.shortAnswer}
+    keyFacts={page.keyFacts}
+  >
     <div class="article-rich" set:html={page.body} />
+    {page.faq && page.faq.length > 0 && (
+      <section class="mt-6" aria-labelledby="faq-heading">
+        <h2 id="faq-heading" class="text-white font-semibold">{faqLabel}</h2>
+        <div class="grid gap-2 mt-2">
+          {page.faq.map((f) => (
+            <details class="panel-raised px-4" style="border-radius:10px">
+              <summary class="cursor-pointer focus-ring font-medium text-[15px]" style="min-height:44px;display:flex;align-items:center">{f.q}</summary>
+              <p class="text-sm pb-4" style="color:var(--muted)">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
+    {page.article && (
+      <p class="mt-5 text-sm"><a class="underline underline-offset-4" href="/tools/">Alle kostenlosen Audio-Tools →</a> · <a class="underline underline-offset-4" href="/de/#measure">Dezibelmesser starten →</a></p>
+    )}
   </Article>
 </Layout>

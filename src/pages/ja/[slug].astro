@@ -2,7 +2,7 @@
 import Layout from '../../components/Layout.astro';
 import Article from '../../components/Article.astro';
 import { getDict } from '../../i18n/dictionaries';
-import { SITE, articleJsonLd, breadcrumbJsonLd, guideHreflang, type GuideKey } from '../../lib/seo';
+import { SITE, articleJsonLd, breadcrumbJsonLd, faqJsonLd, guideHreflang, type GuideKey } from '../../lib/seo';
 
 interface JapaneseGuide {
   slug: string;
@@ -14,6 +14,9 @@ interface JapaneseGuide {
   article?: boolean;
   /** Materially reviewed date; defaults to 2026-09-18, the shared cluster edit date. */
   dateModified?: string;
+  shortAnswer?: string;
+  keyFacts?: string[];
+  faq?: { q: string; a: string }[];
 }
 
 const keyForSlug = (slug: string): GuideKey => slug as GuideKey;
@@ -83,6 +86,7 @@ const pages: JapaneseGuide[] = [
         <li><a href="/ja/methodology/">ブラウザ音量測定の仕組み</a> — RMS、dBFS、重み付け、Leqの処理手順。</li>
         <li><a href="/ja/privacy/">マイク音声のプライバシー</a> — ローカル処理とブラウザ保存の範囲。</li>
       </ul>
+      <p>無料のブラウザツール：<a href="/tools/">オーディオツール一覧</a>（<a href="/tools/online-decibel-meter/">オンラインデシベル計</a>、<a href="/tools/spl-calculator/">SPL計算ツール</a>、<a href="/tools/noise-dose-calculator/">騒音の線量計算</a>など）。</p>
       <p><a href="/ja/#measure">オンラインデシベル測定を始める →</a></p>
     `,
   },
@@ -126,11 +130,23 @@ const pages: JapaneseGuide[] = [
   },
   {
     slug: 'calibration',
-    title: 'オンラインデシベル計の校正方法',
-    description: 'ブラウザのデシベル計を基準騒音計に合わせる校正方法。オフセット、端末配置、重み付け、保存条件を解説。',
+    title: 'オンラインデシベル計の校正方法とオフセット',
+    description: 'ブラウザのデシベル計を基準騒音計に合わせる校正方法。同じ場所で比較し、オフセットを保存する手順、再校正が必要な場面、測定精度の限界を解説します。',
     intro: 'ここでいう校正とは、同じ場所で基準器と比較し、一定のdBオフセットを加えることです。',
     label: '校正',
     article: true,
+    dateModified: '2026-12-23',
+    shortAnswer: 'ブラウザのデシベル計を校正するには、同じ場所・同じ重み付けで基準騒音計の隣に端末を置き、70 dBA前後の安定した音を測ります。基準器の値からブラウザの表示値を引いた差を端末固有のオフセットとして保存してください。そのオフセットはそのマイク・ブラウザ・設定の組み合わせでだけ有効で、測定器が公的に認証されるわけではありません。',
+    keyFacts: [
+      'オフセット＝基準値 − ブラウザ表示値。同じ場所と同じ設定で測る。',
+      'マイク、ブラウザ、ケース、重み付けが変わったら再確認が必要。',
+      '未校正のスマホ同士は同じ音で5〜10 dB程度ずれることがある。',
+    ],
+    faq: [
+      { q: '音響校正器なしで校正できますか？', a: '校正済みの別の騒音計を基準にすれば可能です。2台を並べ、同じ重み付けで70 dBA前後の安定した音を測り、基準値からブラウザ表示値を引きます。レベルが不明なスピーカーの音だけでは校正できません。' },
+      { q: '端末を変えたらオフセットが合わないのはなぜですか？', a: 'マイク、ケース、ブラウザの処理はそれぞれ異なり、更新で自動ゲインが変わることもあります。オフセットを別の端末にコピーせず、基準器と比べ直してください。' },
+      { q: '校正したブラウザ測定器の精度はどのくらいですか？', a: 'その構成での総合レベルを数dB程度まで近づけられますが、深い低音、非常に静かな部屋、大きなピークは不安定です。業務・安全・法的判断にはクラス1またはクラス2の認証騒音計が必要です。' },
+    ],
     body: `
       <h2>校正が必要な理由</h2>
       <p>スマートフォンやパソコンのマイクは、通話用に設計されており、感度や内部ゲインが機種ごとに異なります。基準との差を測るまでは、環境のdBAではなく入力強度として利用してください。</p>
@@ -178,11 +194,23 @@ const pages: JapaneseGuide[] = [
   },
   {
     slug: 'decibel-chart',
-    title: 'デシベル比較表 – 身近な音の大きさ',
-    description: '30〜120 dBAの身近な音の大きさを比較。寝室、図書館、会話、交通、バイク、コンサートの目安を一覧で確認できます。',
+    title: 'デシベル比較表：30〜120 dBAの身近な音一覧',
+    description: '30〜120 dBAの身近な音の大きさを比較するデシベル比較表。寝室・図書館・会話・交通・バイク・コンサート・サイレンの目安と、数値の読み方を解説します。',
     intro: '日常の音のおおよそのレベルです。距離、部屋の反射、測定時間、重み付けで実際の値は変わります。',
     label: '比較表',
     article: true,
+    dateModified: '2026-12-23',
+    shortAnswer: 'デシベル比較表は、身近な音をdBAで比べるための目安です。静かな寝室で約30 dBA、図書館で約40 dBA、通常の会話で約60 dBA、交通量の多い道路で70〜80 dBA、バイクや草刈り機で約90 dBA、近くのサイレンで約120 dBAです。距離や部屋の反響、重み付けで値は変わるため、Slow応答で30〜60秒のLeq平均と比べるのが現実的です。',
+    keyFacts: [
+      '寝室30 dBA・図書館40 dBA・会話60 dBA・交通70〜80 dBAがおおよその目安。',
+      'バイクや草刈り機90 dBA・コンサート100 dBA・近いサイレン120 dBA。',
+      '+10 dBはエネルギーが約10倍、体感の大きさは約2倍に相当。',
+    ],
+    faq: [
+      { q: '60 dBと70 dBではどれくらい違いますか？', a: '70 dBは60 dBの約10倍の音エネルギーです。デシベルは対数スケールで、+10 dBはエネルギー約10倍、+3 dBは約2倍、体感の大きさは+10 dBでおよそ2倍になります。' },
+      { q: '50 dBはうるさいですか？', a: 'いいえ。50 dBAは静かな部屋や穏やかな雨に近く、長時間の曝露が問題になり始める範囲より十分低いレベルです。表と比べるときは、Slow応答で30〜60秒のLeq平均を読んでください。' },
+      { q: 'スマホでこの表の値を測れますか？', a: 'はい、スクリーニングの目安として測れます。同じ場所で基準器とブラウザ測定器を比較して校正し、dBA・Slowで30〜60秒のLeqを表と比べてください。未校正のスマホは機種間で5〜10 dB程度ずれることがあり、正式な測定にはクラス1または2の騒音計が必要です。' },
+    ],
     body: `
       <table>
         <caption class="sr-only">身近な音のdBA目安</caption>
@@ -208,11 +236,23 @@ const pages: JapaneseGuide[] = [
   },
   {
     slug: 'db-vs-dba',
-    title: 'dBとdBAの違い',
-    description: 'dBとdBAの違いをわかりやすく解説。A特性・C特性・Z特性の周波数補正やFast・Slow応答の意味、ブラウザでのデシベル測定方法をまとめて比較できます。',
+    title: 'dBとdBA、dBCの違い — A・C・Z特性を解説',
+    description: 'dBとdBAの違いをわかりやすく解説。A特性・C特性・Z特性の周波数補正、dBCやdBZを使う場面、Fast・Slow応答、ブラウザでの測定設定までまとめます。',
     intro: 'dBは対数比を表す単位です。dBA・dBC・dBZは、どの周波数をどれだけ強く数えるかが異なります。',
     label: '重み付け',
     article: true,
+    dateModified: '2026-12-23',
+    shortAnswer: 'dBは対数比を表す単位で、dBA・dBC・dBZは周波数補正（重み付け）の違いを示します。dBAは低音と非常に高い音を人の耳に近い形で抑えるため、騒音規制や家電の表示で標準的に使われます。dBCは低音をより多く残し、dBZは補正なしのフラットな値です。',
+    keyFacts: [
+      'dBは単位、末尾のA・C・Zは周波数フィルターの種類を表す。',
+      'dBAは環境騒音・家電表示・聴力保護の目安の標準。',
+      'dBCとdBAの差が約15 dB以上なら低音が支配的な音。',
+    ],
+    faq: [
+      { q: 'dBAとは何ですか？', a: 'dBAはA特性で補正したデシベルです。日常的な音量で人の耳が感じる感度に近づけるため、低音と非常に高い音を抑えます。そのため騒音の基準や家電の表示にはdBAがよく使われます。' },
+      { q: 'dBCはどんなときに使いますか？', a: '低音の多い音楽、サブウーファー、重量機械、インパルス的なピークに使います。C特性は低周波のエネルギーをより残すためです。同じ音をdBAとdBCで測り、dBCがdBAより約15 dB以上高ければ低音が支配的だと考えられます。' },
+      { q: 'dBZは何に使いますか？', a: 'dBZはZ特性（フラット）で補正なしの値です。校正計算、周波数スペクトルの比較、すべての周波数を等しく扱いたい技術的な用途に向いています。' },
+    ],
     body: `
       <h2>dBFSとdB SPL</h2>
       <p>ブラウザが直接受け取るのはdBFSで、デジタル信号の最大値を0 dBFSとする相対値です。環境音の大きさを示すdB SPLに近づけるには、マイクと基準器を比較する<a href="/ja/calibration/">校正</a>が必要です。</p>
@@ -269,11 +309,23 @@ const pages: JapaneseGuide[] = [
   },
   {
     slug: 'noise-meter-app',
-    title: '騒音計アプリ・デシベル計測 – スマホで無料測定',
-    description: '無料の騒音計アプリとして使えるブラウザツール。デシベル計測・騒音計測をiPhone・Androidで、ダウンロード不要。精度・校正・使い方を解説。',
+    title: '騒音計アプリ – スマホで無料デシベル計測',
+    description: '無料の騒音計アプリとして使えるブラウザツール。スマホのマイクでデシベル計測・騒音測定をiPhone・Android対応、インストール不要で利用する方法と精度の注意点を解説。',
     intro: 'このページ自体が無料の騒音計アプリです。ブラウザで開始を押し、マイクを許可するだけで推定dBAをライブ表示します。',
     label: '騒音計アプリ',
     article: true,
+    dateModified: '2026-12-23',
+    shortAnswer: 'このページはブラウザだけで使える無料の騒音計です。HTTPSのページを開いて計測を押し、マイク使用を許可すると推定dBAが表示されます。比較するときはdBA・Slow応答にしてマイクをふさがず、30〜60秒のLeq平均を読んでください。未校正では機種ごとに5〜10 dB程度ずれるため、同じ場所で基準器と一度合わせると、その端末での目安精度が上がります。',
+    keyFacts: [
+      'インストール不要・無料。iPhoneとAndroidのブラウザでそのまま測定。',
+      'おすすめ設定はdBA・Slow応答、マイクをふさがず30〜60秒平均。',
+      '未校正のスマホは同じ音でも機種により5〜10 dB程度異なることがある。',
+    ],
+    faq: [
+      { q: 'アプリを入れずにスマホで騒音を測れますか？', a: 'はい。このページを開いてマイクを許可し、計測ボタンを押すだけでブラウザ内で音を解析します。音声は端末内で処理され、サーバーには送られません。' },
+      { q: 'ブラウザの騒音計の精度はどのくらいですか？', a: '未校正では目安の推定値です。マイクや自動ゲインは機種ごとに異なり、2台のスマホで5〜10 dB程度違うこともあります。同じ場所で基準器と比較してオフセットを保存すると、安定した中程度の音ではその端末内で比較しやすくなります。' },
+      { q: '「--」のまま表示が変わらないのはなぜですか？', a: '本当のマイク信号が届くまで表示は「--」のままです。ブラウザのマイク許可、HTTPSで開いているか、他のアプリがマイクを使っていないかを確認してください。' },
+    ],
     body: `
       <div style="border:1px solid var(--border);border-radius:12px;padding:16px;background:linear-gradient(135deg,rgba(59,130,246,.14),rgba(59,130,246,.03))">
         <p><strong>今すぐ試す — 10秒・無料・アプリ不要:</strong></p>
@@ -458,10 +510,12 @@ const breadcrumbs = [
   { name: 'トップ', url: `${SITE}/ja/` },
   { name: page.label, url },
 ];
+const faqLabel = 'よくある質問';
 const jsonLd = [
   ...(page.article
     ? [articleJsonLd({ headline: page.title, description: page.description, url, inLanguage: 'ja', dateModified: page.dateModified ?? '2026-09-18' })]
     : []),
+  ...(page.faq && page.faq.length > 0 ? [faqJsonLd(page.faq)] : []),
   breadcrumbJsonLd(breadcrumbs),
 ];
 ---
@@ -484,7 +538,25 @@ const jsonLd = [
       { name: 'トップ', href: '/ja/' },
       { name: page.label, href: `/ja/${page.slug}/` },
     ]}
+    shortAnswer={page.shortAnswer}
+    keyFacts={page.keyFacts}
   >
     <div class="article-rich" set:html={page.body} />
+    {page.faq && page.faq.length > 0 && (
+      <section class="mt-6" aria-labelledby="faq-heading">
+        <h2 id="faq-heading" class="text-white font-semibold">{faqLabel}</h2>
+        <div class="grid gap-2 mt-2">
+          {page.faq.map((f) => (
+            <details class="panel-raised px-4" style="border-radius:10px">
+              <summary class="cursor-pointer focus-ring font-medium text-[15px]" style="min-height:44px;display:flex;align-items:center">{f.q}</summary>
+              <p class="text-sm pb-4" style="color:var(--muted)">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
+    {page.article && (
+      <p class="mt-5 text-sm"><a class="underline underline-offset-4" href="/tools/">無料オーディオツール一覧 →</a> · <a class="underline underline-offset-4" href="/ja/#measure">デシベル計を開く →</a></p>
+    )}
   </Article>
 </Layout>

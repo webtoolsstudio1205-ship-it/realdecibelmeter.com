@@ -4,10 +4,10 @@ import FocusedTestPanel from '../../components/FocusedTestPanel.astro';
 import { getDict } from '../../i18n/dictionaries';
 import { SITE, articleJsonLd, breadcrumbJsonLd } from '../../lib/seo';
 const dict = getDict('en');
-const title = 'Mic Noise Floor Test (30 Seconds)';
+const title = 'Microphone Noise Floor Test: 30-Second Check';
 const description = 'Run a private 30-second browser microphone noise-floor test with real current, minimum, energy-average and maximum dBFS readings.';
 const url = `${SITE}/microphone-noise-floor-test/`;
-const jsonLd = [articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-09-19' }), breadcrumbJsonLd([{ name:'Home', url:`${SITE}/` }, { name:'Microphone noise floor test', url }])];
+const jsonLd = [articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-12-23' }), breadcrumbJsonLd([{ name:'Home', url:`${SITE}/` }, { name:'Microphone noise floor test', url }])];
 ---
 <Layout locale="en" dict={dict} title={`${title} | Real Decibel Meter`} description={description} path="/microphone-noise-floor-test/" jsonLd={jsonLd}>
   <div class="container-x py-10" style="max-width:1040px">
@@ -20,7 +20,7 @@ const jsonLd = [articleJsonLd({ headline: title, description, url, inLanguage: '
       <h2>What numbers to expect from a quiet desk</h2><p>Park a laptop in a silent study, close chat and recorder apps, and let the full 30 seconds run. A modern USB headset might idle near minimum −68 dBFS with Leq near −64 dBFS, while the same room on a built-in laptop microphone beside a spinning fan might sit near minimum −48 dBFS with Leq near −44 dBFS. Both describe digital headroom below 0 dBFS, the ceiling where clipping starts, not loudness in a room. More negative usually means a quieter input path, yet a hotter preamp gain or leftover browser processing can lift the whole result without any change in the air around you.</p>
       <h2>Compare two inputs without fooling yourself</h2><ol><li>Test in the same quiet spot within minutes: same chair position, same browser, same 30-second length.</li><li>Select one input at a time, close calling tabs first, and keep hands off the desk while sampling.</li><li>Write down current, minimum, Leq and maximum plus the input name. Compare only results from the same device and settings, because sensitivity and gain travel with the hardware.</li></ol><p>Capture is mono over HTTPS after a once-per-origin permission, with echo cancellation, noise suppression and automatic gain requested off where the browser permits it. When the panel shows idle dashes it means no samples yet, never a placeholder value.</p>
       <h2>When a high floor is a warning sign</h2><ul><li>Maximum sticks only a few decibels above Leq in a dead-quiet room: something steady like a fan, charger whine or keyboard vibration is feeding the capsule.</li><li>Two runs ten minutes apart differ by more than about 6 dB with nothing moved: a call, recorder or second tab likely grabbed the microphone or its processing changed.</li><li>The floor jumps when you plug in a dock or hub: that path has its own gain, so treat it as a different input and retest from scratch.</li></ul><p>This diagnostic cannot become a room-loudness figure on its own. Pair it with the <a href="/background-noise-test/">background-noise workflow</a> for environmental context, the <a href="/methodology/">measurement methodology</a> for the signal path, and <a href="/microphone-not-working/">microphone troubleshooting</a> when an input refuses to start.</p>
-      <p><a href="/background-noise-test/">Try the background-noise workflow →</a> · <a href="/#measure">Open the full meter →</a></p>
+      <p><a href="/tools/microphone-input-level-monitor/">Monitor raw microphone input →</a> · <a href="/tools/microphone-volume-tester/">Microphone volume tester →</a> · <a href="/tools/db-to-dbfs-converter/">dB to dBFS converter →</a> · <a href="/background-noise-test/">Try the background-noise workflow →</a> · <a href="/#measure">Open the full meter →</a></p>
     </div>
   </div>
 </Layout>

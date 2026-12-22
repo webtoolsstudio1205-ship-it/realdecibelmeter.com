@@ -5,11 +5,11 @@ import { getDict } from '../../i18n/dictionaries';
 import { SITE, articleJsonLd, breadcrumbJsonLd } from '../../lib/seo';
 
 const dict = getDict('en');
-const title = 'Noise Exposure & Hearing Safety';
+const title = 'Noise Exposure & Hearing Safety Limits';
 const description = 'Hearing risk depends on loudness and time. NIOSH 85 dBA limit, 3 dB exchange table, and how to check personal exposure with a browser meter.';
 const url = `${SITE}/noise-exposure/`;
 const jsonLd = [
-  articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-09-21' }),
+  articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-12-23' }),
   breadcrumbJsonLd([
     { name: 'Home', url: `${SITE}/` },
     { name: 'Guides', url: `${SITE}/guides/` },
@@ -19,7 +19,7 @@ const jsonLd = [
 ---
 
 <Layout locale="en" dict={dict} title={`${title} — Real Decibel Meter`} description={description} path="/noise-exposure/" jsonLd={jsonLd}>
-  <Article title={title} intro="One loud number means little without duration. This guide connects sound level, exposure time and practical hearing protection." reviewed="2026-09-21" breadcrumb={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides/' }, { name: 'Noise exposure', href: '/noise-exposure/' }]}
+  <Article title={title} intro="One loud number means little without duration. This guide connects sound level, exposure time and practical hearing protection." reviewed="2026-12-23" breadcrumb={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides/' }, { name: 'Noise exposure', href: '/noise-exposure/' }]}
     shortAnswer="Hearing risk is level plus time: sustained 85 dBA across 8 hours is the commonly cited screening boundary, and allowed time halves every 3 dB — 88 dBA for 4 hours, 91 dBA for 2 hours, 100 dBA for about 15 minutes. Levels below 70 dBA seldom raise duration concern. Browser Leq figures are personal-awareness screening only; formal assessment needs calibrated hardware."
     keyFacts={['85 dBA → 8 h · 88 dBA → 4 h · 91 dBA → 2 h · 94 dBA → 1 h · 100 dBA → ~15 min.', 'Always pair Leq with its duration — a peak alone says little.', 'Use protection, distance and shorter stays near 85 dBA and above.']}>
     <h2 class="text-white font-semibold">Why level and duration combine</h2>
@@ -58,6 +58,6 @@ const jsonLd = [
     <h2 class="text-white font-semibold mt-6">Protecting your hearing</h2>
     <p class="mt-2">Double the distance from a source to cut roughly 6 dB, wear earplugs or earmuffs at concerts and around machinery, keep headphone sessions moderate with regular breaks, and rest your ears after loud events — persistent ringing means the dose was too high. If you notice lasting ringing, muffled hearing or pain, consult a hearing professional rather than relying on any app reading. Our <a class="underline underline-offset-4" href="/disclaimer/">measurement disclaimer</a> explains these limits.</p>
 
-    <p class="mt-4"><a class="underline underline-offset-4" href="/#measure">Open the online decibel meter →</a> · <a class="underline underline-offset-4" href="/phone-decibel-meter/">Phone measurement guide →</a> · <a class="underline underline-offset-4" href="/noise-limits/">Noise limits: how loud is too loud? →</a> · <a class="underline underline-offset-4" href="/faq/">Common questions →</a></p>
+    <p class="mt-4"><a class="underline underline-offset-4" href="/tools/noise-dose-calculator/">Noise dose calculator →</a> · <a class="underline underline-offset-4" href="/tools/sound-exposure-calculator/">Sound exposure calculator →</a> · <a class="underline underline-offset-4" href="/tools/noise-monitoring-timer/">Noise monitoring timer →</a> · <a class="underline underline-offset-4" href="/tools/online-decibel-meter/">Online decibel meter →</a> · <a class="underline underline-offset-4" href="/noise-exposure-calculator/">Exposure calculator →</a> · <a class="underline underline-offset-4" href="/noise-limits/">Noise limits: how loud is too loud? →</a> · <a class="underline underline-offset-4" href="/faq/">Common questions →</a></p>
   </Article>
 </Layout>

@@ -1,14 +1,34 @@
 ---
 import Layout from '../../components/Layout.astro';
+import AnswerBox from '../../components/AnswerBox.astro';
 import { getDict } from '../../i18n/dictionaries';
-import { SITE, articleJsonLd, breadcrumbJsonLd } from '../../lib/seo';
+import { SITE, articleJsonLd, breadcrumbJsonLd, faqJsonLd } from '../../lib/seo';
 
 const dict = getDict('en');
-const title = 'Hearing Age Test';
-const description = 'Screening check for the highest frequency you can hear, in your browser with headphones. Educational only — not a medical test.';
+const title = 'Hearing Age Test: How Old Are Your Ears?';
+const description = 'Free hearing age test in your browser: find the highest frequency you can hear with headphones in about a minute. Educational screening only — not a medical test.';
 const url = `${SITE}/hearing-age-test/`;
+const faq = [
+  {
+    q: 'What is a hearing age test?',
+    a: 'A hearing age test is an informal screening that plays tones at increasing frequencies and marks the highest pitch you can hear. It offers a rough high-frequency reference band, not a clinical hearing test or an age diagnosis.',
+  },
+  {
+    q: 'What frequencies can different ages hear?',
+    a: 'In quiet rooms, many teenagers hear 16–18 kHz, thirty-somethings often top out near 14 kHz, forties near 12 kHz, fifties near 10 kHz and older ears near 8 kHz. Headphones, earwax, background noise and volume move these bands, so treat the result as approximate.',
+  },
+  {
+    q: 'Is this the same as a medical hearing test?',
+    a: 'No. Clinical audiometry measures the softest level heard at each frequency per ear in a calibrated booth. This page plays fixed-level tones through unknown headphones in an unknown room, so it cannot diagnose hearing loss or replace an audiologist.',
+  },
+  {
+    q: 'How do I get a reliable result?',
+    a: 'Use headphones in a quiet room at a comfortable volume, press Start, and answer honestly as each 2-second tone plays. Do not raise the volume to chase a missing tone, and rerun later if a result seems off.',
+  },
+];
 const jsonLd = [
-  articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-09-21' }),
+  articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-12-23' }),
+  faqJsonLd(faq),
   breadcrumbJsonLd([
     { name: 'Home', url: `${SITE}/` },
     { name: 'Guides', url: `${SITE}/guides/` },
@@ -19,11 +39,23 @@ const jsonLd = [
 
 <Layout locale="en" dict={dict} title={`${title} — Real Decibel Meter`} description={description} path="/hearing-age-test/" jsonLd={jsonLd}>
   <div class="container-x py-10" style="max-width:1040px">
-    <header class="mb-6">
+    <header class="mb-4">
       <p class="eyebrow">Screening tool, not a diagnosis</p>
-      <h1 class="hero-title mt-2">Hearing Age Test</h1>
+      <h1 class="hero-title mt-2">Hearing Age Test: How Old Are Your Ears?</h1>
       <p class="hero-sub">Find the highest pitch you can still hear. Use headphones in a quiet room at a comfortable volume — this estimates high-frequency hearing, it never diagnoses anything.</p>
     </header>
+
+    <div class="mb-6" style="max-width:78ch">
+      <AnswerBox
+        answer="A hearing age test is an informal browser screening that plays short tones from 8 kHz up to 18 kHz and records the highest pitch you can hear. Most young ears detect 16–18 kHz in quiet conditions, while many adults top out around 12–14 kHz; headphones, volume and background noise shift the result, and it cannot diagnose hearing loss."
+        facts={[
+          'Tones tested: 8, 10, 12, 14, 16 and 18 kHz, 2 seconds each at a fixed moderate level.',
+          'Typical screening bands: teens 16–18 kHz, thirties ~14 kHz, forties ~12 kHz, fifties ~10 kHz.',
+          'Use headphones in a quiet room at normal volume; never raise volume to chase a missing tone.',
+          'Screening only — clinical audiometry in a calibrated booth is required for diagnosis.',
+        ]}
+      />
+    </div>
 
     <section class="panel p-6" aria-labelledby="ha-heading">
       <h2 id="ha-heading" class="text-xl font-semibold tracking-tight">Test</h2>
@@ -65,7 +97,16 @@ const jsonLd = [
       </ul>
       <h2>Why it is not a hearing test</h2>
       <p>Clinical testing measures the softest level you hear at each frequency per ear in a booth with calibrated gear. This page plays fixed-level tones through unknown headphones in an unknown room — it cannot measure thresholds, diagnose loss, or fit protection. Read the <a href="/disclaimer/">measurement disclaimer</a> and keep volumes moderate; never raise the volume to chase a tone you cannot hear.</p>
-      <p><a href="/tone-generator/">Tone generator →</a> · <a href="/speaker-test/">Speaker test →</a> · <a href="/noise-exposure/">Noise exposure →</a></p>
+      <h2>Hearing age test FAQ</h2>
+      <div class="grid gap-2 mt-2">
+        {faq.map((f) => (
+          <details class="panel-raised px-4" style="border-radius:10px">
+            <summary class="cursor-pointer focus-ring font-medium text-[15px]" style="min-height:44px;display:flex;align-items:center">{f.q}</summary>
+            <p class="text-sm pb-4" style="color:var(--muted)">{f.a}</p>
+          </details>
+        ))}
+      </div>
+      <p><a href="/tone-generator/">Tone generator →</a> · <a href="/speaker-test/">Speaker test →</a> · <a href="/noise-exposure/">Noise exposure →</a> · <a href="/tools/">All audio tools →</a></p>
     </div>
   </div>
 

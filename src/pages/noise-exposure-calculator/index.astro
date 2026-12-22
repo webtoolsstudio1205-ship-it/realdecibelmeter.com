@@ -1,14 +1,35 @@
 ---
 import Layout from '../../components/Layout.astro';
+import AnswerBox from '../../components/AnswerBox.astro';
 import { getDict } from '../../i18n/dictionaries';
-import { SITE, articleJsonLd, breadcrumbJsonLd } from '../../lib/seo';
+import { SITE, articleJsonLd, breadcrumbJsonLd, faqJsonLd, webAppJsonLd } from '../../lib/seo';
 
 const dict = getDict('en');
-const title = 'Noise Dose Calculator & Exposure Chart';
-const description = 'Calculate daily noise dose and view decibel exposure charts based on NIOSH 3 dB rules. Free online calculator to estimate safe exposure duration instantly.';
+const title = 'Noise Exposure Calculator: NIOSH Dose & Safe Time';
+const description = 'Calculate daily noise dose and safe exposure time from dBA and minutes using the NIOSH 85 dBA / 3 dB rule. Free screening calculator with exposure chart.';
 const url = `${SITE}/noise-exposure-calculator/`;
+const faq = [
+  {
+    q: 'How do you calculate noise dose?',
+    a: 'Divide your time at a level by the allowable time for that level, then multiply by 100. Under the NIOSH 85 dBA / 3 dB rule, allowable time is 8 hours at 85 dBA and halves every 3 dB: 4 hours at 88 dBA, 2 hours at 91 dBA, 1 hour at 94 dBA and 15 minutes at 100 dBA.',
+  },
+  {
+    q: 'What is the 3 dB exchange rate?',
+    a: 'A 3 dB exchange rate means every 3 dB increase doubles the sound energy, so the permitted exposure duration halves. NIOSH and ISO use 3 dB; OSHA’s hearing-conservation formula uses a 5 dB exchange rate.',
+  },
+  {
+    q: 'Is 85 dBA safe for 8 hours?',
+    a: '85 dBA for 8 hours is the commonly cited NIOSH recommended exposure limit for occupational noise. It is a screening boundary, not a guarantee of zero risk — quieter is better, and individual sensitivity varies.',
+  },
+  {
+    q: 'Can I use this calculator for workplace compliance?',
+    a: 'No. It is a screening estimate from a single average level and duration; formal occupational noise assessments require a calibrated Class 1 or Class 2 meter or dosimeter and evaluation by a qualified professional.',
+  },
+];
 const jsonLd = [
-  articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-09-21' }),
+  webAppJsonLd({ name: title, url, description, inLanguage: 'en' }),
+  articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-12-23' }),
+  faqJsonLd(faq),
   breadcrumbJsonLd([
     { name: 'Home', url: `${SITE}/` },
     { name: 'Guides', url: `${SITE}/guides/` },
@@ -19,11 +40,23 @@ const jsonLd = [
 
 <Layout locale="en" dict={dict} title={`${title} | Real Decibel Meter`} description={description} path="/noise-exposure-calculator/" jsonLd={jsonLd}>
   <div class="container-x py-10" style="max-width:1040px">
-    <header class="mb-6">
+    <header class="mb-4">
       <p class="eyebrow">Working screening tool</p>
-      <h1 class="hero-title mt-2">Decibel Exposure & Noise Dose Calculator</h1>
+      <h1 class="hero-title mt-2">Decibel Exposure &amp; Noise Dose Calculator</h1>
       <p class="hero-sub">Enter an average level and a duration to estimate the daily noise dose. Uses the same tested NIOSH 3 dB math as the live meter — screening only, never compliance.</p>
     </header>
+
+    <div class="mb-6" style="max-width:78ch">
+      <AnswerBox
+        answer="To estimate daily noise dose, enter your average A-weighted level (Leq) and exposure duration; the calculator divides your time by the allowable time under the NIOSH 85 dBA / 3 dB exchange rule. At 85 dBA the allowance is 8 hours, halving every 3 dB to 4 hours at 88 dBA, 2 hours at 91 dBA and 15 minutes at 100 dBA. It is a screening estimate, not a compliance measurement."
+        facts={[
+          '85 dBA = 8 h allowable; 88 = 4 h; 91 = 2 h; 94 = 1 h; 100 = 15 min (NIOSH 3 dB rule).',
+          'Dose % = (actual duration ÷ allowable time) × 100.',
+          'Always enter an energy average (Leq), never a peak.',
+          'For formal workplace decisions use calibrated Class 1/2 hardware.',
+        ]}
+      />
+    </div>
 
     <section class="panel p-6" aria-labelledby="ec-heading">
       <h2 id="ec-heading" class="text-xl font-semibold tracking-tight">Calculator</h2>
@@ -75,7 +108,18 @@ const jsonLd = [
         <li>Mixing C-weighted bass peaks into an A-weighted dose, or measuring a subwoofer at 30 cm and applying it to a sofa 3 metres away.</li>
         <li>Treating a screening percentage as proof for a workplace file or a complaint — formal findings need Class 1 or 2 gear, as the <a href="/noise-exposure/">noise exposure guide</a> and <a href="/faq/">common questions</a> explain.</li>
       </ul>
-      <p><a href="/noise-exposure/">Noise exposure guide →</a> · <a href="/sound-level-meter/">What a sound level meter is →</a></p>
+      <h2>Noise exposure calculator FAQ</h2>
+      <div class="grid gap-2 mt-2">
+        {faq.map((f) => (
+          <details class="panel-raised px-4" style="border-radius:10px">
+            <summary class="cursor-pointer focus-ring font-medium text-[15px]" style="min-height:44px;display:flex;align-items:center">{f.q}</summary>
+            <p class="text-sm pb-4" style="color:var(--muted)">{f.a}</p>
+          </details>
+        ))}
+      </div>
+      <h2>More exposure and measurement tools</h2>
+      <p>Combine several exposure blocks in the <a href="/tools/sound-exposure-calculator/">sound exposure calculator</a>, get dose % and 8-hour TWA from one steady level in the <a href="/tools/noise-dose-calculator/">noise dose calculator</a>, time a measurement with the <a href="/tools/noise-monitoring-timer/">noise monitoring timer</a>, or measure a real average with the <a href="/tools/online-decibel-meter/">online decibel meter</a>.</p>
+      <p><a href="/tools/sound-exposure-calculator/">Sound exposure calculator →</a> · <a href="/tools/noise-dose-calculator/">Noise dose calculator →</a> · <a href="/tools/online-decibel-meter/">Online decibel meter →</a> · <a href="/noise-exposure/">Noise exposure guide →</a> · <a href="/sound-level-meter/">What a sound level meter is →</a></p>
     </div>
   </div>
 

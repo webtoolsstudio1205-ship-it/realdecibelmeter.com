@@ -2,13 +2,32 @@
 import Layout from '../../components/Layout.astro';
 import Article from '../../components/Article.astro';
 import { getDict } from '../../i18n/dictionaries';
-import { SITE, articleJsonLd, breadcrumbJsonLd, guideHreflang } from '../../lib/seo';
+import { SITE, articleJsonLd, breadcrumbJsonLd, faqJsonLd, guideHreflang } from '../../lib/seo';
 const dict = getDict('en');
-const title = 'Microphone Not Working? Fix It';
-const description = 'Fix denied permissions, missing devices, busy or disconnected microphones in the browser decibel meter.';
+const title = 'Microphone Not Working? Browser Fix Guide';
+const description = 'Fix microphone permission denied, missing device, busy mic or silent input in the browser decibel meter — quick step-by-step checks for Chrome, Safari and mobile.';
 const url = `${SITE}/microphone-not-working/`;
+const faq = [
+  {
+    q: 'Why does my browser microphone not work?',
+    a: 'The most common causes are denied site permission, a non-HTTPS page, a missing or disconnected input device, or another app holding the microphone. Confirm the address starts with https, allow microphone access from the address-bar lock icon, select the right input device and close calls or recorders before pressing Start.',
+  },
+  {
+    q: 'How do I reset microphone permission in Chrome?',
+    a: 'Click the lock or tune icon in the address bar, change Microphone back to Allow or reset the site permission, then reload and press Start. On macOS or Windows also check system privacy settings so the browser itself is allowed to use the microphone.',
+  },
+  {
+    q: 'Why does the decibel meter show two dashes?',
+    a: 'Dashes mean the meter has not received real microphone samples yet — it never shows a simulated number. Grant permission and press Start once; if dashes remain after a reload, test the input with the microphone tester tool or the 30-second noise-floor test.',
+  },
+  {
+    q: 'Why is the microphone silent in one browser only?',
+    a: 'That usually points to a per-browser site permission or an extension blocking capture. Clear this site’s permission in the silent browser, allow the microphone again, try a private window and then disable suspicious audio or privacy extensions.',
+  },
+];
 const jsonLd = [
-  articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-09-16' }),
+  articleJsonLd({ headline: title, description, url, inLanguage: 'en', dateModified: '2026-12-23' }),
+  faqJsonLd(faq),
   breadcrumbJsonLd([
     { name: 'Home', url: `${SITE}/` },
     { name: 'Guides', url: `${SITE}/guides/` },
@@ -18,7 +37,7 @@ const jsonLd = [
 ---
 
 <Layout locale="en" dict={dict} title={`${title} — Real Decibel Meter`} description={description} path="/microphone-not-working/" hreflang={guideHreflang('microphone-not-working')} jsonLd={jsonLd}>
-  <Article title={title} intro="Each failure on this site has its own message. Match yours below and follow the recovery." reviewed="2026-09-16" breadcrumb={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides/' }, { name: 'Microphone help', href: '/microphone-not-working/' }]}
+  <Article title={title} intro="Each failure on this site has its own message. Match yours below and follow the recovery." reviewed="2026-12-23" breadcrumb={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides/' }, { name: 'Microphone help', href: '/microphone-not-working/' }]}
     shortAnswer="If the meter shows two dashes, grant microphone permission over HTTPS and press Start — nothing is simulated before real audio arrives. If permission was denied, re-allow it via the lock icon in the address bar; if no device appears, connect one and reload; if another app holds the mic, close it first."
     keyFacts={['Dashes mean waiting for real input — never a fake number.', 'Denied: lock icon → allow microphone → Start again.', 'Busy: close calls and recorders holding the mic, then retry.']}>
     <ul class="space-y-4 mt-2">
@@ -45,6 +64,17 @@ const jsonLd = [
       <li><strong class="text-white">Bluetooth device vanished.</strong> Re-pair it, wait for the connected chime, reselect it in the page list, and press Start. Earbuds that dropped back to a laptop microphone change gain and placement entirely.</li>
       <li><strong class="text-white">Works in one browser, silent in another.</strong> That split usually means a per-browser site permission or an extension blocking capture. Clear the site permission for this origin in the silent browser and allow it again from the address-bar icon.</li>
     </ul>
-    <p class="mt-4"><a class="underline underline-offset-4" href="/#measure">Back to the online decibel meter →</a> · <a class="underline underline-offset-4" href="/how-to-use/">How to use →</a></p>
+    <h2 class="text-white font-semibold mt-6">Microphone troubleshooting FAQ</h2>
+    <div class="grid gap-2 mt-2">
+      {faq.map((f) => (
+        <details class="panel-raised px-4" style="border-radius:10px">
+          <summary class="cursor-pointer focus-ring font-medium text-[15px]" style="min-height:44px;display:flex;align-items:center">{f.q}</summary>
+          <p class="text-sm pb-4" style="color:var(--muted)">{f.a}</p>
+        </details>
+      ))}
+    </div>
+    <h2 class="text-white font-semibold mt-6">Test your microphone with free browser tools</h2>
+    <p class="mt-2">Test the input directly with the <a class="underline underline-offset-4" href="/tools/online-microphone-tester/">online microphone tester</a>, watch raw signal with the <a class="underline underline-offset-4" href="/tools/microphone-input-level-monitor/">microphone input level monitor</a>, check level percentage with the <a class="underline underline-offset-4" href="/tools/microphone-volume-tester/">microphone volume tester</a>, or open the <a class="underline underline-offset-4" href="/tools/microphone-decibel-meter/">microphone decibel meter</a>.</p>
+    <p class="mt-4"><a class="underline underline-offset-4" href="/tools/online-microphone-tester/">Online microphone tester →</a> · <a class="underline underline-offset-4" href="/#measure">Back to the online decibel meter →</a> · <a class="underline underline-offset-4" href="/how-to-use/">How to use →</a></p>
   </Article>
 </Layout>
