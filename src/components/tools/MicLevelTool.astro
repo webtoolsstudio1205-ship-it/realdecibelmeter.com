@@ -1,0 +1,446 @@
+---
+interface Props {
+  slug: string;
+  variant: string;
+}
+const { variant } = Astro.props;
+const isMonitor = variant === 'monitor';
+---
+
+<section id="ml-tool" class="panel p-5 sm:p-6" data-ml-root data-variant={variant} aria-label={isMonitor ? 'Microphone input level monitor' : 'Microphone volume tester'}>
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="panel-raised inline-flex items-center gap-2 text-[12px] font-medium rounded-md px-2.5 py-1">
+      <span id="ml-state-dot" class="inline-block rounded-full" style="width:7px;height:7px;background:var(--muted)" aria-hidden="true"></span>
+      <span id="ml-state-text">Idle</span>
+    </span>
+    <span class="panel-raised inline-flex items-center gap-2 text-[12px] font-mono rounded-md px-2.5 py-1" style="color:var(--muted)">
+      <span>Mic permission:</span><strong id="ml-perm" class="font-semibold">Not requested</strong>
+    </span>
+    <span class="panel-raised inline-flex items-center gap-2 text-[12px] font-mono rounded-md px-2.5 py-1" style="color:var(--muted)">
+      <span>Input:</span><strong id="ml-device" class="font-semibold" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</strong>
+    </span>
+  </div>
+
+  <div class="grid gap-5 lg:grid-cols-[1.05fr_0.95fr] mt-5">
+    <div class="panel-raised p-4 sm:p-5">
+      <p class="eyebrow">Raw digital input (dBFS) — not environmental SPL</p>
+      <div class="flex items-baseline gap-2 mt-2">
+        <span id="ml-big" class="tabular font-bold tracking-tight" style="font-size:clamp(46px,9vw,76px);line-height:1">--</span>
+        <span class="font-mono text-sm" style="color:var(--muted)">dBFS RMS</span>
+      </div>
+      <p id="ml-live-note" class="text-xs mt-1" style="color:var(--muted)">Digital full-scale level after device and browser gain. Not a sound pressure level.</p>
+
+      <div class="mt-4" aria-live="off">
+        <div class="flex justify-between text-xs font-mono mb-1">
+          <span style="color:var(--muted)">Visual input strength</span>
+          <span id="ml-strength-text" class="tabular">--</span>
+        </div>
+        <div class="tool-bar-track" role="meter" aria-label="Visual input strength" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="ml-strength-meter">
+          <span id="ml-strength-bar" class="tool-bar-fill" style="width:0%"></span>
+        </div>
+        <div class="flex justify-between text-[10px] font-mono mt-1" style="color:var(--muted)"><span>-100 dBFS</span><span>-50</span><span>-25</span><span>0 dBFS</span></div>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center gap-2">
+        <span id="ml-clip-badge" class="tool-chip" style="color:var(--muted)">No clipping detected</span>
+        <span class="text-xs font-mono" style="color:var(--muted)">Clip events: <strong id="ml-clip-count" class="tabular">0</strong></span>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <div class="panel-raised p-4">
+        <p class="eyebrow">Peak hold (highest sample)</p>
+        <div class="flex items-baseline gap-2 mt-1">
+          <span id="ml-peak-hold" class="tabular text-3xl font-semibold">--</span>
+          <span class="font-mono text-xs" style="color:var(--muted)">dBFS peak</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 mt-3">
+          <div><p class="text-[11px] font-mono" style="color:var(--muted)">LIVE PEAK</p><p id="ml-live-peak" class="tabular text-sm font-semibold mt-0.5">-- dBFS</p></div>
+          <div><p class="text-[11px] font-mono" style="color:var(--muted)">HEADROOM</p><p id="ml-headroom" class="tabular text-sm font-semibold mt-0.5">-- dB</p></div>
+        </div>
+        <div class="flex flex-wrap gap-2 mt-4">
+          <button id="ml-start" type="button" class="btn-primary focus-ring">{isMonitor ? 'Start monitor' : 'Start test'}</button>
+          <button id="ml-stop" type="button" class="btn-secondary focus-ring" hidden>Stop</button>
+          <button id="ml-reset" type="button" class="btn-secondary focus-ring">Reset peak</button>
+        </div>
+      </div>
+
+      <p class="text-xs leading-5 panel-raised p-3" style="color:var(--muted)">
+        <strong style="color:var(--text)">Privacy:</strong> audio is processed entirely in this tab with the Web Audio API. Nothing is recorded, stored or uploaded, and the microphone stream is released when you press Stop or leave the page.
+      </p>
+    </div>
+  </div>
+
+  {isMonitor && (
+    <div class="mt-5">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 class="text-sm font-semibold">Rolling input history</h3>
+        <span id="ml-graph-meta" class="tabular text-xs" style="color:var(--muted)">Raw RMS dBFS · -80 to 0 dBFS</span>
+      </div>
+      <div class="panel-raised p-2 mt-2">
+        <canvas id="ml-graph" class="tool-canvas" style="height:190px" role="img" aria-label="Rolling raw microphone input level graph from minus 80 to 0 dBFS"></canvas>
+        <p id="ml-graph-empty" class="text-xs px-1 py-1" style="color:var(--muted)">Start monitoring to plot recent input levels.</p>
+      </div>
+    </div>
+  )}
+
+  <div id="ml-error" class="tool-error mt-4" role="alert" hidden>
+    <p id="ml-error-title" class="font-semibold text-[15px]"></p>
+    <p id="ml-error-msg" class="text-sm mt-1" style="color:var(--muted)"></p>
+    <p class="text-sm mt-2"><strong>Recovery: </strong><span id="ml-error-fix"></span></p>
+    <div class="flex flex-wrap gap-2 mt-3">
+      <button id="ml-retry" type="button" class="btn-primary focus-ring">Try again</button>
+      <button id="ml-dismiss" type="button" class="btn-secondary focus-ring">Dismiss</button>
+    </div>
+  </div>
+  <div id="ml-announcer" class="sr-only" role="status" aria-live="polite"></div>
+</section>
+
+<script>
+  import {
+    audioContextConstructor,
+    describeMicError,
+    formatInputStrength,
+    isMicCaptureSupported,
+    permissionLabel,
+    queryMicPermission,
+    requestMicStream,
+    stopMicStream,
+    type MicPermissionState,
+  } from '../../lib/mic-client.js';
+
+  const root = document.getElementById('ml-tool');
+  if (root) initMicLevel();
+
+  function initMicLevel() {
+    const isMonitor = root?.dataset.variant === 'monitor';
+    const $ = (id: string): HTMLElement | null => document.getElementById(id);
+    const els = {
+      dot: $('ml-state-dot'), state: $('ml-state-text'), perm: $('ml-perm'), device: $('ml-device'),
+      big: $('ml-big'), note: $('ml-live-note'), strengthText: $('ml-strength-text'), strengthMeter: $('ml-strength-meter'),
+      strengthBar: $('ml-strength-bar'), clipBadge: $('ml-clip-badge'), clipCount: $('ml-clip-count'),
+      peakHold: $('ml-peak-hold'), livePeak: $('ml-live-peak'), headroom: $('ml-headroom'),
+      start: $('ml-start'), stop: $('ml-stop'), reset: $('ml-reset'),
+      graph: $('ml-graph') as HTMLCanvasElement | null, graphMeta: $('ml-graph-meta'), graphEmpty: $('ml-graph-empty'),
+      err: $('ml-error'), errTitle: $('ml-error-title'), errMsg: $('ml-error-msg'), errFix: $('ml-error-fix'),
+      retry: $('ml-retry'), dismiss: $('ml-dismiss'), announcer: $('ml-announcer'),
+    };
+
+    const FLOOR_DB = -100;
+    const CLIP_DB = -0.5;
+    let stream: MediaStream | null = null;
+    let ctx: AudioContext | null = null;
+    let source: MediaStreamAudioSourceNode | null = null;
+    let analyser: AnalyserNode | null = null;
+    let buffer: Float32Array<ArrayBuffer> | null = null;
+    let rafId = 0;
+    let running = false;
+    let lastPaint = 0;
+    let peakHold: number | null = null;
+    let clipCount = 0;
+    let clipActive = false;
+    let graphSeries: number[] = [];
+    let permState: MicPermissionState = 'unknown';
+
+    const STATUS_COLORS: Record<string, string> = {
+      idle: 'var(--muted)', requesting: '#f59e0b', running: '#22c55e', stopped: 'var(--muted)', error: '#ef4444',
+    };
+
+    function setStatus(kind: 'idle' | 'requesting' | 'running' | 'stopped' | 'error', text: string): void {
+      if (els.state) els.state.textContent = text;
+      if (els.dot) els.dot.style.background = STATUS_COLORS[kind] ?? 'var(--muted)';
+      if (root) root.dataset.state = kind;
+    }
+    function announce(text: string): void {
+      if (els.announcer) els.announcer.textContent = text;
+    }
+    function setButtons(): void {
+      if (els.start) els.start.hidden = running;
+      if (els.stop) els.stop.hidden = !running;
+    }
+    function setPerm(state: MicPermissionState): void {
+      permState = state;
+      if (els.perm) els.perm.textContent = permissionLabel(state);
+    }
+    function hideError(): void {
+      if (els.err) els.err.hidden = true;
+    }
+    function errorTitle(err: unknown): string {
+      const name = (err as { name?: string } | null)?.name ?? '';
+      if (name === 'NotAllowedError' || name === 'SecurityError') return 'Microphone permission denied';
+      if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'No microphone detected';
+      if (name === 'NotReadableError' || name === 'TrackStartError') return 'Microphone is busy';
+      if (name === 'NotSupportedError') return 'Browser not supported';
+      if (name === 'AbortError') return 'Microphone stopped responding';
+      return 'Microphone could not be started';
+    }
+    function showError(title: string, message: string, fix: string): void {
+      if (els.err) els.err.hidden = false;
+      if (els.errTitle) els.errTitle.textContent = title;
+      if (els.errMsg) els.errMsg.textContent = message;
+      if (els.errFix) els.errFix.textContent = fix;
+      setStatus('error', 'Attention needed');
+      announce(`${title}. ${message}`);
+    }
+    function recoveryFix(err: unknown): string {
+      const name = (err as { name?: string } | null)?.name ?? '';
+      if (name === 'NotAllowedError' || name === 'SecurityError') return 'Open the site permissions icon in the address bar, allow the microphone, then press Try again.';
+      if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'Connect or enable a microphone in system settings, then press Try again.';
+      if (name === 'NotReadableError' || name === 'TrackStartError') return 'Close other apps or tabs using the microphone, then press Try again.';
+      if (name === 'NotSupportedError') return 'Use a current browser over HTTPS or localhost.';
+      return 'Reconnect the microphone and press Try again.';
+    }
+
+    function dbFromAmp(v: number): number {
+      return v > 0 ? Math.max(FLOOR_DB, 20 * Math.log10(v)) : FLOOR_DB;
+    }
+    function fmtDb(v: number | null): string {
+      if (v == null || !Number.isFinite(v)) return '--';
+      return v <= FLOOR_DB + 0.05 ? '-100.0' : v.toFixed(1);
+    }
+
+    function paintIdle(): void {
+      if (els.big) els.big.textContent = '--';
+      if (els.strengthText) els.strengthText.textContent = '--';
+      if (els.strengthBar) els.strengthBar.style.width = '0%';
+      els.strengthMeter?.setAttribute('aria-valuenow', '0');
+      if (els.livePeak) els.livePeak.textContent = '-- dBFS';
+      if (els.headroom) els.headroom.textContent = '-- dB';
+    }
+
+    function renderPeakHold(): void {
+      if (els.peakHold) els.peakHold.textContent = fmtDb(peakHold);
+      if (els.clipCount) els.clipCount.textContent = String(clipCount);
+      if (els.clipBadge) {
+        els.clipBadge.textContent = clipActive ? 'Clipping risk — input near 0 dBFS' : clipCount > 0 ? `${clipCount} clip event${clipCount === 1 ? '' : 's'} seen` : 'No clipping detected';
+        els.clipBadge.style.color = clipActive ? '#f87171' : clipCount > 0 ? '#fbbf24' : 'var(--muted)';
+        els.clipBadge.style.borderColor = clipActive ? 'rgba(248,113,113,0.5)' : 'var(--border)';
+      }
+    }
+
+    function cssVar(name: string, fallback: string): string {
+      const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return v || fallback;
+    }
+
+    function drawGraph(): void {
+      const canvas = els.graph;
+      if (!canvas) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = Math.max(260, Math.round(canvas.clientWidth || canvas.parentElement?.clientWidth || 320));
+      const h = 190;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      canvas.style.height = `${h}px`;
+      const g = canvas.getContext('2d');
+      if (!g) return;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, w, h);
+      const muted = cssVar('--muted', '#8a8f98');
+      const border = cssVar('--border', '#23252a');
+      const accent = cssVar('--accent', '#22d3ee');
+      const gridLeft = 42;
+      const gridTop = 10;
+      const plotW = w - gridLeft - 10;
+      const plotH = h - 28;
+      g.font = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      g.fillStyle = muted;
+      g.strokeStyle = border;
+      g.lineWidth = 1;
+      g.textAlign = 'left';
+      g.textBaseline = 'middle';
+      for (let i = 0; i <= 4; i++) {
+        const y = gridTop + (plotH * i) / 4;
+        g.beginPath();
+        g.moveTo(gridLeft, y);
+        g.lineTo(gridLeft + plotW, y);
+        g.stroke();
+        g.fillText(`${-i * 20}`, 4, y);
+      }
+      g.fillText('dBFS', 4, h - 6);
+      g.fillText('time →', gridLeft, h - 6);
+      if (!graphSeries.length) return;
+      const pts = graphSeries.slice(-240);
+      const step = pts.length > 1 ? plotW / 239 : 0;
+      const offset = 239 - pts.length;
+      const yFor = (db: number) => gridTop + ((0 - Math.max(-80, Math.min(0, db))) / 80) * plotH;
+      g.beginPath();
+      pts.forEach((db, idx) => {
+        const x = gridLeft + (idx + offset) * step;
+        const y = yFor(db);
+        if (idx === 0) g.moveTo(x, y);
+        else g.lineTo(x, y);
+      });
+      g.strokeStyle = accent;
+      g.lineWidth = 2;
+      g.lineJoin = 'round';
+      g.lineCap = 'round';
+      g.stroke();
+      const last = pts[pts.length - 1];
+      const lastX = gridLeft + (pts.length - 1 + offset) * step;
+      g.beginPath();
+      g.arc(lastX, yFor(last), 3.5, 0, Math.PI * 2);
+      g.fillStyle = accent;
+      g.fill();
+    }
+
+    function frame(now: number): void {
+      rafId = 0;
+      if (!running || !analyser || !buffer) return;
+      analyser.getFloatTimeDomainData(buffer);
+      let sumSq = 0;
+      let peak = 0;
+      for (let i = 0; i < buffer.length; i++) {
+        const x = buffer[i];
+        sumSq += x * x;
+        const ax = Math.abs(x);
+        if (ax > peak) peak = ax;
+      }
+      const rmsDb = dbFromAmp(Math.sqrt(sumSq / buffer.length));
+      const peakDb = dbFromAmp(peak);
+      if (peakHold == null || peakDb > peakHold) peakHold = peakDb;
+      const clipping = peakDb >= CLIP_DB;
+      if (clipping && !clipActive) {
+        clipCount += 1;
+        clipActive = true;
+      } else if (!clipping && peakDb < -3) {
+        clipActive = false;
+      }
+
+      if (now - lastPaint >= 55) {
+        lastPaint = now;
+        if (els.big) els.big.textContent = fmtDb(rmsDb);
+        const strength = Math.min(100, Math.max(0, ((rmsDb + 100) / 100) * 100));
+        if (els.strengthText) els.strengthText.textContent = formatInputStrength(rmsDb);
+        if (els.strengthBar) els.strengthBar.style.width = `${strength.toFixed(1)}%`;
+        els.strengthMeter?.setAttribute('aria-valuenow', strength.toFixed(0));
+        if (els.livePeak) els.livePeak.textContent = `${fmtDb(peakDb)} dBFS`;
+        if (els.headroom) els.headroom.textContent = `${Math.max(0, -peakDb).toFixed(1)} dB`;
+        renderPeakHold();
+        if (isMonitor) {
+          graphSeries.push(rmsDb);
+          if (graphSeries.length > 300) graphSeries.shift();
+          if (els.graphEmpty) els.graphEmpty.style.display = 'none';
+          drawGraph();
+        }
+      }
+      rafId = requestAnimationFrame(frame);
+    }
+
+    function stopCapture(resetReadout: boolean): void {
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      try { source?.disconnect(); } catch { /* noop */ }
+      try { analyser?.disconnect(); } catch { /* noop */ }
+      source = null;
+      analyser = null;
+      buffer = null;
+      stopMicStream(stream);
+      stream = null;
+      if (ctx) {
+        const c = ctx;
+        ctx = null;
+        try { void c.close(); } catch { /* noop */ }
+      }
+      if (els.device) els.device.textContent = '—';
+      if (resetReadout) paintIdle();
+      setButtons();
+    }
+
+    async function start(): Promise<void> {
+      hideError();
+      if (running) return;
+      if (!isMicCaptureSupported()) {
+        showError('Browser not supported', 'Microphone capture through getUserMedia is unavailable in this browser or insecure context.', 'Open this page in a current browser over HTTPS or localhost.');
+        return;
+      }
+      setStatus('requesting', 'Requesting permission…');
+      announce('Requesting microphone permission');
+      try {
+        const result = await requestMicStream();
+        stream = result.stream;
+        setPerm('granted');
+        if (els.device) els.device.textContent = result.label;
+        const Ctor = audioContextConstructor();
+        if (!Ctor) {
+          stopCapture(false);
+          showError('Browser not supported', 'This browser does not expose the Web Audio API.', 'Open this page in a current Chrome, Edge, Firefox or Safari browser.');
+          return;
+        }
+        ctx = new Ctor();
+        await ctx.resume();
+        source = ctx.createMediaStreamSource(stream);
+        analyser = ctx.createAnalyser();
+        analyser.fftSize = 2048;
+        analyser.smoothingTimeConstant = 0.2;
+        source.connect(analyser);
+        buffer = new Float32Array(analyser.fftSize);
+        const track = stream.getAudioTracks()[0];
+        if (track) {
+          track.addEventListener('ended', () => {
+            if (!running) return;
+            stopCapture(true);
+            showError('Microphone disconnected', 'The selected input stopped delivering audio mid-session.', 'Reconnect the microphone and press Try again.');
+          });
+        }
+        graphSeries = [];
+        clipActive = false;
+        running = true;
+        lastPaint = 0;
+        setButtons();
+        setStatus('running', isMonitor ? 'Monitoring' : 'Testing');
+        announce('Microphone test running');
+        rafId = requestAnimationFrame(frame);
+      } catch (err) {
+        stopCapture(false);
+        setPerm(permState === 'denied' ? 'denied' : permState);
+        const p = await queryMicPermission().catch(() => permState);
+        setPerm(p);
+        showError(errorTitle(err), describeMicError(err), recoveryFix(err));
+      }
+    }
+
+    els.start?.addEventListener('click', () => { void start(); });
+    els.stop?.addEventListener('click', () => {
+      stopCapture(true);
+      setStatus('stopped', 'Stopped');
+      announce('Microphone test stopped');
+    });
+    els.reset?.addEventListener('click', () => {
+      peakHold = null;
+      clipCount = 0;
+      clipActive = false;
+      graphSeries = [];
+      renderPeakHold();
+      if (isMonitor) drawGraph();
+      if (!running) paintIdle();
+      announce('Peak hold and clip counter reset');
+    });
+    els.retry?.addEventListener('click', () => { void start(); });
+    els.dismiss?.addEventListener('click', () => {
+      hideError();
+      if (!running) setStatus('idle', 'Idle');
+    });
+
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(drawGraph, 100);
+    });
+
+    function cleanup(): void {
+      stopCapture(false);
+      window.clearTimeout(resizeTimer);
+    }
+    window.addEventListener('pagehide', cleanup, { once: true });
+
+    void queryMicPermission().then(setPerm);
+    setButtons();
+    paintIdle();
+    renderPeakHold();
+    if (isMonitor) drawGraph();
+  }
+</script>

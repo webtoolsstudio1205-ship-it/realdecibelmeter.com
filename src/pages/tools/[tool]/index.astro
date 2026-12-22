@@ -1,0 +1,28 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import MeterTool from '../../../components/tools/MeterTool.astro';
+import CalculatorTool from '../../../components/tools/CalculatorTool.astro';
+import MicTesterTool from '../../../components/tools/MicTesterTool.astro';
+import MicLevelTool from '../../../components/tools/MicLevelTool.astro';
+import MicSensitivityTool from '../../../components/tools/MicSensitivityTool.astro';
+import MicResponseTool from '../../../components/tools/MicResponseTool.astro';
+import { LAUNCH_TOOL_SLUGS, type LaunchToolSlug } from '../../../lib/tools';
+import { getToolDetail } from '../../../lib/tool-details';
+
+export function getStaticPaths() {
+  return LAUNCH_TOOL_SLUGS.map((slug) => ({ params: { tool: slug } }));
+}
+
+const slug = Astro.params.tool as LaunchToolSlug;
+const detail = getToolDetail(slug);
+if (!detail) throw new Error(`Unknown launch tool: ${slug}`);
+---
+
+<ToolPage slug={slug}>
+  {detail.ui === 'meter' && <MeterTool slug={slug} variant={detail.variant} />}
+  {detail.ui === 'calculator' && <CalculatorTool slug={slug} variant={detail.variant} />}
+  {detail.ui === 'mic-tester' && <MicTesterTool slug={slug} />}
+  {detail.ui === 'mic-level' && <MicLevelTool slug={slug} variant={detail.variant} />}
+  {detail.ui === 'mic-sensitivity' && <MicSensitivityTool slug={slug} />}
+  {detail.ui === 'mic-response' && <MicResponseTool slug={slug} />}
+</ToolPage>

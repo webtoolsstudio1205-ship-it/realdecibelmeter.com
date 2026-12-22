@@ -1,0 +1,247 @@
+---
+import Layout from '../../components/Layout.astro';
+import { getDict } from '../../i18n/dictionaries';
+import { SITE, webAppJsonLd, breadcrumbJsonLd } from '../../lib/seo';
+import {
+  TOOL_CATEGORIES,
+  TOOLS_BY_CATEGORY,
+  LIVE_TOOLS,
+  POPULAR_TOOLS,
+  PLANNED_TOOLS,
+  type Tool,
+} from '../../lib/tools';
+
+const locale = 'en';
+const dict = getDict(locale);
+const title = '100 Free Online Audio Tools & Sound Calculators | Real Decibel Meter';
+const description = 'Browse 100 browser-based audio tools: decibel meters, microphone testers, speaker checks, frequency generators, analyzers and acoustic calculators. 32 live, no install, local Web Audio processing.';
+const path = '/tools/';
+const url = `${SITE}${path}`;
+
+const jsonLd = [
+  webAppJsonLd({
+    name: 'Real Decibel Meter Audio Toolkit',
+    url,
+    description,
+    inLanguage: 'en',
+  }),
+  breadcrumbJsonLd([
+    { name: 'Home', url: `${SITE}/` },
+    { name: 'Audio Tools', url },
+  ]),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: title,
+    description,
+    url,
+    inLanguage: 'en',
+    isPartOf: { '@type': 'WebSite', name: 'Real Decibel Meter', url: `${SITE}/` },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: LIVE_TOOLS.length,
+      itemListElement: LIVE_TOOLS.map((tool, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: tool.name,
+        url: `${SITE}${tool.href}`,
+      })),
+    },
+  },
+];
+
+function searchBlob(tool: Tool): string {
+  return `${tool.name} ${tool.summary} ${tool.keywords.join(' ')} ${tool.category}`.toLowerCase();
+}
+---
+
+<Layout locale={locale} dict={dict} title={title} description={description} path={path} jsonLd={jsonLd}>
+  <div class="tools-hero">
+    <div class="container-x py-10 sm:py-14" style="max-width:1200px">
+      <nav aria-label="Breadcrumb" class="text-xs font-mono" style="color:var(--muted)">
+        <ol class="flex flex-wrap items-center gap-1.5">
+          <li><a href="/" class="focus-ring underline-offset-4 hover:underline">Home</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" style="color:var(--text)">Audio Tools</li>
+        </ol>
+      </nav>
+      <p class="eyebrow mt-5">The browser audio toolkit</p>
+      <h1 class="hero-title mt-2">100 Free Online Audio Tools &amp; Calculators</h1>
+      <p class="hero-sub mt-3" style="max-width:760px">
+        Measure sound, test microphones, check speakers, generate tones and run acoustic math — all locally in your browser with the Web Audio API. {LIVE_TOOLS.length} tools are live today across six categories, with the remaining {PLANNED_TOOLS.length} on the published roadmap.
+      </p>
+
+      <div class="mt-6 max-w-2xl">
+        <label for="tools-search" class="eyebrow block mb-2">Search all 100 tools</label>
+        <div class="tools-search-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="tools-search" type="search" class="tools-search-input" placeholder="Try “decibel”, “microphone”, “frequency”, “dose”…" autocomplete="off" spellcheck="false" aria-controls="tools-results" />
+          <button id="tools-search-clear" type="button" class="btn-secondary focus-ring" hidden>Clear</button>
+        </div>
+        <p id="tools-search-status" class="text-xs mt-2" role="status" style="color:var(--muted)" aria-live="polite">Showing all 100 tools in six categories.</p>
+      </div>
+
+      <div class="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filter tools by category">
+        <button type="button" class="tool-filter-chip focus-ring" data-filter="all" aria-pressed="true">All 100</button>
+        {TOOL_CATEGORIES.map((cat) => (
+          <button type="button" class="tool-filter-chip focus-ring" data-filter={cat.id} aria-pressed="false">{cat.name}</button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <div class="container-x py-8 sm:py-10" style="max-width:1200px">
+    <section class="panel p-5 sm:p-6" aria-labelledby="popular-tools-title">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p class="eyebrow">Start here</p>
+          <h2 id="popular-tools-title" class="text-2xl font-semibold tracking-tight mt-1">Popular tools</h2>
+        </div>
+        <p class="text-xs font-mono" style="color:var(--muted)">Live in your browser · no install</p>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 mt-4">
+        {POPULAR_TOOLS.map((tool) => (
+          <a href={tool.href} class="panel-raised p-4 lift focus-ring block" data-tool-card data-category={tool.category} data-search={searchBlob(tool)}>
+            <span class="flex items-start justify-between gap-2">
+              <span class="font-semibold text-[15px]">{tool.name}</span>
+              <span class="tool-badge tool-badge-live">Live</span>
+            </span>
+            <span class="block text-sm mt-1.5 leading-5" style="color:var(--muted)">{tool.summary}</span>
+          </a>
+        ))}
+      </div>
+      <p id="tools-empty" class="text-sm mt-4" role="status" hidden style="color:var(--muted)">No tools match that search. Try a broader term such as “sound”, “mic”, “dB” or “frequency”.</p>
+    </section>
+
+    {TOOL_CATEGORIES.map((category, index) => {
+      const tools = TOOLS_BY_CATEGORY[category.id] ?? [];
+      const liveCount = tools.filter((t) => t.live).length;
+      return (
+        <section id={category.id} class="tool-category-section" data-category-section={category.id} aria-labelledby={`${category.id}-title`}>
+          <div class="flex flex-wrap items-end justify-between gap-3 mt-10 mb-4">
+            <div>
+              <p class="eyebrow">Category {String(index + 1).padStart(2, '0')} · {tools.length} tools</p>
+              <h2 id={`${category.id}-title`} class="text-2xl font-semibold tracking-tight mt-1">{category.name}</h2>
+              <p class="text-sm mt-1.5 max-w-2xl leading-6" style="color:var(--muted)">{category.blurb}</p>
+            </div>
+            <span class="tool-chip focus-ring" style="color:var(--muted)">{liveCount} live · {tools.length - liveCount} planned</span>
+          </div>
+          <div class="tool-card-grid">
+            {tools.map((tool) => tool.live && tool.href ? (
+              <a href={tool.href} class="panel tool-card lift focus-ring" data-tool-card data-category={tool.category} data-search={searchBlob(tool)}>
+                <span class="flex items-start justify-between gap-2">
+                  <span class="font-semibold text-[15px]">{tool.name}</span>
+                  <span class="tool-badge tool-badge-live">Live</span>
+                </span>
+                <span class="block text-sm mt-1.5 leading-5" style="color:var(--muted)">{tool.summary}</span>
+                <span class="mt-auto pt-3 text-xs font-mono inline-flex items-center gap-1" style="color:var(--accent)">Open tool →</span>
+              </a>
+            ) : (
+              <div class="panel tool-card tool-card-planned" data-tool-card data-category={tool.category} data-search={searchBlob(tool)}>
+                <span class="flex items-start justify-between gap-2">
+                  <span class="font-semibold text-[15px]">{tool.name}</span>
+                  <span class="tool-badge tool-badge-planned">Planned</span>
+                </span>
+                <span class="block text-sm mt-1.5 leading-5" style="color:var(--muted)">{tool.summary}</span>
+                <span class="mt-auto pt-3 text-xs font-mono" style="color:var(--muted)">On the roadmap</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      );
+    })}
+
+    <section class="panel p-5 sm:p-6 mt-10" aria-labelledby="tools-help-title">
+      <p class="eyebrow">How to choose</p>
+      <h2 id="tools-help-title" class="text-2xl font-semibold tracking-tight mt-1">Which audio tool should you use?</h2>
+      <div class="grid gap-4 md:grid-cols-3 mt-4 text-sm leading-6" style="color:var(--muted)">
+        <div>
+          <h3 class="font-semibold" style="color:var(--text)">Measuring room or environmental sound</h3>
+          <p class="mt-1">Start with the <a href="/tools/online-decibel-meter/" class="underline underline-offset-4 focus-ring">Online Decibel Meter</a> or <a href="/tools/ambient-noise-meter/" class="underline underline-offset-4 focus-ring">Ambient Noise Meter</a>, then read the <a href="/calibration/" class="underline underline-offset-4 focus-ring">calibration guide</a> to understand estimated vs calibrated levels.</p>
+        </div>
+        <div>
+          <h3 class="font-semibold" style="color:var(--text)">Checking a microphone</h3>
+          <p class="mt-1">Use the <a href="/tools/online-microphone-tester/" class="underline underline-offset-4 focus-ring">Online Microphone Tester</a> for a quick permission and waveform check, then the <a href="/tools/microphone-volume-tester/" class="underline underline-offset-4 focus-ring">Microphone Volume Tester</a> for raw dBFS gain staging.</p>
+        </div>
+        <div>
+          <h3 class="font-semibold" style="color:var(--text)">Doing acoustic math</h3>
+          <p class="mt-1">Open the <a href="/tools/decibel-addition-calculator/" class="underline underline-offset-4 focus-ring">Decibel Addition Calculator</a>, <a href="/tools/spl-calculator/" class="underline underline-offset-4 focus-ring">SPL Calculator</a> or <a href="/tools/sound-exposure-calculator/" class="underline underline-offset-4 focus-ring">Sound Exposure Calculator</a> for formulas with limitations shown beside every result.</p>
+        </div>
+      </div>
+      <p class="text-xs mt-5 leading-5" style="color:var(--muted)">
+        All live tools run on your device with the Web Audio API, Canvas and standard browser APIs. Microphone audio is never uploaded, and microphone streams are released when you stop measuring or leave a page. Read the <a href="/privacy/" class="underline underline-offset-4 focus-ring">privacy policy</a> and <a href="/methodology/" class="underline underline-offset-4 focus-ring">methodology</a> for details.
+      </p>
+    </section>
+  </div>
+</Layout>
+
+<script>
+  (function () {
+    var input = document.getElementById('tools-search') as HTMLInputElement | null;
+    var clearBtn = document.getElementById('tools-search-clear') as HTMLButtonElement | null;
+    var status = document.getElementById('tools-search-status');
+    var empty = document.getElementById('tools-empty');
+    var cards = Array.prototype.slice.call(document.querySelectorAll('[data-tool-card]')) as HTMLElement[];
+    var sections = Array.prototype.slice.call(document.querySelectorAll('[data-category-section]')) as HTMLElement[];
+    var chips = Array.prototype.slice.call(document.querySelectorAll('[data-filter]')) as HTMLButtonElement[];
+    var popular = document.getElementById('popular-tools-title')?.closest('section') as HTMLElement | null;
+    var popularCards = popular ? (Array.prototype.slice.call(popular.querySelectorAll('[data-tool-card]')) as HTMLElement[]) : [];
+    var mainCards = cards.filter(function (c) { return popularCards.indexOf(c) === -1; });
+    var activeFilter = 'all';
+
+    function terms(): string[] {
+      return (input?.value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+    }
+    function matches(card: HTMLElement, ts: string[]): boolean {
+      if (!ts.length) return true;
+      var hay = card.dataset.search || '';
+      for (var i = 0; i < ts.length; i++) if (hay.indexOf(ts[i]) === -1) return false;
+      return true;
+    }
+    function apply(): void {
+      var ts = terms();
+      var totalVisible = 0;
+      // Popular section always shows live popular tools matching the search and current category filter.
+      var popularVisible = 0;
+      popularCards.forEach(function (card) {
+        var show = matches(card, ts) && (activeFilter === 'all' || card.dataset.category === activeFilter);
+        card.hidden = !show;
+        if (show) popularVisible += 1;
+      });
+      if (popular) popular.hidden = popularVisible === 0;
+      mainCards.forEach(function (card) {
+        var show = matches(card, ts) && (activeFilter === 'all' || card.dataset.category === activeFilter);
+        card.hidden = !show;
+        if (show) totalVisible += 1;
+      });
+      sections.forEach(function (section) {
+        var visible = section.querySelectorAll('[data-tool-card]:not([hidden])').length;
+        section.hidden = visible === 0;
+      });
+      if (clearBtn) clearBtn.hidden = !(input?.value || '').trim() && activeFilter === 'all';
+      if (empty) empty.hidden = totalVisible > 0;
+      if (status) {
+        var label = activeFilter === 'all' ? 'all categories' : (chips.find(function (c) { return c.dataset.filter === activeFilter; })?.textContent || activeFilter);
+        if (ts.length) status.textContent = totalVisible + ' tool' + (totalVisible === 1 ? '' : 's') + ' match “' + (input?.value || '').trim() + '” in ' + label + '.';
+        else if (activeFilter !== 'all') status.textContent = 'Showing ' + totalVisible + ' tools in ' + label + '.';
+        else status.textContent = 'Showing all ' + mainCards.length + ' tools in six categories.';
+      }
+    }
+    input?.addEventListener('input', apply);
+    clearBtn?.addEventListener('click', function () {
+      if (input) input.value = '';
+      activeFilter = 'all';
+      chips.forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.filter === 'all' ? 'true' : 'false'); });
+      apply();
+      input?.focus();
+    });
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        activeFilter = chip.dataset.filter || 'all';
+        chips.forEach(function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
+        apply();
+      });
+    });
+    apply();
+  })();
+</script>

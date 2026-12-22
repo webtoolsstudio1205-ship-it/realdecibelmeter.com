@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, sep } from 'node:path';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const ROOT = new URL('../dist/', import.meta.url);
 const SITE = 'https://realdecibelmeter.com';
@@ -13,7 +14,7 @@ const SOCIAL_IMAGE = `${SITE}/og-image.png`;
 
 // ---------------------------------------------------------------------------
 // Route inventory (single source of truth for the audit)
-// INDEXABLE: exactly what the sitemap must contain (90 URLs, prod build).
+// INDEXABLE: exactly what the sitemap must contain (148 URLs, prod build).
 // NOINDEX: legal/utility pages that exist in dist with `noindex, follow`
 // and are excluded from the sitemap (see isNoindexPath in src/lib/seo.ts
 // and sitemapInclude in astro.config.mjs — the two lists must mirror it).
@@ -45,6 +46,29 @@ const INDEXABLE = [
   '/pt/guias/', '/pt/metodologia/', '/pt/microfone-nao-funciona/', '/pt/precisao/',
   '/pt/tabela-decibeis/',
   '/sound-level-meter/', '/speaker-test/', '/tone-generator/', '/validation/',
+  '/tools/',
+  '/tools/online-decibel-meter/', '/tools/real-time-sound-level-meter/', '/tools/noise-level-meter/',
+  '/tools/microphone-decibel-meter/', '/tools/ambient-noise-meter/', '/tools/spl-calculator/',
+  '/tools/average-decibel-calculator/', '/tools/decibel-addition-calculator/',
+  '/tools/decibel-difference-calculator/', '/tools/decibel-to-percentage-converter/',
+  '/tools/db-to-dbm-converter/', '/tools/db-to-dbfs-converter/', '/tools/sound-exposure-calculator/',
+  '/tools/noise-dose-calculator/', '/tools/noise-level-comparison-tool/',
+  '/tools/sound-level-history-tracker/', '/tools/peak-sound-level-meter/',
+  '/tools/min-max-sound-level-meter/', '/tools/sound-level-graph-generator/',
+  '/tools/noise-monitoring-timer/', '/tools/online-microphone-tester/',
+  '/tools/microphone-volume-tester/', '/tools/microphone-sensitivity-tester/',
+  '/tools/microphone-frequency-response-analyzer/', '/tools/microphone-input-level-monitor/',
+  '/a-weighted-decibel-meter/', '/blog/', '/dba-vs-dbc/', '/de/laerm-messen/', '/de/schallpegelmesser/',
+  '/de/ton-generator/', '/decibel-meter-for-classroom/', '/how-decibels-add-up/', '/how-loud-are-headphones/',
+  '/how-loud-is-a-city/', '/how-many-decibels-is-a-blender/', '/how-many-decibels-is-a-dishwasher/',
+  '/how-many-decibels-is-a-dog-bark/', '/how-many-decibels-is-a-hair-dryer/',
+  '/how-many-decibels-is-a-lawn-mower/', '/how-many-decibels-is-a-normal-conversation/',
+  '/how-many-decibels-is-a-pc-fan/', '/how-many-decibels-is-a-refrigerator/',
+  '/how-many-decibels-is-a-vacuum/', '/how-many-decibels-is-a-washing-machine/',
+  '/how-many-decibels-is-an-air-conditioner/', '/inverse-square-law-sound/', '/ja/db-sokutei/',
+  '/ja/decibel-measurement/', '/ja/onryo-sokutei/', '/ja/souon-sokutei/', '/neighbor-noise-complaint/',
+  '/nrr-vs-snr/', '/safe-noise-level-baby-sleep/', '/speaker-level-matching/',
+  '/what-is-a-decibel-meter-called/', '/workplace-noise-survey/',
 ];
 
 const NOINDEX = [
@@ -76,13 +100,14 @@ const check = (gate, ok, message) => {
   else GATES[gate].failures.push(message);
 };
 
-const rootPath = ROOT.pathname.replace(/^\/(?:[A-Za-z]:)/, (m) => m.slice(1)).replaceAll('/', sep);
+const rootPath = fileURLToPath(ROOT);
 const read = (file) => readFileSync(join(rootPath, file), 'utf8');
 const routeFile = (route) => route === '/' ? 'index.html' : `${route.slice(1)}index.html`;
 const decode = (value = '') => value.replaceAll('&amp;', '&').replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>');
 const meta = (html, name) => {
   const tag = new RegExp(`<meta\\b(?=[^>]*(?:name|property)=["']${name}["'])[^>]*>`, 'i').exec(html)?.[0] ?? '';
-  return decode(/content=["']([^"']*)["']/i.exec(tag)?.[1] ?? '');
+  const value = /(?:^|\s)content=(?:"([^"]*)"|'([^']*)')/i.exec(tag);
+  return decode(value ? (value[1] ?? value[2] ?? '') : '');
 };
 const linkValues = (html, rel) => [...html.matchAll(new RegExp(`<link\\b(?=[^>]*rel=["']${rel}["'])[^>]*>`, 'gi'))].map((match) => ({
   href: decode(/href=["']([^"']*)["']/i.exec(match[0])?.[1] ?? ''),
@@ -287,7 +312,7 @@ for (const locale of ['de', 'it', 'ja', 'es', 'fr', 'pt', 'ko']) {
 // --- Lighthouse prod report (if present): 4 category scores out of 100 ---------
 try {
   const lhPath = new URL('../lighthouse-prod-report.json', import.meta.url);
-  const lhRoot = lhPath.pathname.replace(/^\/(?:[A-Za-z]:)/, (m) => m.slice(1)).replaceAll('/', sep);
+  const lhRoot = fileURLToPath(lhPath);
   if (existsSync(lhRoot)) {
     const lh = JSON.parse(readFileSync(lhRoot, 'utf8'));
     for (const [key, label] of [['performance', 'Performance'], ['accessibility', 'Accessibility'], ['best-practices', 'Best Practices'], ['seo', 'SEO']]) {
@@ -347,7 +372,7 @@ const report = {
 };
 try {
   const outPath = new URL('../site-audit-scores.json', import.meta.url);
-  const outFs = outPath.pathname.replace(/^\/(?:[A-Za-z]:)/, (m) => m.slice(1)).replaceAll('/', sep);
+  const outFs = fileURLToPath(outPath);
   writeFileSync(outFs, `${JSON.stringify(report, null, 2)}\n`);
   console.log('Scores written to site-audit-scores.json');
 } catch { /* stdout is the contract; file is a bonus */ }

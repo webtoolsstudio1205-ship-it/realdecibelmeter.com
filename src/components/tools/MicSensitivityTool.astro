@@ -1,0 +1,407 @@
+---
+interface Props {
+  slug: string;
+}
+---
+
+<section id="msens-tool" class="panel p-5 sm:p-6" data-msens-root aria-label="Microphone sensitivity tester">
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="panel-raised inline-flex items-center gap-2 text-[12px] font-medium rounded-md px-2.5 py-1">
+      <span id="msens-state-dot" class="inline-block rounded-full" style="width:7px;height:7px;background:var(--muted)" aria-hidden="true"></span>
+      <span id="msens-state-text">Idle</span>
+    </span>
+    <span class="panel-raised inline-flex items-center gap-2 text-[12px] font-mono rounded-md px-2.5 py-1" style="color:var(--muted)">
+      <span>Mic permission:</span><strong id="msens-perm" class="font-semibold">Not requested</strong>
+    </span>
+    <span class="panel-raised inline-flex items-center gap-2 text-[12px] font-mono rounded-md px-2.5 py-1" style="color:var(--muted)">
+      <span>Input:</span><strong id="msens-device" class="font-semibold" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</strong>
+    </span>
+  </div>
+
+  <div class="grid gap-5 lg:grid-cols-2 mt-5">
+    <div class="panel-raised p-4 sm:p-5">
+      <p class="eyebrow">Relative 1 kHz loopback test</p>
+      <h3 class="text-lg font-semibold tracking-tight mt-1">Play a quiet tone, capture it with the mic</h3>
+      <p class="text-xs mt-2 leading-5" style="color:var(--muted)">
+        Keep system volume low. The tool plays a quiet 1 kHz sine through your output device and measures how much of it reaches the microphone. The result is relative to this speaker, room and gain setup — not absolute sensitivity.
+      </p>
+
+      <div class="grid grid-cols-2 gap-3 mt-4" aria-live="polite">
+        <div class="panel p-3">
+          <p class="text-[11px] font-mono uppercase tracking-wider" style="color:var(--muted)">1 kHz band level</p>
+          <p class="mt-1"><span id="msens-band" class="tabular text-3xl font-semibold">--</span> <span class="text-xs font-mono" style="color:var(--muted)">dBFS</span></p>
+        </div>
+        <div class="panel p-3">
+          <p class="text-[11px] font-mono uppercase tracking-wider" style="color:var(--muted)">Broadband RMS</p>
+          <p class="mt-1"><span id="msens-rms" class="tabular text-3xl font-semibold">--</span> <span class="text-xs font-mono" style="color:var(--muted)">dBFS</span></p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 mt-3">
+        <span id="msens-clip" class="tool-chip" style="color:var(--muted)">No clipping detected</span>
+        <span id="msens-level-note" class="text-xs font-mono" style="color:var(--muted)">Raw digital levels</span>
+      </div>
+
+      <div class="flex flex-wrap gap-2 mt-4">
+        <button id="msens-start" type="button" class="btn-primary focus-ring">Start 1 kHz loopback</button>
+        <button id="msens-stop" type="button" class="btn-secondary focus-ring" hidden>Stop loopback</button>
+      </div>
+      <p id="msens-loop-msg" class="text-xs mt-2 leading-5" role="status" style="color:var(--muted)">Start with low speaker volume. Stop immediately if you hear feedback or the clip warning appears.</p>
+    </div>
+
+    <div class="panel-raised p-4 sm:p-5">
+      <p class="eyebrow">Manual sensitivity conversion</p>
+      <h3 class="text-lg font-semibold tracking-tight mt-1">Known SPL + measured output voltage</h3>
+      <p class="text-xs mt-2 leading-5" style="color:var(--muted)">
+        Enter a sound pressure level you know (typically 94 dB SPL = 1 Pa at 1 kHz) and the AC output voltage you measured from the microphone. The calculator normalises to 1 pascal and converts to dBV/Pa.
+      </p>
+      <div class="tool-grid mt-4">
+        <label class="tool-field">
+          <span class="tool-label">Reference SPL (dB SPL)</span>
+          <input id="msens-ref-spl" class="tool-input" type="number" inputmode="decimal" step="0.1" value="94" />
+        </label>
+        <label class="tool-field">
+          <span class="tool-label">Measured output voltage (mV)</span>
+          <input id="msens-voltage" class="tool-input" type="number" inputmode="decimal" step="0.01" min="0" value="10" />
+        </label>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 mt-4">
+        <button id="msens-calc" type="button" class="btn-primary focus-ring">Calculate sensitivity</button>
+        <p id="msens-calc-msg" class="tool-msg" role="status"></p>
+      </div>
+      <dl class="tool-result-grid mt-4" aria-live="polite">
+        <div class="tool-result"><dt>Sensitivity at 94 dB SPL (1 Pa)</dt><dd id="msens-res-mvpa">--</dd></div>
+        <div class="tool-result"><dt>dBV per pascal</dt><dd id="msens-res-dbvpa">--</dd></div>
+        <div class="tool-result"><dt>Volts per pascal</dt><dd id="msens-res-vpa">--</dd></div>
+      </dl>
+      <p class="tool-warn mt-3">Formula: S_mV = V_mV × 10^((94 − L_ref)/20), then dBV/Pa = 20 log10(S_mV / 1000). Use an AC millivolt measurement — browser dBFS readings are not a substitute for measured output voltage.</p>
+    </div>
+  </div>
+
+  <div id="msens-error" class="tool-error mt-4" role="alert" hidden>
+    <p id="msens-error-title" class="font-semibold text-[15px]"></p>
+    <p id="msens-error-msg" class="text-sm mt-1" style="color:var(--muted)"></p>
+    <p class="text-sm mt-2"><strong>Recovery: </strong><span id="msens-error-fix"></span></p>
+    <div class="flex flex-wrap gap-2 mt-3">
+      <button id="msens-retry" type="button" class="btn-primary focus-ring">Try again</button>
+      <button id="msens-dismiss" type="button" class="btn-secondary focus-ring">Dismiss</button>
+    </div>
+  </div>
+  <div id="msens-announcer" class="sr-only" role="status" aria-live="polite"></div>
+</section>
+
+<script>
+  import {
+    audioContextConstructor,
+    describeMicError,
+    isMicCaptureSupported,
+    permissionLabel,
+    queryMicPermission,
+    requestMicStream,
+    stopMicStream,
+    type MicPermissionState,
+  } from '../../lib/mic-client.js';
+
+  const root = document.getElementById('msens-tool');
+  if (root) initMicSensitivity();
+
+  function initMicSensitivity() {
+    const $ = (id: string): HTMLElement | null => document.getElementById(id);
+    const els = {
+      dot: $('msens-state-dot'), state: $('msens-state-text'), perm: $('msens-perm'), device: $('msens-device'),
+      band: $('msens-band'), rms: $('msens-rms'), clip: $('msens-clip'), levelNote: $('msens-level-note'),
+      start: $('msens-start'), stop: $('msens-stop'), loopMsg: $('msens-loop-msg'),
+      refSpl: $('msens-ref-spl') as HTMLInputElement | null, voltage: $('msens-voltage') as HTMLInputElement | null,
+      calc: $('msens-calc'), calcMsg: $('msens-calc-msg'),
+      resMvpa: $('msens-res-mvpa'), resDbvpa: $('msens-res-dbvpa'), resVpa: $('msens-res-vpa'),
+      err: $('msens-error'), errTitle: $('msens-error-title'), errMsg: $('msens-error-msg'), errFix: $('msens-error-fix'),
+      retry: $('msens-retry'), dismiss: $('msens-dismiss'), announcer: $('msens-announcer'),
+    };
+
+    const FLOOR_DB = -120;
+    let stream: MediaStream | null = null;
+    let ctx: AudioContext | null = null;
+    let source: MediaStreamAudioSourceNode | null = null;
+    let analyser: AnalyserNode | null = null;
+    let oscillator: OscillatorNode | null = null;
+    let toneGain: GainNode | null = null;
+    let timeBuf: Float32Array<ArrayBuffer> | null = null;
+    let freqBuf: Float32Array<ArrayBuffer> | null = null;
+    let rafId = 0;
+    let running = false;
+    let lastPaint = 0;
+    let bandSmooth: number | null = null;
+    let rmsSmooth: number | null = null;
+    let lastBand: number | null = null;
+    let lastRms: number | null = null;
+    let clipActive = false;
+
+    function setStatus(kind: 'idle' | 'requesting' | 'running' | 'stopped' | 'error', text: string): void {
+      if (els.state) els.state.textContent = text;
+      const colors: Record<string, string> = { idle: 'var(--muted)', requesting: '#f59e0b', running: '#22c55e', stopped: 'var(--muted)', error: '#ef4444' };
+      if (els.dot) els.dot.style.background = colors[kind] ?? 'var(--muted)';
+      if (root) root.dataset.state = kind;
+    }
+    function announce(text: string): void {
+      if (els.announcer) els.announcer.textContent = text;
+    }
+    function setPerm(state: MicPermissionState): void {
+      if (els.perm) els.perm.textContent = permissionLabel(state);
+    }
+    function setRunningUi(on: boolean): void {
+      if (els.start) els.start.hidden = on;
+      if (els.stop) els.stop.hidden = !on;
+    }
+    function showError(title: string, message: string, fix: string): void {
+      if (els.err) els.err.hidden = false;
+      if (els.errTitle) els.errTitle.textContent = title;
+      if (els.errMsg) els.errMsg.textContent = message;
+      if (els.errFix) els.errFix.textContent = fix;
+      setStatus('error', 'Attention needed');
+      announce(`${title}. ${message}`);
+    }
+    function errorTitle(err: unknown): string {
+      const name = (err as { name?: string } | null)?.name ?? '';
+      if (name === 'NotAllowedError' || name === 'SecurityError') return 'Microphone permission denied';
+      if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'No microphone detected';
+      if (name === 'NotReadableError' || name === 'TrackStartError') return 'Microphone is busy';
+      if (name === 'NotSupportedError') return 'Browser not supported';
+      return 'Microphone could not be started';
+    }
+    function recoveryFix(err: unknown): string {
+      const name = (err as { name?: string } | null)?.name ?? '';
+      if (name === 'NotAllowedError' || name === 'SecurityError') return 'Allow microphone access from the address-bar site permissions, then press Try again.';
+      if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'Connect or enable a microphone, then press Try again.';
+      if (name === 'NotReadableError' || name === 'TrackStartError') return 'Close other apps or tabs using the microphone, then press Try again.';
+      if (name === 'NotSupportedError') return 'Use a current browser over HTTPS or localhost.';
+      return 'Reconnect the microphone and press Try again.';
+    }
+    function dbFromAmp(v: number): number {
+      return v > 0 ? Math.max(FLOOR_DB, 20 * Math.log10(v)) : FLOOR_DB;
+    }
+    function fmt(v: number | null): string {
+      if (v == null || !Number.isFinite(v)) return '--';
+      return v <= FLOOR_DB + 0.05 ? '-120.0' : v.toFixed(1);
+    }
+
+    function band1kLevel(an: AnalyserNode, data: Float32Array<ArrayBuffer>): number {
+      an.getFloatFrequencyData(data);
+      const binHz = (ctx?.sampleRate ?? 48000) / an.fftSize;
+      const lo = Math.max(1, Math.floor((1000 - 60) / binHz));
+      const hi = Math.min(data.length - 2, Math.ceil((1000 + 60) / binHz));
+      let power = 0;
+      let count = 0;
+      for (let k = lo; k <= hi; k++) {
+        const val = data[k];
+        if (Number.isFinite(val)) {
+          power += Math.pow(10, val / 10);
+          count += 1;
+        }
+      }
+      if (count === 0 || power <= 0) return FLOOR_DB;
+      return Math.max(FLOOR_DB, 10 * Math.log10(power / count));
+    }
+
+    function frame(now: number): void {
+      rafId = 0;
+      if (!running || !analyser || !timeBuf || !freqBuf) return;
+      analyser.getFloatTimeDomainData(timeBuf);
+      let sumSq = 0;
+      let peak = 0;
+      for (let i = 0; i < timeBuf.length; i++) {
+        const x = timeBuf[i];
+        sumSq += x * x;
+        const ax = Math.abs(x);
+        if (ax > peak) peak = ax;
+      }
+      const rmsDb = dbFromAmp(Math.sqrt(sumSq / timeBuf.length));
+      const bandDb = band1kLevel(analyser, freqBuf);
+      const peakDb = dbFromAmp(peak);
+      bandSmooth = bandSmooth == null ? bandDb : bandSmooth * 0.82 + bandDb * 0.18;
+      rmsSmooth = rmsSmooth == null ? rmsDb : rmsSmooth * 0.82 + rmsDb * 0.18;
+      if (now - lastPaint >= 100) {
+        lastPaint = now;
+        lastBand = bandSmooth;
+        lastRms = rmsSmooth;
+        if (els.band) els.band.textContent = fmt(bandSmooth);
+        if (els.rms) els.rms.textContent = fmt(rmsSmooth);
+        const clipping = peakDb >= -0.5;
+        if (clipping !== clipActive) {
+          clipActive = clipping;
+          if (els.clip) {
+            els.clip.textContent = clipping ? 'Clipping risk — lower system volume' : 'No clipping detected';
+            els.clip.style.color = clipping ? '#f87171' : 'var(--muted)';
+            els.clip.style.borderColor = clipping ? 'rgba(248,113,113,0.5)' : 'var(--border)';
+          }
+        }
+      }
+      rafId = requestAnimationFrame(frame);
+    }
+
+    function teardown(): void {
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      try { oscillator?.stop(); } catch { /* noop */ }
+      try { oscillator?.disconnect(); } catch { /* noop */ }
+      try { toneGain?.disconnect(); } catch { /* noop */ }
+      try { source?.disconnect(); } catch { /* noop */ }
+      try { analyser?.disconnect(); } catch { /* noop */ }
+      oscillator = null;
+      toneGain = null;
+      source = null;
+      analyser = null;
+      timeBuf = null;
+      freqBuf = null;
+      stopMicStream(stream);
+      stream = null;
+      if (ctx) {
+        const c = ctx;
+        ctx = null;
+        try { void c.close(); } catch { /* noop */ }
+      }
+      setRunningUi(false);
+    }
+
+    async function startLoopback(): Promise<void> {
+      if (els.err) els.err.hidden = true;
+      if (running) return;
+      if (!isMicCaptureSupported()) {
+        showError('Browser not supported', 'Microphone capture through getUserMedia is unavailable in this browser or insecure context.', 'Open this page in a current browser over HTTPS or localhost.');
+        return;
+      }
+      setStatus('requesting', 'Requesting permission…');
+      if (els.loopMsg) els.loopMsg.textContent = 'Waiting for microphone permission…';
+      try {
+        const result = await requestMicStream();
+        stream = result.stream;
+        setPerm('granted');
+        if (els.device) els.device.textContent = result.label;
+        const Ctor = audioContextConstructor();
+        if (!Ctor) {
+          teardown();
+          showError('Browser not supported', 'This browser does not expose the Web Audio API.', 'Open this page in a current browser.');
+          return;
+        }
+        ctx = new Ctor();
+        await ctx.resume();
+        source = ctx.createMediaStreamSource(stream);
+        analyser = ctx.createAnalyser();
+        analyser.fftSize = 4096;
+        analyser.smoothingTimeConstant = 0.3;
+        source.connect(analyser);
+        timeBuf = new Float32Array(analyser.fftSize);
+        freqBuf = new Float32Array(analyser.frequencyBinCount);
+        oscillator = ctx.createOscillator();
+        oscillator.type = 'sine';
+        oscillator.frequency.value = 1000;
+        toneGain = ctx.createGain();
+        toneGain.gain.value = 0.04;
+        oscillator.connect(toneGain);
+        toneGain.connect(ctx.destination);
+        oscillator.start();
+        const track = stream.getAudioTracks()[0];
+        if (track) {
+          track.addEventListener('ended', () => {
+            if (!running) return;
+            teardown();
+            showError('Microphone disconnected', 'The selected input stopped delivering audio mid-session.', 'Reconnect the microphone and press Try again.');
+          });
+        }
+        running = true;
+        lastPaint = 0;
+        bandSmooth = null;
+        rmsSmooth = null;
+        clipActive = false;
+        if (els.band) els.band.textContent = '--';
+        if (els.rms) els.rms.textContent = '--';
+        if (els.clip) {
+          els.clip.textContent = 'No clipping detected';
+          els.clip.style.color = 'var(--muted)';
+          els.clip.style.borderColor = 'var(--border)';
+        }
+        setRunningUi(true);
+        setStatus('running', 'Loopback running');
+        if (els.loopMsg) els.loopMsg.textContent = 'Playing a quiet 1 kHz tone and capturing it through the microphone. Keep the setup steady and volume low.';
+        announce('1 kHz loopback test running');
+        rafId = requestAnimationFrame(frame);
+      } catch (err) {
+        teardown();
+        const p = await queryMicPermission().catch(() => 'unknown' as MicPermissionState);
+        setPerm(p);
+        if (els.loopMsg) els.loopMsg.textContent = 'Loopback test could not start. See the message below.';
+        showError(errorTitle(err), describeMicError(err), recoveryFix(err));
+      }
+    }
+
+    function fmtAuto(n: number, digits = 3): string {
+      if (!Number.isFinite(n)) return '—';
+      const abs = Math.abs(n);
+      if (abs !== 0 && (abs >= 1e6 || abs < 0.001)) return n.toExponential(3);
+      return n.toLocaleString(undefined, { maximumFractionDigits: digits });
+    }
+    function calcSensitivity(): void {
+      const refSpl = Number.parseFloat(els.refSpl?.value ?? '');
+      const mv = Number.parseFloat(els.voltage?.value ?? '');
+      const msg = els.calcMsg;
+      const fail = (text: string) => {
+        if (msg) { msg.textContent = text; msg.style.color = '#f87171'; }
+        if (els.resMvpa) els.resMvpa.textContent = '--';
+        if (els.resDbvpa) els.resDbvpa.textContent = '--';
+        if (els.resVpa) els.resVpa.textContent = '--';
+      };
+      if (!Number.isFinite(refSpl) || !Number.isFinite(mv)) { fail('Enter numbers for reference SPL and output voltage.'); return; }
+      if (refSpl < -20 || refSpl > 200) { fail('Reference SPL must be between -20 and 200 dB SPL.'); return; }
+      if (mv <= 0) { fail('Measured output voltage must be greater than zero.'); return; }
+      const sMv = mv * Math.pow(10, (94 - refSpl) / 20);
+      if (!Number.isFinite(sMv) || sMv <= 0) { fail('Those values do not produce a finite sensitivity.'); return; }
+      const vPerPa = sMv / 1000;
+      const dbvPerPa = 20 * Math.log10(vPerPa);
+      if (els.resMvpa) els.resMvpa.textContent = `${fmtAuto(sMv, 3)} mV/Pa`;
+      if (els.resDbvpa) els.resDbvpa.textContent = `${dbvPerPa >= 0 ? '+' : ''}${dbvPerPa.toFixed(2)} dBV/Pa`;
+      if (els.resVpa) els.resVpa.textContent = `${fmtAuto(vPerPa, 5)} V/Pa`;
+      if (msg) {
+        msg.style.color = 'var(--muted)';
+        msg.textContent = `${fmtAuto(mv, 3)} mV at ${refSpl.toFixed(1)} dB SPL normalises to ${fmtAuto(sMv, 3)} mV/Pa at 94 dB SPL.`;
+      }
+    }
+
+    els.start?.addEventListener('click', () => { void startLoopback(); });
+    els.stop?.addEventListener('click', () => {
+      teardown();
+      setStatus('stopped', 'Loopback stopped');
+      if (els.loopMsg) {
+        const keep = lastBand != null && lastRms != null
+          ? `Stopped. Last captured values: ${fmt(lastBand)} dBFS around 1 kHz, ${fmt(lastRms)} dBFS broadband RMS.`
+          : 'Loopback stopped. Microphone stream released.';
+        els.loopMsg.textContent = keep;
+      }
+      announce('Loopback stopped and microphone released');
+    });
+    els.calc?.addEventListener('click', calcSensitivity);
+    els.retry?.addEventListener('click', () => { void startLoopback(); });
+    els.dismiss?.addEventListener('click', () => {
+      if (els.err) els.err.hidden = true;
+      if (!running) setStatus('idle', 'Idle');
+    });
+    root?.addEventListener('keydown', (e) => {
+      const ev = e as KeyboardEvent;
+      if (ev.key !== 'Enter') return;
+      const t = ev.target as HTMLElement;
+      if (t.tagName === 'BUTTON') return;
+      if (root?.contains(t) && t.tagName === 'INPUT') {
+        ev.preventDefault();
+        els.calc?.click();
+      }
+    });
+
+    function cleanup(): void {
+      teardown();
+    }
+    window.addEventListener('pagehide', cleanup, { once: true });
+
+    void queryMicPermission().then(setPerm);
+    setRunningUi(false);
+    calcSensitivity();
+  }
+</script>

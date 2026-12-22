@@ -1,0 +1,726 @@
+---
+interface Props {
+  slug: string;
+}
+---
+
+<section id="mresp-tool" class="panel p-5 sm:p-6" data-mresp-root aria-label="Microphone frequency response analyzer">
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="panel-raised inline-flex items-center gap-2 text-[12px] font-medium rounded-md px-2.5 py-1">
+      <span id="mresp-state-dot" class="inline-block rounded-full" style="width:7px;height:7px;background:var(--muted)" aria-hidden="true"></span>
+      <span id="mresp-state-text">Idle</span>
+    </span>
+    <span class="panel-raised inline-flex items-center gap-2 text-[12px] font-mono rounded-md px-2.5 py-1" style="color:var(--muted)">
+      <span>Mic permission:</span><strong id="mresp-perm" class="font-semibold">Not requested</strong>
+    </span>
+    <span class="panel-raised inline-flex items-center gap-2 text-[12px] font-mono rounded-md px-2.5 py-1" style="color:var(--muted)">
+      <span>Input:</span><strong id="mresp-device" class="font-semibold" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</strong>
+    </span>
+  </div>
+
+  <div class="flex flex-wrap items-end justify-between gap-4 mt-5">
+    <fieldset>
+      <legend class="eyebrow mb-2">Analysis mode</legend>
+      <div class="tool-seg" role="radiogroup" aria-label="Analysis mode">
+        <label class="tool-seg-opt"><input type="radio" name="mresp-mode" value="live" checked /><span>Live spectrum</span></label>
+        <label class="tool-seg-opt"><input type="radio" name="mresp-mode" value="sweep" /><span>Sweep response</span></label>
+      </div>
+    </fieldset>
+    <div class="flex flex-wrap gap-2">
+      <button id="mresp-start" type="button" class="btn-primary focus-ring">Start live spectrum</button>
+      <button id="mresp-stop" type="button" class="btn-secondary focus-ring" hidden>Stop</button>
+    </div>
+  </div>
+  <p id="mresp-mode-info" class="text-xs mt-3 leading-5" style="color:var(--muted)">
+    Live spectrum draws the incoming sound from 30 Hz to 16 kHz. It shows the source and room, not the microphone's calibrated response.
+  </p>
+
+  <div class="panel-raised p-2 sm:p-3 mt-3">
+    <canvas id="mresp-chart" class="tool-canvas" style="height:270px" role="img" aria-label="Microphone frequency spectrum chart"></canvas>
+    <p id="mresp-chart-empty" class="text-xs px-1 py-1" style="color:var(--muted)">Choose a mode and press Start. Keep system volume low when running the sweep.</p>
+  </div>
+
+  <dl class="tool-result-grid mt-4" aria-live="polite">
+    <div class="tool-result"><dt id="mresp-r1-label">Peak frequency</dt><dd id="mresp-r1">--</dd></div>
+    <div class="tool-result"><dt id="mresp-r2-label">Peak level</dt><dd id="mresp-r2">--</dd></div>
+    <div class="tool-result"><dt id="mresp-r3-label">Display range</dt><dd id="mresp-r3">30 Hz – 16 kHz</dd></div>
+  </dl>
+  <p id="mresp-msg" class="text-xs mt-3 leading-5" role="status" style="color:var(--muted)">Microphone is idle. Audio stays in this tab and the stream stops when you press Stop or leave the page.</p>
+
+  <details class="panel-raised p-4 mt-4">
+    <summary class="cursor-pointer focus-ring font-semibold" style="min-height:44px;display:flex;align-items:center">About the sweep test and its limits</summary>
+    <div class="text-sm mt-2 leading-6 grid gap-2" style="color:var(--muted)">
+      <p>The sweep mode plays a quiet exponential sine sweep from 100 Hz to 10 kHz over about 6 seconds through your output device and captures it with the microphone. Captured energy is averaged in 25 log-spaced bands with centres f_i = 100 × 10^(i/12), then normalised so the 1 kHz band (band 12) reads 0 dB.</p>
+      <p>The curve reflects your speaker, room, distance, microphone and browser processing together. It is a relative response, not an absolute microphone calibration. Use low volume to avoid feedback or clipping.</p>
+    </div>
+  </details>
+
+  <div id="mresp-error" class="tool-error mt-4" role="alert" hidden>
+    <p id="mresp-error-title" class="font-semibold text-[15px]"></p>
+    <p id="mresp-error-msg" class="text-sm mt-1" style="color:var(--muted)"></p>
+    <p class="text-sm mt-2"><strong>Recovery: </strong><span id="mresp-error-fix"></span></p>
+    <div class="flex flex-wrap gap-2 mt-3">
+      <button id="mresp-retry" type="button" class="btn-primary focus-ring">Try again</button>
+      <button id="mresp-dismiss" type="button" class="btn-secondary focus-ring">Dismiss</button>
+    </div>
+  </div>
+  <div id="mresp-announcer" class="sr-only" role="status" aria-live="polite"></div>
+</section>
+
+<script>
+  import {
+    audioContextConstructor,
+    describeMicError,
+    isMicCaptureSupported,
+    permissionLabel,
+    queryMicPermission,
+    requestMicStream,
+    stopMicStream,
+    type MicPermissionState,
+  } from '../../lib/mic-client.js';
+
+  const root = document.getElementById('mresp-tool');
+  if (root) initMicResponse();
+
+  function initMicResponse() {
+    const $ = (id: string): HTMLElement | null => document.getElementById(id);
+    const els = {
+      dot: $('mresp-state-dot'), state: $('mresp-state-text'), perm: $('mresp-perm'), device: $('mresp-device'),
+      start: $('mresp-start'), stop: $('mresp-stop'), modeInfo: $('mresp-mode-info'),
+      chart: $('mresp-chart') as HTMLCanvasElement | null, chartEmpty: $('mresp-chart-empty'),
+      r1Label: $('mresp-r1-label'), r1: $('mresp-r1'), r2Label: $('mresp-r2-label'), r2: $('mresp-r2'),
+      r3Label: $('mresp-r3-label'), r3: $('mresp-r3'), msg: $('mresp-msg'),
+      err: $('mresp-error'), errTitle: $('mresp-error-title'), errMsg: $('mresp-error-msg'), errFix: $('mresp-error-fix'),
+      retry: $('mresp-retry'), dismiss: $('mresp-dismiss'), announcer: $('mresp-announcer'),
+    };
+
+    const SWEEP_DURATION = 6;
+    const SWEEP_FMIN = 100;
+    const SWEEP_FMAX = 10000;
+    const BAND_COUNT = 25;
+    const FLOOR_DB = -100;
+    const bandCenters: number[] = [];
+    for (let i = 0; i < BAND_COUNT; i++) bandCenters.push(SWEEP_FMIN * Math.pow(10, i / 12));
+    const bandHalfRatio = Math.pow(10, 0.5 / 12);
+
+    let mode: 'live' | 'sweep' = 'live';
+    let running = false;
+    let activeMode: 'live' | 'sweep' | null = null;
+    let stream: MediaStream | null = null;
+    let ctx: AudioContext | null = null;
+    let source: MediaStreamAudioSourceNode | null = null;
+    let analyser: AnalyserNode | null = null;
+    let oscillator: OscillatorNode | null = null;
+    let sweepGain: GainNode | null = null;
+    let freqBuf: Float32Array<ArrayBuffer> | null = null;
+    let lastSpectrum: Float32Array | null = null;
+    let rafId = 0;
+    let lastPaint = 0;
+    let sweepStart = 0;
+    let bandSumPower = new Float64Array(BAND_COUNT);
+    let bandFrames = 0;
+    let sweepResult: number[] | null = null;
+    let sweepProgressPct = 0;
+    let sweepCurrentFreq = SWEEP_FMIN;
+
+    function setStatus(kind: 'idle' | 'requesting' | 'running' | 'complete' | 'stopped' | 'error', text: string): void {
+      if (els.state) els.state.textContent = text;
+      const colors: Record<string, string> = { idle: 'var(--muted)', requesting: '#f59e0b', running: '#22c55e', complete: '#22d3ee', stopped: 'var(--muted)', error: '#ef4444' };
+      if (els.dot) els.dot.style.background = colors[kind] ?? 'var(--muted)';
+      if (root) root.dataset.state = kind;
+    }
+    function announce(text: string): void {
+      if (els.announcer) els.announcer.textContent = text;
+    }
+    function setPerm(state: MicPermissionState): void {
+      if (els.perm) els.perm.textContent = permissionLabel(state);
+    }
+    function setButtons(): void {
+      if (els.start) els.start.hidden = running;
+      if (els.stop) els.stop.hidden = !running;
+      if (els.start) els.start.textContent = mode === 'sweep' ? 'Start sweep response' : 'Start live spectrum';
+    }
+    function showError(title: string, message: string, fix: string): void {
+      if (els.err) els.err.hidden = false;
+      if (els.errTitle) els.errTitle.textContent = title;
+      if (els.errMsg) els.errMsg.textContent = message;
+      if (els.errFix) els.errFix.textContent = fix;
+      setStatus('error', 'Attention needed');
+      announce(`${title}. ${message}`);
+    }
+    function errorTitle(err: unknown): string {
+      const name = (err as { name?: string } | null)?.name ?? '';
+      if (name === 'NotAllowedError' || name === 'SecurityError') return 'Microphone permission denied';
+      if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'No microphone detected';
+      if (name === 'NotReadableError' || name === 'TrackStartError') return 'Microphone is busy';
+      if (name === 'NotSupportedError') return 'Browser not supported';
+      return 'Microphone could not be started';
+    }
+    function recoveryFix(err: unknown): string {
+      const name = (err as { name?: string } | null)?.name ?? '';
+      if (name === 'NotAllowedError' || name === 'SecurityError') return 'Allow microphone access from the address-bar site permissions, then press Try again.';
+      if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'Connect or enable a microphone, then press Try again.';
+      if (name === 'NotReadableError' || name === 'TrackStartError') return 'Close other apps or tabs using the microphone, then press Try again.';
+      if (name === 'NotSupportedError') return 'Use a current browser over HTTPS or localhost.';
+      return 'Reconnect the microphone and press Try again.';
+    }
+    function cssVar(name: string, fallback: string): string {
+      const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return v || fallback;
+    }
+    function fmtFreq(hz: number): string {
+      if (!Number.isFinite(hz) || hz <= 0) return '--';
+      if (hz >= 1000) return `${(hz / 1000).toFixed(hz >= 10000 ? 1 : 2)} kHz`;
+      return `${Math.round(hz)} Hz`;
+    }
+    function signed(v: number, digits = 1): string {
+      return `${v >= 0 ? '+' : ''}${v.toFixed(digits)}`;
+    }
+
+    // -- chart rendering -----------------------------------------------------
+    function setupCanvas(): { g: CanvasRenderingContext2D; w: number; h: number } | null {
+      const canvas = els.chart;
+      if (!canvas) return null;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = Math.max(280, Math.round(canvas.clientWidth || canvas.parentElement?.clientWidth || 320));
+      const h = 270;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      canvas.style.height = `${h}px`;
+      const g = canvas.getContext('2d');
+      if (!g) return null;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, w, h);
+      return { g, w, h };
+    }
+    const LEFT = 44;
+    const RIGHT = 12;
+    const TOP = 14;
+    const BOTTOM = 28;
+    function xForFreq(freq: number, fmin: number, fmax: number, w: number): number {
+      return LEFT + (Math.log10(freq / fmin) / Math.log10(fmax / fmin)) * (w - LEFT - RIGHT);
+    }
+    function drawGrid(g: CanvasRenderingContext2D, w: number, h: number, fmin: number, fmax: number, yLabels: number[], yMin: number, yMax: number, yUnit: string): void {
+      const muted = cssVar('--muted', '#8a8f98');
+      const border = cssVar('--border', '#23252a');
+      const plotW = w - LEFT - RIGHT;
+      const plotH = h - TOP - BOTTOM;
+      g.font = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      g.fillStyle = muted;
+      g.strokeStyle = border;
+      g.lineWidth = 1;
+      g.textAlign = 'right';
+      g.textBaseline = 'middle';
+      yLabels.forEach((label) => {
+        const frac = (yMax - label) / (yMax - yMin);
+        const y = TOP + frac * plotH;
+        g.beginPath();
+        g.moveTo(LEFT, y);
+        g.lineTo(LEFT + plotW, y);
+        g.stroke();
+        g.fillText(String(label), LEFT - 6, y);
+      });
+      g.save();
+      g.translate(11, TOP + plotH / 2);
+      g.rotate(-Math.PI / 2);
+      g.textAlign = 'center';
+      g.fillText(yUnit, 0, 0);
+      g.restore();
+      const gridFreqs = [30, 100, 300, 1000, 3000, 10000, 16000].filter((f) => f >= fmin && f <= fmax);
+      gridFreqs.forEach((f) => {
+        const x = xForFreq(f, fmin, fmax, w);
+        g.beginPath();
+        g.moveTo(x, TOP);
+        g.lineTo(x, TOP + plotH);
+        g.stroke();
+        g.textAlign = 'center';
+        g.textBaseline = 'top';
+        g.fillText(f >= 1000 ? `${f / 1000}k` : String(f), x, TOP + plotH + 6);
+      });
+      g.textAlign = 'right';
+      g.textBaseline = 'bottom';
+      g.fillText('Hz', w - RIGHT, h - 2);
+    }
+    function drawPlaceholder(message: string): void {
+      const info = setupCanvas();
+      if (!info) return;
+      const { g, w, h } = info;
+      const muted = cssVar('--muted', '#8a8f98');
+      const border = cssVar('--border', '#23252a');
+      g.strokeStyle = border;
+      g.lineWidth = 1;
+      g.setLineDash([4, 4]);
+      g.strokeRect(LEFT, TOP, w - LEFT - RIGHT, h - TOP - BOTTOM);
+      g.setLineDash([]);
+      g.fillStyle = muted;
+      g.font = '12px ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(message, LEFT + (w - LEFT - RIGHT) / 2, TOP + (h - TOP - BOTTOM) / 2);
+    }
+    function drawLive(): void {
+      const info = setupCanvas();
+      if (!info || !lastSpectrum || !ctx) return;
+      const { g, w, h } = info;
+      const yMin = -100;
+      const yMax = 0;
+      drawGrid(g, w, h, 30, 16000, [0, -25, -50, -75, -100], yMin, yMax, 'dBFS');
+      const plotW = w - LEFT - RIGHT;
+      const plotH = h - TOP - BOTTOM;
+      const binHz = ctx.sampleRate / (analyser?.fftSize ?? 4096);
+      const accent = cssVar('--accent', '#22d3ee');
+      const yFor = (db: number) => {
+        const clamped = Math.max(yMin, Math.min(yMax, db));
+        return TOP + ((yMax - clamped) / (yMax - yMin)) * plotH;
+      };
+      g.save();
+      g.beginPath();
+      g.rect(LEFT, TOP, plotW, plotH);
+      g.clip();
+      let started = false;
+      g.beginPath();
+      for (let k = 1; k < lastSpectrum.length; k++) {
+        const freq = k * binHz;
+        if (freq < 30 || freq > 16000) continue;
+        const x = xForFreq(freq, 30, 16000, w);
+        const raw = lastSpectrum[k];
+        const db = Number.isFinite(raw) ? raw : yMin;
+        const y = yFor(db);
+        if (!started) { g.moveTo(x, y); started = true; }
+        else g.lineTo(x, y);
+      }
+      g.strokeStyle = accent;
+      g.lineWidth = 1.8;
+      g.lineJoin = 'round';
+      g.stroke();
+      g.restore();
+    }
+    function drawSweepFinal(): void {
+      if (!sweepResult) return;
+      const info = setupCanvas();
+      if (!info) return;
+      const { g, w, h } = info;
+      drawGrid(g, w, h, 100, 10000, [30, 15, 0, -15, -30], -30, 30, 'Rel. dB');
+      const plotW = w - LEFT - RIGHT;
+      const plotH = h - TOP - BOTTOM;
+      const accent = cssVar('--accent', '#22d3ee');
+      const success = cssVar('--color-semantic-success', '#22c55e');
+      const yFor = (db: number) => TOP + ((30 - Math.max(-30, Math.min(30, db))) / 60) * plotH;
+      g.save();
+      g.beginPath();
+      g.rect(LEFT, TOP, plotW, plotH);
+      g.clip();
+      // area
+      g.beginPath();
+      sweepResult.forEach((db, i) => {
+        const x = xForFreq(bandCenters[i], 100, 10000, w);
+        const y = yFor(db);
+        if (i === 0) g.moveTo(x, y);
+        else g.lineTo(x, y);
+      });
+      const lastX = xForFreq(bandCenters[BAND_COUNT - 1], 100, 10000, w);
+      const zeroY = yFor(0);
+      g.lineTo(lastX, zeroY);
+      g.lineTo(xForFreq(bandCenters[0], 100, 10000, w), zeroY);
+      g.closePath();
+      g.fillStyle = accent;
+      g.globalAlpha = 0.12;
+      g.fill();
+      g.globalAlpha = 1;
+      // line
+      g.beginPath();
+      sweepResult.forEach((db, i) => {
+        const x = xForFreq(bandCenters[i], 100, 10000, w);
+        const y = yFor(db);
+        if (i === 0) g.moveTo(x, y);
+        else g.lineTo(x, y);
+      });
+      g.strokeStyle = accent;
+      g.lineWidth = 2.2;
+      g.lineJoin = 'round';
+      g.lineCap = 'round';
+      g.stroke();
+      // markers
+      sweepResult.forEach((db, i) => {
+        const x = xForFreq(bandCenters[i], 100, 10000, w);
+        const y = yFor(db);
+        g.beginPath();
+        g.arc(x, y, i === 12 ? 4.5 : 2.6, 0, Math.PI * 2);
+        g.fillStyle = i === 12 ? success : accent;
+        g.fill();
+      });
+      g.restore();
+    }
+    function drawSweepProgress(): void {
+      const info = setupCanvas();
+      if (!info) return;
+      const { g, w, h } = info;
+      drawPlaceholder('Sweeping 100 Hz → 10 kHz — keep volume low');
+      const x = xForFreq(Math.max(SWEEP_FMIN, Math.min(SWEEP_FMAX, sweepCurrentFreq)), 100, 10000, w);
+      const accent = cssVar('--accent', '#22d3ee');
+      g.beginPath();
+      g.moveTo(x, TOP);
+      g.lineTo(x, h - BOTTOM);
+      g.strokeStyle = accent;
+      g.lineWidth = 2;
+      g.stroke();
+      g.beginPath();
+      g.arc(x, TOP, 4, 0, Math.PI * 2);
+      g.fillStyle = accent;
+      g.fill();
+    }
+
+    // -- analysis ------------------------------------------------------------
+    function peakOfLive(data: Float32Array, binHz: number): { freq: number; level: number; bin: number } {
+      let best = -Infinity;
+      let bestBin = -1;
+      const maxBin = Math.min(data.length - 1, Math.floor(16000 / binHz));
+      const minBin = Math.max(1, Math.ceil(30 / binHz));
+      for (let k = minBin; k <= maxBin; k++) {
+        const v = data[k];
+        if (Number.isFinite(v) && v > best) { best = v; bestBin = k; }
+      }
+      return { freq: bestBin >= 0 ? bestBin * binHz : 0, level: Number.isFinite(best) ? best : FLOOR_DB, bin: bestBin };
+    }
+
+    function accumulateSweepBands(data: Float32Array, binHz: number): void {
+      for (let i = 0; i < BAND_COUNT; i++) {
+        const center = bandCenters[i];
+        const loFreq = center / bandHalfRatio;
+        const hiFreq = center * bandHalfRatio;
+        const lo = Math.max(1, Math.floor(loFreq / binHz));
+        const hi = Math.min(data.length - 2, Math.max(lo, Math.ceil(hiFreq / binHz)));
+        let sum = 0;
+        let count = 0;
+        for (let k = lo; k <= hi; k++) {
+          const val = data[k];
+          if (Number.isFinite(val)) {
+            sum += Math.pow(10, val / 10);
+            count += 1;
+          }
+        }
+        if (count > 0) bandSumPower[i] += sum / count;
+      }
+      bandFrames += 1;
+    }
+
+    function completeSweep(): void {
+      const frames = Math.max(1, bandFrames);
+      const avg = Array.from(bandSumPower, (v) => v / frames);
+      const ref = avg[12];
+      const maxPower = Math.max(...avg);
+      running = false;
+      activeMode = null;
+      releaseAudio();
+      sweepProgressPct = 100;
+      if (!Number.isFinite(ref) || ref <= 1e-13 || !Number.isFinite(maxPower) || maxPower <= 1e-13) {
+        sweepResult = null;
+        setButtons();
+        setStatus('stopped', 'Sweep incomplete');
+        if (els.msg) els.msg.textContent = 'The sweep finished but no usable 1 kHz energy reached the microphone. Raise system volume slightly, move the mic closer to the speaker, and run the sweep again.';
+        resetSweepReadouts();
+        drawPlaceholder('No usable sweep signal captured — try slightly higher volume');
+        if (els.chartEmpty) els.chartEmpty.hidden = true;
+        announce('Sweep finished without usable 1 kHz signal');
+        return;
+      }
+      sweepResult = avg.map((p) => (p > 0 ? Math.max(-60, Math.min(30, 10 * Math.log10(p / ref))) : -60));
+      let bestIdx = 0;
+      let bestVal = -Infinity;
+      sweepResult.forEach((db, i) => {
+        if (i === 12) return;
+        if (db > bestVal) { bestVal = db; bestIdx = i; }
+      });
+      if (els.chartEmpty) els.chartEmpty.hidden = true;
+      drawSweepFinal();
+      setButtons();
+      setStatus('complete', 'Sweep complete');
+      if (els.r1Label) els.r1Label.textContent = 'Sweep progress';
+      if (els.r1) els.r1.textContent = '100%';
+      if (els.r2Label) els.r2Label.textContent = 'Strongest relative band';
+      if (els.r2) els.r2.textContent = `${fmtFreq(bandCenters[bestIdx])} (${signed(bestVal)} dB)`;
+      if (els.r3Label) els.r3Label.textContent = '1 kHz reference';
+      if (els.r3) els.r3.textContent = '0.0 dB (normalised)';
+      if (els.msg) els.msg.textContent = 'Sweep complete and microphone released. The curve is normalised at 1 kHz and includes speaker, room, distance and microphone effects.';
+      announce('Sweep complete');
+    }
+
+    function resetSweepReadouts(): void {
+      if (els.r1Label) els.r1Label.textContent = 'Sweep progress';
+      if (els.r1) els.r1.textContent = '0%';
+      if (els.r2Label) els.r2Label.textContent = 'Strongest relative band';
+      if (els.r2) els.r2.textContent = '--';
+      if (els.r3Label) els.r3Label.textContent = '1 kHz reference';
+      if (els.r3) els.r3.textContent = '0 dB target';
+    }
+    function resetLiveReadouts(): void {
+      if (els.r1Label) els.r1Label.textContent = 'Peak frequency';
+      if (els.r1) els.r1.textContent = '--';
+      if (els.r2Label) els.r2Label.textContent = 'Peak level';
+      if (els.r2) els.r2.textContent = '-- dBFS';
+      if (els.r3Label) els.r3Label.textContent = 'Display range';
+      if (els.r3) els.r3.textContent = '30 Hz – 16 kHz';
+    }
+    function syncModeUi(): void {
+      const isSweep = mode === 'sweep';
+      setButtons();
+      if (isSweep) {
+        resetSweepReadouts();
+        if (sweepResult && !running) {
+          if (els.r1Label) els.r1Label.textContent = 'Sweep progress';
+          if (els.r1) els.r1.textContent = '100%';
+          if (els.r2Label) els.r2Label.textContent = 'Strongest relative band';
+          if (els.r2) els.r2.textContent = '--';
+          if (els.r3Label) els.r3Label.textContent = '1 kHz reference';
+          if (els.r3) els.r3.textContent = '0.0 dB (normalised)';
+        }
+        if (els.modeInfo) els.modeInfo.textContent = 'Sweep response plays a quiet 6-second exponential sine sweep from 100 Hz to 10 kHz and captures it through the microphone. The result is averaged in 25 bands and normalised so 1 kHz reads 0 dB. Keep system volume low.';
+        if (els.chart) els.chart.setAttribute('aria-label', 'Normalised microphone sweep response from 100 hertz to 10 kilohertz, relative decibels');
+        if (sweepResult && !running) {
+          if (els.chartEmpty) els.chartEmpty.hidden = true;
+          drawSweepFinal();
+          const best = sweepResult.reduce((bi, v, i) => (i === 12 ? bi : v > sweepResult![bi] ? i : bi), 0);
+          if (els.r2) els.r2.textContent = `${fmtFreq(bandCenters[best])} (${signed(sweepResult[best])} dB)`;
+        } else {
+          drawPlaceholder(running ? 'Sweeping 100 Hz → 10 kHz — keep volume low' : 'Press Start sweep response to play a quiet 100 Hz → 10 kHz sweep');
+          if (els.chartEmpty) els.chartEmpty.hidden = false;
+        }
+      } else {
+        resetLiveReadouts();
+        if (els.modeInfo) els.modeInfo.textContent = 'Live spectrum draws the incoming sound from 30 Hz to 16 kHz. It shows the source and room, not the microphone\'s calibrated response.';
+        if (els.chart) els.chart.setAttribute('aria-label', 'Live microphone frequency spectrum from 30 hertz to 16 kilohertz');
+        if (running && lastSpectrum) drawLive();
+        else {
+          drawPlaceholder('Press Start live spectrum to view incoming audio from 30 Hz to 16 kHz');
+          if (els.chartEmpty) els.chartEmpty.hidden = false;
+        }
+      }
+    }
+
+    // -- lifecycle -----------------------------------------------------------
+    function releaseAudio(): void {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      try { oscillator?.stop(); } catch { /* noop */ }
+      try { oscillator?.disconnect(); } catch { /* noop */ }
+      try { sweepGain?.disconnect(); } catch { /* noop */ }
+      try { source?.disconnect(); } catch { /* noop */ }
+      try { analyser?.disconnect(); } catch { /* noop */ }
+      oscillator = null;
+      sweepGain = null;
+      source = null;
+      analyser = null;
+      freqBuf = null;
+      stopMicStream(stream);
+      stream = null;
+      if (ctx) {
+        const c = ctx;
+        ctx = null;
+        try { void c.close(); } catch { /* noop */ }
+      }
+      if (els.device) els.device.textContent = '—';
+    }
+
+    function frame(now: number): void {
+      rafId = 0;
+      if (!running || !activeMode || !analyser || !freqBuf || !ctx) return;
+      const binHz = ctx.sampleRate / analyser.fftSize;
+      if (activeMode === 'live') {
+        analyser.getFloatFrequencyData(freqBuf);
+        if (!lastSpectrum) lastSpectrum = new Float32Array(freqBuf.length);
+        lastSpectrum.set(freqBuf);
+        if (now - lastPaint >= 65) {
+          lastPaint = now;
+          drawLive();
+          const peak = peakOfLive(freqBuf, binHz);
+          if (els.r1) els.r1.textContent = peak.level > FLOOR_DB + 3 ? fmtFreq(peak.freq) : '-- (quiet)';
+          if (els.r2) els.r2.textContent = `${Math.max(FLOOR_DB, peak.level).toFixed(1)} dBFS`;
+        }
+        rafId = requestAnimationFrame(frame);
+        return;
+      }
+      // sweep
+      const elapsed = (now - sweepStart) / 1000;
+      const progress = Math.max(0, Math.min(1, elapsed / SWEEP_DURATION));
+      sweepProgressPct = progress * 100;
+      sweepCurrentFreq = SWEEP_FMIN * Math.pow(SWEEP_FMAX / SWEEP_FMIN, progress);
+      if (progress < 1) {
+        analyser.getFloatFrequencyData(freqBuf);
+        accumulateSweepBands(freqBuf, binHz);
+        if (now - lastPaint >= 65) {
+          lastPaint = now;
+          drawSweepProgress();
+          if (els.r1) els.r1.textContent = `${sweepProgressPct.toFixed(0)}% · ${fmtFreq(sweepCurrentFreq)}`;
+          if (els.r2) els.r2.textContent = 'Capturing…';
+        }
+        rafId = requestAnimationFrame(frame);
+        return;
+      }
+      completeSweep();
+    }
+
+    async function start(): Promise<void> {
+      if (els.err) els.err.hidden = true;
+      if (running) return;
+      if (!isMicCaptureSupported()) {
+        showError('Browser not supported', 'Microphone capture through getUserMedia is unavailable in this browser or insecure context.', 'Open this page in a current browser over HTTPS or localhost.');
+        return;
+      }
+      releaseAudio();
+      lastSpectrum = null;
+      sweepResult = null;
+      if (mode === 'sweep') resetSweepReadouts();
+      else resetLiveReadouts();
+      setStatus('requesting', 'Requesting permission…');
+      if (els.msg) els.msg.textContent = 'Waiting for microphone permission…';
+      announce('Requesting microphone permission');
+      try {
+        const result = await requestMicStream();
+        stream = result.stream;
+        setPerm('granted');
+        if (els.device) els.device.textContent = result.label;
+        const Ctor = audioContextConstructor();
+        if (!Ctor) {
+          releaseAudio();
+          showError('Browser not supported', 'This browser does not expose the Web Audio API.', 'Open this page in a current browser.');
+          return;
+        }
+        ctx = new Ctor();
+        await ctx.resume();
+        source = ctx.createMediaStreamSource(stream);
+        analyser = ctx.createAnalyser();
+        analyser.fftSize = 4096;
+        analyser.smoothingTimeConstant = mode === 'live' ? 0.8 : 0.2;
+        source.connect(analyser);
+        freqBuf = new Float32Array(analyser.frequencyBinCount);
+        if (mode === 'sweep') {
+          oscillator = ctx.createOscillator();
+          oscillator.type = 'sine';
+          oscillator.frequency.setValueAtTime(SWEEP_FMIN, ctx.currentTime);
+          oscillator.frequency.exponentialRampToValueAtTime(SWEEP_FMAX, ctx.currentTime + SWEEP_DURATION);
+          sweepGain = ctx.createGain();
+          sweepGain.gain.value = 0.05;
+          oscillator.connect(sweepGain);
+          sweepGain.connect(ctx.destination);
+          oscillator.start();
+          sweepStart = performance.now();
+          bandSumPower = new Float64Array(BAND_COUNT);
+          bandFrames = 0;
+          sweepProgressPct = 0;
+          sweepCurrentFreq = SWEEP_FMIN;
+        }
+        const track = stream.getAudioTracks()[0];
+        if (track) {
+          track.addEventListener('ended', () => {
+            if (!running) return;
+            running = false;
+            activeMode = null;
+            releaseAudio();
+            setButtons();
+            showError('Microphone disconnected', 'The selected input stopped delivering audio mid-session.', 'Reconnect the microphone and press Try again.');
+          });
+        }
+        running = true;
+        activeMode = mode;
+        lastPaint = 0;
+        setButtons();
+        if (els.chartEmpty) els.chartEmpty.hidden = true;
+        setStatus('running', mode === 'sweep' ? 'Sweeping' : 'Listening');
+        if (els.msg) {
+          els.msg.textContent = mode === 'sweep'
+            ? 'Sweep running from 100 Hz to 10 kHz. Keep the room quiet and system volume low; the microphone releases automatically when the sweep finishes.'
+            : 'Live spectrum running. Play a sound or speak to see the spectrum; press Stop to release the microphone.';
+        }
+        announce(mode === 'sweep' ? 'Sweep response test started' : 'Live spectrum started');
+        rafId = requestAnimationFrame(frame);
+      } catch (err) {
+        running = false;
+        activeMode = null;
+        releaseAudio();
+        setButtons();
+        const p = await queryMicPermission().catch(() => 'unknown' as MicPermissionState);
+        setPerm(p);
+        if (els.msg) els.msg.textContent = 'Microphone capture could not start. See the message below.';
+        showError(errorTitle(err), describeMicError(err), recoveryFix(err));
+      }
+    }
+
+    function stop(): void {
+      if (!running) {
+        if (mode === 'live') releaseAudio();
+        return;
+      }
+      const wasSweep = activeMode === 'sweep';
+      running = false;
+      activeMode = null;
+      releaseAudio();
+      setButtons();
+      if (wasSweep) {
+        sweepResult = null;
+        setStatus('stopped', 'Sweep stopped');
+        if (els.msg) els.msg.textContent = 'Sweep stopped before completion and the microphone was released. Press Start sweep response to run it again.';
+        resetSweepReadouts();
+        drawPlaceholder('Sweep stopped before completion');
+        if (els.chartEmpty) els.chartEmpty.hidden = false;
+      } else {
+        lastSpectrum = null;
+        setStatus('stopped', 'Stopped');
+        if (els.msg) els.msg.textContent = 'Live spectrum stopped and the microphone was released.';
+        resetLiveReadouts();
+        drawPlaceholder('Press Start live spectrum to view incoming audio from 30 Hz to 16 kHz');
+        if (els.chartEmpty) els.chartEmpty.hidden = false;
+      }
+      announce('Measurement stopped and microphone released');
+    }
+
+    document.querySelectorAll('input[name="mresp-mode"]').forEach((input) => {
+      input.addEventListener('change', (e) => {
+        const target = e.target as HTMLInputElement;
+        if (!target.checked) return;
+        const next = target.value === 'sweep' ? 'sweep' : 'live';
+        if (next === mode) return;
+        if (running) stop();
+        mode = next;
+        sweepResult = null;
+        lastSpectrum = null;
+        sweepProgressPct = 0;
+        setStatus('idle', 'Idle');
+        if (els.msg) els.msg.textContent = mode === 'sweep'
+          ? 'Sweep mode ready. Press Start sweep response to play a quiet 100 Hz to 10 kHz sweep.'
+          : 'Live spectrum ready. Press Start live spectrum to view incoming audio.';
+        syncModeUi();
+      });
+    });
+    els.start?.addEventListener('click', () => { void start(); });
+    els.stop?.addEventListener('click', stop);
+    els.retry?.addEventListener('click', () => { void start(); });
+    els.dismiss?.addEventListener('click', () => {
+      if (els.err) els.err.hidden = true;
+      if (!running) { setStatus('idle', 'Idle'); syncModeUi(); }
+    });
+
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        if (running && activeMode === 'live' && lastSpectrum) drawLive();
+        else if (mode === 'sweep' && sweepResult && !running) drawSweepFinal();
+        else syncModeUi();
+      }, 100);
+    });
+
+    function cleanup(): void {
+      running = false;
+      activeMode = null;
+      releaseAudio();
+      window.clearTimeout(resizeTimer);
+    }
+    window.addEventListener('pagehide', cleanup, { once: true });
+
+    void queryMicPermission().then(setPerm);
+    syncModeUi();
+    setStatus('idle', 'Idle');
+  }
+</script>

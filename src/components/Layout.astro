@@ -2,6 +2,7 @@
 import type { Dict, Locale } from '../i18n/dictionaries';
 import { LOCALES } from '../i18n/dictionaries';
 import { SITE, homepageHreflang, guideHreflang, localizedGuidePath, ogLocaleFor, isNoindexPath, organizationJsonLd, type GuideKey } from '../lib/seo';
+import { TOOL_CATEGORIES, TOOLS, POPULAR_TOOLS } from '../lib/tools';
 import '../styles/global.css';
 
 interface Props {
@@ -112,6 +113,21 @@ const guideLinks = {
   microphone: guidePath('microphone-not-working', `${homeHref}#trouble`),
   privacy: guidePath('privacy', `${homeHref}#privacy-home`),
 };
+const liveToolCount = TOOLS.filter((tool) => tool.live).length;
+const popularSlugs = new Set(POPULAR_TOOLS.map((tool) => tool.slug));
+const toolSearchJson = JSON.stringify({
+  categories: TOOL_CATEGORIES,
+  tools: TOOLS.map((tool) => ({
+    n: tool.n,
+    name: tool.name,
+    category: tool.category,
+    summary: tool.summary,
+    keywords: tool.keywords,
+    live: tool.live,
+    href: tool.href ?? '',
+    popular: popularSlugs.has(tool.slug),
+  })),
+}).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
@@ -174,7 +190,7 @@ const guideLinks = {
     <meta name="author" content="Bhagya Masalawala" />
     <meta name="generator" content="Astro" />
     <link rel="alternate" type="text/plain" title="LLM site summary (llms.txt)" href={`${SITE}/llms.txt`} />
-    <meta id="theme-color" name="theme-color" content="#010102" />
+    <meta id="theme-color" name="theme-color" content="#050b14" />
     {canonical ? <link rel="canonical" href={canonical} /> : null}
     {hreflangs.map((h) => (
       <link rel="alternate" hreflang={h.hreflang} href={h.href} />
@@ -218,16 +234,39 @@ const guideLinks = {
             <rect class="bm-b1" x="2" y="13" width="3.5" height="6" rx="1.75" fill="currentColor" opacity="0.45"/>
             <rect class="bm-b2" x="7.5" y="9" width="3.5" height="14" rx="1.75" fill="currentColor" opacity="0.65"/>
             <rect class="bm-b3" x="13" y="5" width="3.5" height="22" rx="1.75" fill="currentColor"/>
-            <rect class="bm-b4" x="18.5" y="10" width="3.5" height="12" rx="1.75" fill="#5E6AD2"/>
+            <rect class="bm-b4" x="18.5" y="10" width="3.5" height="12" rx="1.75" fill="#22D3EE"/>
             <rect class="bm-b5" x="24" y="14" width="3.5" height="4" rx="1.75" fill="currentColor" opacity="0.5"/>
           </svg>
           <span class="brand-text font-semibold tracking-tight text-[15px]">Real Decibel Meter</span>
         </a>
         <nav class="ml-auto hidden md:flex items-center gap-1" aria-label={dict.ui.primaryNav}>
           <a href={measureHref} class="nav-link px-3 py-1.5 rounded-md text-sm font-medium focus-ring" style="color:var(--muted)">{dict.navMeasure}</a>
+          <div class="nav-tools-wrap">
+            <button id="tools-menu-btn" type="button" class="nav-link nav-tools-btn px-3 py-1.5 rounded-md text-sm font-medium focus-ring" style="color:var(--muted)" aria-expanded="false" aria-controls="tools-mega" aria-haspopup="true">
+              <span>Tools</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div id="tools-mega" class="tools-mega" hidden>
+              {TOOL_CATEGORIES.map((cat) => (
+                <a href={cat.href} class="focus-ring">
+                  <span class="mega-name">{cat.name}</span>
+                  <span class="mega-desc">{cat.blurb}</span>
+                </a>
+              ))}
+              <div class="tools-mega-footer">
+                <span>{liveToolCount} live · {TOOLS.length} on the roadmap</span>
+                <a href="/tools/" class="focus-ring">Browse all tools →</a>
+              </div>
+            </div>
+          </div>
           <a href={guidesHref} class="nav-link px-3 py-1.5 rounded-md text-sm font-medium focus-ring" style="color:var(--muted)">{dict.navGuides}</a>
         </nav>
         <div class="ml-auto md:ml-0 flex items-center gap-2">
+          <button id="tool-search-open" type="button" class="search-trigger focus-ring hidden md:inline-flex" aria-label="Search all 100 audio tools" aria-haspopup="dialog" aria-controls="tool-search-overlay">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="hidden xl:inline">Search tools</span>
+            <span class="search-kbd hidden xl:inline-flex">/</span>
+          </button>
           <div class="lang" style="position:relative">
             <button id="lang-btn" type="button" class="btn-square focus-ring lang-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu" title={dict.ui.language}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>
@@ -251,6 +290,9 @@ const guideLinks = {
             <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
             <svg class="icon-sun hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
           </button>
+          <button id="tool-search-open-mobile" type="button" class="btn-square focus-ring sm:hidden" aria-label="Search all 100 audio tools" aria-haspopup="dialog" aria-controls="tool-search-overlay" style="min-width:40px;padding:0 10px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </button>
           <button id="menu-btn" type="button" class="btn-square focus-ring md:hidden" aria-expanded="false" aria-controls="mobile-menu" aria-label={dict.ui.openMenu} style="min-width:40px;padding:0 10px">
             <svg class="burger" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path class="bl1" d="M3 6h18"/><path class="bl2" d="M3 12h18"/><path class="bl3" d="M3 18h18"/></svg>
           </button>
@@ -259,6 +301,16 @@ const guideLinks = {
       <div id="mobile-menu" class="hidden md:hidden overflow-y-auto" style="background:var(--surface);border-bottom:1px solid var(--border);max-height:calc(100vh - 64px)">
         <nav class="container-x py-3 flex flex-col gap-1" aria-label={dict.ui.mobileNav}>
           <a href={measureHref} class="px-3 py-3 rounded-lg text-[15px] focus-ring" style="border:1px solid transparent">{dict.navMeasure}</a>
+          <a href="/tools/" class="px-3 py-3 rounded-lg text-[15px] font-medium focus-ring" style="color:var(--accent-hover)">All 100 audio tools →</a>
+          <div class="grid grid-cols-2 gap-1 px-1 pb-1">
+            {TOOL_CATEGORIES.map((cat) => (
+              <a href={cat.href} class="px-2 py-2 rounded-lg text-[13px] focus-ring" style="color:var(--muted)">{cat.name}</a>
+            ))}
+          </div>
+          <button type="button" data-tool-search-open class="mx-1 mb-1 px-3 py-2.5 rounded-lg text-[14px] text-left focus-ring inline-flex items-center gap-2" style="background:var(--raised);border:1px solid var(--border);color:var(--muted)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span>Search all 100 tools</span>
+          </button>
           <a href={guidesHref} class="px-3 py-3 rounded-lg text-[15px] focus-ring">{dict.navGuides}</a>
           <a href={guideLinks.accuracy} class="px-3 py-3 rounded-lg text-[15px] focus-ring" style="color:var(--muted)">{dict.ui.accuracy}</a>
           <a href={guideLinks.calibration} class="px-3 py-3 rounded-lg text-[15px] focus-ring" style="color:var(--muted)">{dict.ui.calibration}</a>
@@ -267,11 +319,26 @@ const guideLinks = {
         </nav>
       </div>
     </header>
+    <div id="tool-search-overlay" class="search-overlay" hidden>
+      <div class="search-dialog" role="dialog" aria-modal="true" aria-labelledby="tool-search-title">
+        <div class="search-dialog-head">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <h2 id="tool-search-title" class="sr-only">Search all 100 audio tools</h2>
+          <input id="tool-search-input" class="search-dialog-input" type="search" placeholder="Search 100 tools — try decibel, mic, tone, dose…" autocomplete="off" spellcheck="false" aria-controls="tool-search-results" />
+          <button id="tool-search-close" type="button" class="btn-square focus-ring" aria-label="Close tool search">Esc</button>
+        </div>
+        <div id="tool-search-results" class="search-results" role="region" aria-label="Tool search results" aria-live="polite"></div>
+        <div class="search-dialog-foot">
+          <span>Live tools open instantly · Planned tools show the roadmap</span>
+          <a href="/tools/" class="focus-ring underline-offset-4 hover:underline">Browse all 100 tools →</a>
+        </div>
+      </div>
+    </div>
     <main id="main">
       <slot />
     </main>
     <footer style="border-top:1px solid var(--border);background:var(--surface)">
-      <div class="container-x py-12 grid gap-8 md:grid-cols-4">
+      <div class="container-x py-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
         <div>
           <p class="font-semibold text-[15px]">Real Decibel Meter</p>
           <p class="text-sm mt-2" style="color:var(--muted)">{dict.footerNote}</p>
@@ -292,6 +359,16 @@ const guideLinks = {
             <li><a class="focus-ring underline-offset-4 hover:underline" href={guideLinks.calibration}>{dict.ui.calibration}</a></li>
             <li><a class="focus-ring underline-offset-4 hover:underline" href={guideLinks.methodology}>{dict.ui.methodology}</a></li>
             <li><a class="focus-ring underline-offset-4 hover:underline" href="/validation/">{dict.ui.validation}</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Audio tools">
+          <p class="eyebrow mb-3">Audio Tools</p>
+          <ul class="space-y-2 text-sm">
+            <li><a class="focus-ring underline-offset-4 hover:underline" href="/tools/">All 100 audio tools</a></li>
+            <li><a class="focus-ring underline-offset-4 hover:underline" href="/tools/online-decibel-meter/">Online decibel meter</a></li>
+            <li><a class="focus-ring underline-offset-4 hover:underline" href="/tools/online-microphone-tester/">Online microphone tester</a></li>
+            <li><a class="focus-ring underline-offset-4 hover:underline" href="/tools/spl-calculator/">SPL calculator</a></li>
+            <li><a class="focus-ring underline-offset-4 hover:underline" href="/tools/noise-dose-calculator/">Noise dose calculator</a></li>
           </ul>
         </nav>
         <nav aria-label={dict.navGuides}>
@@ -326,6 +403,7 @@ const guideLinks = {
         </div>
       </div>
     </footer>
+    <script id="tool-search-data" type="application/json" set:html={toolSearchJson}></script>
     <script is:inline>
       (function () {
         var root = document.documentElement;
@@ -334,7 +412,7 @@ const guideLinks = {
         function paint() {
           var light = root.getAttribute('data-theme') === 'light';
           var themeMeta = document.getElementById('theme-color');
-          if (themeMeta) themeMeta.setAttribute('content', light ? '#e7ebf1' : '#08090b');
+          if (themeMeta) themeMeta.setAttribute('content', light ? '#f2f7fb' : '#050b14');
           var moons = document.querySelectorAll('.icon-moon');
           var suns = document.querySelectorAll('.icon-sun');
           for (var i = 0; i < moons.length; i++) moons[i].classList.toggle('hidden', light);
@@ -390,6 +468,173 @@ const guideLinks = {
             if (langOpen() && !e.target.closest('.lang')) setLang(false, false);
           });
         }
+
+        /* Tools mega-menu */
+        var toolsBtn = document.getElementById('tools-menu-btn');
+        var toolsMega = document.getElementById('tools-mega');
+        function toolsOpen() { return !!toolsMega && !toolsMega.hasAttribute('hidden'); }
+        function setTools(open) {
+          if (!toolsMega || !toolsBtn) return;
+          if (open) toolsMega.removeAttribute('hidden');
+          else toolsMega.setAttribute('hidden', '');
+          toolsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        if (toolsBtn && toolsMega) {
+          toolsBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            setTools(!toolsOpen());
+          });
+          document.addEventListener('click', function (e) {
+            if (toolsOpen() && !e.target.closest('.nav-tools-wrap')) setTools(false);
+          });
+          toolsMega.addEventListener('click', function (e) {
+            if (e.target && e.target.closest('a')) setTools(false);
+          });
+        }
+
+        /* Tool search dialog over all 100 tools */
+        var searchOverlay = document.getElementById('tool-search-overlay');
+        var searchInput = document.getElementById('tool-search-input');
+        var searchResults = document.getElementById('tool-search-results');
+        var searchCloseBtn = document.getElementById('tool-search-close');
+        var searchDataEl = document.getElementById('tool-search-data');
+        var searchData = { categories: [], tools: [] };
+        try {
+          if (searchDataEl && searchDataEl.textContent) searchData = JSON.parse(searchDataEl.textContent);
+        } catch (e) { searchData = { categories: [], tools: [] }; }
+        var searchLastFocus = null;
+        function categoryName(id) {
+          var cats = searchData.categories || [];
+          for (var i = 0; i < cats.length; i++) if (cats[i].id === id) return cats[i].name;
+          return id || '';
+        }
+        function searchScore(tool, terms) {
+          var name = String(tool.name || '').toLowerCase();
+          var keys = (tool.keywords || []).join(' ').toLowerCase();
+          var hay = (name + ' ' + (tool.summary || '') + ' ' + keys + ' ' + (tool.category || '') + ' ' + categoryName(tool.category)).toLowerCase();
+          var score = 0;
+          for (var i = 0; i < terms.length; i++) {
+            var term = terms[i];
+            if (hay.indexOf(term) === -1) return -1;
+            if (name.indexOf(term) === 0) score += 5;
+            else if (name.indexOf(term) !== -1) score += 4;
+            else if (keys.indexOf(term) !== -1) score += 2;
+            else score += 1;
+          }
+          return score;
+        }
+        function appendSearchHeader(text) {
+          var p = document.createElement('p');
+          p.className = 'search-group-label';
+          p.textContent = text;
+          searchResults.appendChild(p);
+        }
+        function appendSearchResult(tool) {
+          var live = !!tool.live && !!tool.href;
+          var row = document.createElement(live ? 'a' : 'div');
+          row.className = 'search-result' + (live ? '' : ' search-result-planned');
+          if (live) {
+            row.setAttribute('href', tool.href);
+            row.addEventListener('click', function () { closeSearch(); });
+          }
+          var body = document.createElement('span');
+          body.className = 'search-result-body';
+          var name = document.createElement('span');
+          name.className = 'search-result-name';
+          name.textContent = tool.name;
+          var desc = document.createElement('span');
+          desc.className = 'search-result-desc';
+          desc.textContent = tool.summary || '';
+          body.appendChild(name);
+          body.appendChild(desc);
+          row.appendChild(body);
+          var meta = document.createElement('span');
+          meta.className = 'search-result-meta';
+          meta.textContent = live ? categoryName(tool.category) : 'Planned';
+          row.appendChild(meta);
+          searchResults.appendChild(row);
+        }
+        function renderSearch() {
+          if (!searchResults) return;
+          var raw = searchInput && searchInput.value ? searchInput.value.trim() : '';
+          var terms = raw ? raw.toLowerCase().split(/\s+/).filter(Boolean) : [];
+          var tools = searchData.tools || [];
+          var visible = [];
+          if (!terms.length) {
+            visible = tools.filter(function (t) { return t.live; }).sort(function (a, b) {
+              return (b.popular ? 1 : 0) - (a.popular ? 1 : 0) || (a.n || 0) - (b.n || 0);
+            }).slice(0, 8);
+          } else {
+            visible = tools.map(function (tool) {
+              return { tool: tool, score: searchScore(tool, terms) };
+            }).filter(function (entry) { return entry.score >= 0; }).sort(function (a, b) {
+              return b.score - a.score || (b.tool.live ? 1 : 0) - (a.tool.live ? 1 : 0) || (a.tool.n || 0) - (b.tool.n || 0);
+            }).slice(0, 16).map(function (entry) { return entry.tool; });
+          }
+          searchResults.replaceChildren();
+          if (!terms.length) appendSearchHeader('Popular live tools');
+          else appendSearchHeader(visible.length ? visible.length + (visible.length === 1 ? ' match' : ' matches') + ' across 100 tools' : 'No matches');
+          if (!visible.length) {
+            var empty = document.createElement('p');
+            empty.className = 'search-empty';
+            empty.textContent = 'No tools match "' + raw + '". Try a broader term such as decibel, microphone, frequency, noise or dose.';
+            searchResults.appendChild(empty);
+            return;
+          }
+          for (var i = 0; i < visible.length; i++) appendSearchResult(visible[i]);
+        }
+        function openSearch() {
+          if (!searchOverlay) return;
+          searchLastFocus = document.activeElement;
+          searchOverlay.removeAttribute('hidden');
+          document.body.style.overflow = 'hidden';
+          var mm = document.getElementById('mobile-menu');
+          if (mm) {
+            mm.classList.add('hidden');
+            mm.classList.remove('open');
+            var mb = document.getElementById('menu-btn');
+            if (mb) { mb.setAttribute('aria-expanded', 'false'); mb.classList.remove('active'); }
+          }
+          setTools(false);
+          renderSearch();
+          if (searchInput) {
+            try { searchInput.focus(); searchInput.select(); } catch (e) {}
+          }
+        }
+        function closeSearch() {
+          if (!searchOverlay || searchOverlay.hasAttribute('hidden')) return;
+          searchOverlay.setAttribute('hidden', '');
+          document.body.style.overflow = '';
+          if (searchLastFocus && typeof searchLastFocus.focus === 'function') {
+            try { searchLastFocus.focus(); } catch (e) {}
+          }
+        }
+        var searchOpenButtons = document.querySelectorAll('#tool-search-open, #tool-search-open-mobile, [data-tool-search-open]');
+        for (var so = 0; so < searchOpenButtons.length; so++) {
+          searchOpenButtons[so].addEventListener('click', function (e) {
+            e.preventDefault();
+            openSearch();
+          });
+        }
+        if (searchInput) searchInput.addEventListener('input', renderSearch);
+        if (searchCloseBtn) searchCloseBtn.addEventListener('click', closeSearch);
+        if (searchOverlay) {
+          searchOverlay.addEventListener('click', function (e) {
+            if (e.target === searchOverlay) closeSearch();
+          });
+        }
+        document.addEventListener('keydown', function (e) {
+          var t = e.target;
+          var tag = t && t.tagName ? String(t.tagName).toLowerCase() : '';
+          var typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (t && t.isContentEditable);
+          if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) {
+            e.preventDefault();
+            openSearch();
+          } else if (e.key === 'Escape') {
+            if (searchOverlay && !searchOverlay.hasAttribute('hidden')) closeSearch();
+            if (toolsOpen()) setTools(false);
+          }
+        });
 
         /* Mobile menu */
         var menuBtn = document.getElementById('menu-btn');

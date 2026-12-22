@@ -1,0 +1,1033 @@
+---
+interface Props {
+  slug: string;
+  variant: string;
+}
+
+const { variant } = Astro.props;
+const isHistory = variant === 'sound-level-history-tracker';
+const isPeak = variant === 'peak-sound-level-meter';
+const isMinMax = variant === 'min-max-sound-level-meter';
+const isGraph = variant === 'sound-level-graph-generator';
+const isTimer = variant === 'noise-monitoring-timer';
+const isMicMeter = variant === 'microphone-decibel-meter';
+---
+
+<section
+  id="mt-tool"
+  class="panel meter-card p-4 sm:p-6"
+  data-mt-root
+  data-variant={variant}
+  aria-label="Interactive sound level meter"
+>
+  <div class="mt-toolbar">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="chip chip-1 inline-flex items-center gap-2 text-[12px] font-medium rounded-md px-2.5 py-1" style="border:1px solid var(--border);background:var(--raised)">
+        <span id="mt-state-dot" class="inline-block rounded-full" style="width:7px;height:7px;background:var(--muted)" aria-hidden="true"></span>
+        <span id="mt-state-text">Idle</span>
+      </span>
+      <span id="mt-cal-badge" class="chip chip-2 inline-flex items-center gap-2 text-[12px] font-mono rounded-md px-2.5 py-1" style="border:1px solid var(--border);background:var(--raised);color:var(--muted)">
+        Uncalibrated estimate
+      </span>
+      <span class="chip chip-3 inline-flex items-center gap-2 text-[12px] font-mono rounded-md px-2.5 py-1" style="border:1px solid var(--border);background:var(--raised);color:var(--muted)">
+        <span>Mic permission:</span><strong id="mt-perm" class="font-semibold">Not requested</strong>
+      </span>
+    </div>
+    <span class="font-mono text-[11px] uppercase tracking-[0.12em]" style="color:var(--muted)">Web Audio · on-device DSP</span>
+  </div>
+
+  <div class="grid gap-5 lg:grid-cols-[1.05fr_0.95fr] mt-4">
+    <div>
+      <div class="panel-raised mt-gauge-wrap">
+        <p id="mt-view-label" class="eyebrow" style="position:absolute;top:14px;left:16px">Estimated sound level</p>
+        <canvas id="mt-gauge" class="mt-gauge-canvas" role="img" aria-label="Sound level gauge from 20 to 120 decibels"></canvas>
+        <div class="mt-gauge-overlay" aria-hidden="true">
+          <span id="mt-big" class="tabular font-bold tracking-tight" style="font-size:clamp(44px,13cqw,64px);line-height:1">--</span>
+          <span id="mt-unit" class="mt-unit">dBA</span>
+        </div>
+        <p id="mt-mode-status" class="meter-status" style="position:relative;z-index:1">Estimated dBA — calibrate for better accuracy</p>
+      </div>
+      <p class="text-xs mt-2 leading-5" style="color:var(--muted)">
+        Uncalibrated readings are a nominal estimate (digital dBFS + 100 dB offset). Calibrate against a reference for device-specific dBA, dBC or dBZ.
+      </p>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <div class="grid gap-3 sm:grid-cols-2">
+        <fieldset class="panel-raised p-3">
+          <legend class="eyebrow mb-2">Weighting</legend>
+          <div class="mt-seg" role="radiogroup" aria-label="Frequency weighting">
+            <label class="mt-seg-opt"><input type="radio" name="mt-w" value="A" checked /><span>A</span></label>
+            <label class="mt-seg-opt"><input type="radio" name="mt-w" value="C" /><span>C</span></label>
+            <label class="mt-seg-opt"><input type="radio" name="mt-w" value="Z" /><span>Z</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="panel-raised p-3">
+          <legend class="eyebrow mb-2">Time response</legend>
+          <div class="mt-seg" role="radiogroup" aria-label="Time response">
+            <label class="mt-seg-opt"><input type="radio" name="mt-r" value="fast" checked /><span>Fast</span></label>
+            <label class="mt-seg-opt"><input type="radio" name="mt-r" value="slow" /><span>Slow</span></label>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Measurement controls">
+        <button id="mt-start" type="button" class="btn-primary focus-ring grad-edge">Start measuring</button>
+        <button id="mt-cancel" type="button" class="btn-secondary focus-ring" hidden>Cancel</button>
+        <button id="mt-pause" type="button" class="btn-square focus-ring" hidden>Pause</button>
+        <button id="mt-resume" type="button" class="btn-square focus-ring" hidden>Resume</button>
+        <button id="mt-stop" type="button" class="btn-square focus-ring" hidden>Stop</button>
+        <button id="mt-reset" type="button" class="btn-square focus-ring" hidden>Reset</button>
+      </div>
+
+      {isTimer && (
+        <div class="panel-raised p-3" id="mt-timer-box">
+          <p class="eyebrow mb-2">Monitoring timer</p>
+          <div class="flex flex-wrap items-end gap-2">
+            <label class="tool-field" style="flex:1 1 130px">
+              <span class="tool-label">Auto-stop after</span>
+              <select id="mt-timer-preset" class="tool-input" style="width:100%">
+                <option value="10">10 seconds</option>
+                <option value="30">30 seconds</option>
+                <option value="60" selected>1 minute</option>
+                <option value="300">5 minutes</option>
+                <option value="900">15 minutes</option>
+                <option value="1800">30 minutes</option>
+              </select>
+            </label>
+            <button id="mt-timer-start" type="button" class="btn-primary focus-ring">Start timed run</button>
+            <button id="mt-timer-cancel" type="button" class="btn-secondary focus-ring" hidden>Cancel timer</button>
+          </div>
+          <p class="tabular text-2xl font-semibold mt-3" id="mt-timer-remaining" aria-live="off">01:00</p>
+          <div class="mt-progress" aria-hidden="true"><span id="mt-timer-bar" style="width:100%"></span></div>
+          <p class="text-xs mt-1" id="mt-timer-status" role="status" style="color:var(--muted)">Choose a duration and press Start timed run.</p>
+        </div>
+      )}
+
+      {isMicMeter && (
+        <p class="text-xs panel-raised p-3 leading-5" style="color:var(--muted)">
+          This meter turns your microphone into a sound-level estimator. The main display uses the disclosed nominal estimate or your saved calibration profile; raw negative dBFS values stay in the diagnostics section below.
+        </p>
+      )}
+
+      <dl class="mt-stats-grid" aria-label="Measurement statistics">
+        <div class="panel-raised p-3"><dt id="mt-l1" class="eyebrow">Current estimated sound level</dt><dd id="mt-s1" class="tabular text-lg font-semibold mt-1">--</dd></div>
+        <div class="panel-raised p-3"><dt id="mt-l2" class="eyebrow">Minimum</dt><dd id="mt-s2" class="tabular text-lg font-semibold mt-1">--</dd></div>
+        <div class="panel-raised p-3"><dt id="mt-l3" class="eyebrow">Energy average</dt><dd id="mt-s3" class="tabular text-lg font-semibold mt-1">--</dd></div>
+        <div class="panel-raised p-3"><dt id="mt-l4" class="eyebrow">Maximum</dt><dd id="mt-s4" class="tabular text-lg font-semibold mt-1">--</dd></div>
+        <div class="panel-raised p-3"><dt id="mt-l5" class="eyebrow">Duration</dt><dd id="mt-s5" class="tabular text-lg font-semibold mt-1">00:00</dd></div>
+      </dl>
+
+      {isPeak && (
+        <div class="panel-raised p-3">
+          <p class="eyebrow">Peak hold</p>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span id="mt-peak-hold" class="tabular text-3xl font-semibold">--</span>
+            <span id="mt-peak-unit" class="text-xs font-mono" style="color:var(--muted)">dBA</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 mt-2">
+            <button id="mt-peak-reset" type="button" class="btn-secondary focus-ring">Reset peak hold</button>
+            <span id="mt-peak-msg" class="text-xs" role="status" style="color:var(--muted)"></span>
+          </div>
+        </div>
+      )}
+
+      {isMinMax && (
+        <div class="panel-raised p-3" aria-live="off">
+          <p class="eyebrow">Observed range</p>
+          <div class="grid grid-cols-3 gap-2 mt-2 text-center">
+            <div><p class="text-[11px] font-mono" style="color:var(--muted)">MIN</p><p id="mt-range-min" class="tabular font-semibold mt-1">--</p></div>
+            <div><p class="text-[11px] font-mono" style="color:var(--muted)">SPAN</p><p id="mt-range-span" class="tabular font-semibold mt-1">--</p></div>
+            <div><p class="text-[11px] font-mono" style="color:var(--muted)">MAX</p><p id="mt-range-max" class="tabular font-semibold mt-1">--</p></div>
+          </div>
+          <p id="mt-range-unit" class="text-xs mt-2 text-center font-mono" style="color:var(--muted)">dBA estimated</p>
+        </div>
+      )}
+    </div>
+  </div>
+
+  <div class="mt-5">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h3 class="text-sm font-semibold">Rolling sound level graph</h3>
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="mt-graph-meta" class="tabular text-xs" style="color:var(--muted)">Estimated sound level (dBA)</span>
+        {isGraph && (
+          <button id="mt-download-png" type="button" class="btn-secondary focus-ring">Download PNG</button>
+        )}
+      </div>
+    </div>
+    <div class="panel-raised p-2 mt-2">
+      <canvas id="mt-graph" class="mt-graph-canvas" role="img" aria-label="Rolling sound level graph"></canvas>
+      <p id="mt-graph-empty" class="text-xs px-1 py-1" style="color:var(--muted)">Start measuring to plot the rolling sound level.</p>
+    </div>
+    {isGraph && <p id="mt-png-msg" class="text-xs mt-1" role="status" style="color:var(--muted)">PNG download captures the current graph exactly as displayed.</p>}
+  </div>
+
+  {isHistory && (
+    <section class="panel-raised p-4 mt-5" aria-labelledby="mt-history-title">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 id="mt-history-title" class="eyebrow">Timestamped history log</h3>
+          <p class="text-xs mt-1" style="color:var(--muted)">One reading is logged per second while the meter is running. <span id="mt-history-count">0 entries</span>.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="mt-history-csv" type="button" class="btn-secondary focus-ring" disabled>Export CSV</button>
+          <button id="mt-history-clear" type="button" class="btn-secondary focus-ring">Clear log</button>
+        </div>
+      </div>
+      <div class="mt-table-wrap mt-3">
+        <table class="mt-table">
+          <thead>
+            <tr><th scope="col">Time</th><th scope="col">Elapsed (s)</th><th scope="col">Reading</th><th scope="col">Mode</th><th scope="col">Weighting</th><th scope="col">Response</th></tr>
+          </thead>
+          <tbody id="mt-history-body">
+            <tr><td colspan="6" style="color:var(--muted)">No readings logged yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs mt-2" style="color:var(--muted)">The log lives only in page memory until you export it. Nothing is uploaded or stored automatically.</p>
+    </section>
+  )}
+
+  <details class="panel-raised p-4 mt-5" id="mt-cal-panel">
+    <summary class="cursor-pointer focus-ring font-semibold" style="min-height:44px;display:flex;align-items:center">Calibration — compare against a reference meter</summary>
+    <div class="mt-3 grid gap-3">
+      <p class="text-sm leading-6" style="color:var(--muted)">
+        Calibration replaces the nominal estimate with a device-specific offset. Start measuring first, expose the microphone to a steady reference sound, capture 30 seconds while a trusted meter reads the same sound, enter that reading and apply. See the <a href="/calibration/" class="underline underline-offset-4 focus-ring">calibration guide</a> for placement tips.
+      </p>
+      <p id="mt-cal-state" class="text-sm font-medium">No calibration profile active.</p>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label class="tool-field">
+          <span class="tool-label">Reference reading (dBA / dB SPL)</span>
+          <input id="mt-ref-reading" class="tool-input" type="number" inputmode="decimal" step="0.1" min="-20" max="160" placeholder="e.g. 60.0" />
+        </label>
+        <label class="tool-field">
+          <span class="tool-label">How was the reference obtained?</span>
+          <select id="mt-ref-method" class="tool-input" style="width:100%">
+            <option value="reference-meter">Reference sound-level meter</option>
+            <option value="acoustic-calibrator">Acoustic calibrator</option>
+            <option value="other-documented">Other documented source</option>
+          </select>
+        </label>
+        <label class="tool-field">
+          <span class="tool-label">Profile label (optional)</span>
+          <input id="mt-ref-label" class="tool-input" type="text" maxlength="60" placeholder="e.g. Laptop mic at 1 m" />
+        </label>
+        <label class="tool-field">
+          <span class="tool-label">Note (optional, max 200 chars)</span>
+          <input id="mt-ref-note" class="tool-input" type="text" maxlength="200" placeholder="e.g. steady fan noise, 1 m away" />
+        </label>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="mt-ref-start" type="button" class="btn-secondary focus-ring">Capture 30 s reference</button>
+        <button id="mt-ref-cancel" type="button" class="btn-secondary focus-ring" hidden>Cancel capture</button>
+        <button id="mt-ref-apply" type="button" class="btn-primary focus-ring">Apply calibration</button>
+        <button id="mt-cal-reset" type="button" class="btn-secondary focus-ring">Reset calibration</button>
+      </div>
+      <p id="mt-ref-progress" class="text-sm tabular" style="color:var(--muted)" role="status"></p>
+      <p id="mt-cal-preview" class="text-sm tabular" style="color:var(--muted)"></p>
+      <p id="mt-cal-msg" class="text-sm font-medium" role="status"></p>
+      <div>
+        <p class="eyebrow mb-2">Saved profiles</p>
+        <ul id="mt-profiles" class="grid gap-1.5 text-sm"></ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="panel-raised p-4 mt-4" id="mt-diagnostics">
+    <summary class="cursor-pointer focus-ring font-semibold" style="min-height:44px;display:flex;align-items:center">Digital diagnostics — raw dBFS (not environmental SPL)</summary>
+    <p class="text-xs mt-2 leading-5" style="color:var(--muted)">These are raw negative digital full-scale values measured after the microphone, operating-system and browser gain stages. They are shown for troubleshooting only and are never used as environmental decibel readings.</p>
+    <dl class="mt-diag-grid text-sm mt-3">
+      <div class="flex justify-between gap-2"><dt style="color:var(--muted)">Current</dt><dd id="mt-d1" class="tabular">--</dd></div>
+      <div class="flex justify-between gap-2"><dt style="color:var(--muted)">Minimum</dt><dd id="mt-d2" class="tabular">--</dd></div>
+      <div class="flex justify-between gap-2"><dt style="color:var(--muted)">Digital energy average</dt><dd id="mt-d3" class="tabular">--</dd></div>
+      <div class="flex justify-between gap-2"><dt style="color:var(--muted)">Maximum</dt><dd id="mt-d4" class="tabular">--</dd></div>
+      <div class="flex justify-between gap-2"><dt style="color:var(--muted)">Digital peak</dt><dd id="mt-d5" class="tabular">--</dd></div>
+      <div class="flex justify-between gap-2"><dt style="color:var(--muted)">Device</dt><dd id="mt-device" class="tabular text-right">—</dd></div>
+      <div class="flex justify-between gap-2"><dt style="color:var(--muted)">Sample rate</dt><dd id="mt-rate" class="tabular">—</dd></div>
+      <div class="flex justify-between gap-2"><dt style="color:var(--muted)">Channels</dt><dd id="mt-channels" class="tabular">—</dd></div>
+      <div class="flex justify-between gap-2"><dt style="color:var(--muted)">Active duration</dt><dd id="mt-duration" class="tabular">00:00</dd></div>
+      <div class="flex justify-between gap-2"><dt style="color:var(--muted)">Processing gaps</dt><dd id="mt-gaps" class="tabular">0</dd></div>
+    </dl>
+  </details>
+
+  <div id="mt-error" class="mt-error hidden" role="alert">
+    <p id="mt-error-title" class="font-semibold text-[15px]"></p>
+    <p id="mt-error-msg" class="text-sm mt-1" style="color:var(--muted)"></p>
+    <p class="text-sm mt-2"><strong>Recovery: </strong><span id="mt-error-fix"></span></p>
+    <div class="flex flex-wrap gap-2 mt-3">
+      <button id="mt-retry" type="button" class="btn-primary focus-ring">Try again</button>
+      <button id="mt-dismiss" type="button" class="btn-secondary focus-ring">Dismiss</button>
+    </div>
+  </div>
+  <div id="mt-announcer" class="sr-only" role="status" aria-live="polite"></div>
+</section>
+
+<script>
+  import { DecibelEngine } from '../../lib/engine.js';
+  import { formatDb, formatDuration } from '../../lib/dsp.js';
+  import { dbToY, seriesToAreaPath, seriesToPath } from '../../lib/graph.js';
+  import { digitalDiagnostics, publicGauge, publicGraph, publicStats } from '../../lib/presentation.js';
+  import { downloadBlob, downloadText, csvCell } from '../../lib/export-format.js';
+  import { clampNumber } from '../../lib/calculators.js';
+  import type { EngineSnapshot, Weighting, Response } from '../../lib/types.js';
+
+  const $ = (id: string): HTMLElement | null => document.getElementById(id);
+  const root = $('mt-tool');
+  if (root) initMeter();
+
+  function initMeter() {
+    const variant = root?.dataset.variant || 'online-decibel-meter';
+    const isHistory = variant === 'sound-level-history-tracker';
+    const isPeak = variant === 'peak-sound-level-meter';
+    const isMinMax = variant === 'min-max-sound-level-meter';
+    const isGraph = variant === 'sound-level-graph-generator';
+    const isTimer = variant === 'noise-monitoring-timer';
+
+    const PRESENTATION = {
+      current: 'Current', minimum: 'Minimum', digitalAverage: 'Digital energy average', maximum: 'Maximum', digitalPeak: 'Digital peak',
+      currentEstimated: 'Estimated sound level', inputStrength: 'Microphone Input Strength', calibrationRequired: 'Estimated dBA — calibrate for better accuracy',
+      calibratedEstimate: 'Calibrated estimate', currentSound: 'Current sound level', energyAverage: 'Energy average', duration: 'Duration',
+      currentStrength: 'Current Strength', averageStrength: 'Average Strength', peakStrength: 'Peak Strength',
+      estimatedSound: 'Estimated sound level', inputStrengthGraph: 'Input strength',
+    };
+    const STATUS: Record<string, string> = {
+      idle: 'Idle', 'requesting-permission': 'Requesting permission…', stabilizing: 'Stabilizing…',
+      running: 'Measuring', paused: 'Paused', stopped: 'Stopped', error: 'Attention needed',
+    };
+    const PERM: Record<string, string> = { unknown: 'Not requested', granted: 'Granted', denied: 'Denied', prompt: 'Prompt' };
+
+    const engine = new DecibelEngine({ stabilizeMs: 0, uiThrottleMs: 80 });
+
+    const els: Record<string, HTMLElement | null> = {
+      panel: $('mt-tool'), stateDot: $('mt-state-dot'), stateText: $('mt-state-text'), calBadge: $('mt-cal-badge'), perm: $('mt-perm'),
+      viewLabel: $('mt-view-label'), gauge: $('mt-gauge'), big: $('mt-big'), unit: $('mt-unit'), modeStatus: $('mt-mode-status'),
+      start: $('mt-start'), cancel: $('mt-cancel'), pause: $('mt-pause'), resume: $('mt-resume'), stop: $('mt-stop'), reset: $('mt-reset'),
+      l1: $('mt-l1'), l2: $('mt-l2'), l3: $('mt-l3'), l4: $('mt-l4'), l5: $('mt-l5'),
+      s1: $('mt-s1'), s2: $('mt-s2'), s3: $('mt-s3'), s4: $('mt-s4'), s5: $('mt-s5'),
+      graph: $('mt-graph'), graphMeta: $('mt-graph-meta'), graphEmpty: $('mt-graph-empty'),
+      d1: $('mt-d1'), d2: $('mt-d2'), d3: $('mt-d3'), d4: $('mt-d4'), d5: $('mt-d5'),
+      device: $('mt-device'), rate: $('mt-rate'), channels: $('mt-channels'), duration: $('mt-duration'), gaps: $('mt-gaps'),
+      err: $('mt-error'), errTitle: $('mt-error-title'), errMsg: $('mt-error-msg'), errFix: $('mt-error-fix'),
+      retry: $('mt-retry'), dismiss: $('mt-dismiss'), announcer: $('mt-announcer'),
+      refReading: $('mt-ref-reading'), refMethod: $('mt-ref-method'), refLabel: $('mt-ref-label'), refNote: $('mt-ref-note'),
+      refStart: $('mt-ref-start'), refCancel: $('mt-ref-cancel'), refApply: $('mt-ref-apply'), calReset: $('mt-cal-reset'),
+      refProgress: $('mt-ref-progress'), calPreview: $('mt-cal-preview'), calMsg: $('mt-cal-msg'), calState: $('mt-cal-state'),
+      profiles: $('mt-profiles'),
+      // variant: history
+      historyBody: $('mt-history-body'), historyCount: $('mt-history-count'), historyCsv: $('mt-history-csv'), historyClear: $('mt-history-clear'),
+      // variant: peak
+      peakHold: $('mt-peak-hold'), peakUnit: $('mt-peak-unit'), peakReset: $('mt-peak-reset'), peakMsg: $('mt-peak-msg'),
+      // variant: min/max
+      rangeMin: $('mt-range-min'), rangeSpan: $('mt-range-span'), rangeMax: $('mt-range-max'), rangeUnit: $('mt-range-unit'),
+      // variant: graph
+      downloadPng: $('mt-download-png'), pngMsg: $('mt-png-msg'),
+      // variant: timer
+      timerPreset: $('mt-timer-preset'), timerStart: $('mt-timer-start'), timerCancel: $('mt-timer-cancel'),
+      timerRemaining: $('mt-timer-remaining'), timerBar: $('mt-timer-bar'), timerStatus: $('mt-timer-status'),
+    };
+
+    let latest: EngineSnapshot | null = null;
+    let graphView = { series: [] as (number | null)[], lo: 20, hi: 120, unit: 'dBA', label: 'Estimated sound level' };
+    let lastAnnounced = '';
+    let prevState = 'idle';
+
+    // -- rotation / smoothing (display only; stored numbers are never smoothed)
+    const REDUCED = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    let rafId = 0;
+    let shownValue: number | null = null;
+
+    // -- variant state
+    let historyRows: { iso: string; elapsed: number; value: number; unit: string; mode: string; weighting: string; response: string }[] = [];
+    let lastLogSecond = -1;
+    let peakHold: number | null = null;
+    let peakHoldUnit = 'dBA';
+    let timerArmed = false;
+    let timerTotalSec = 60;
+
+    const gaugeCanvas = els.gauge as HTMLCanvasElement | null;
+    const graphCanvas = els.graph as HTMLCanvasElement | null;
+    const gctx = gaugeCanvas?.getContext('2d') ?? null;
+    const grctx = graphCanvas?.getContext('2d') ?? null;
+
+    function cssVar(name: string, fallback: string): string {
+      try {
+        const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        return v || fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function sizeCanvas(canvas: HTMLCanvasElement | null, cssHeight: number): void {
+      if (!canvas) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = Math.max(260, Math.round(canvas.clientWidth || canvas.parentElement?.clientWidth || 320));
+      const h = Math.round(cssHeight);
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      canvas.style.height = `${h}px`;
+    }
+
+    function drawGauge(value: number | null, gauge: ReturnType<typeof publicGauge>): void {
+      if (!gaugeCanvas || !gctx) return;
+      sizeCanvas(gaugeCanvas, 230);
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = gaugeCanvas.width / dpr;
+      const h = gaugeCanvas.height / dpr;
+      const ctx = gctx;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const cx = w / 2;
+      // Fit the full 270° arc inside the 230 px canvas: centre at 64% height,
+      // radius <= half the canvas height so the lower arc ends are not clipped.
+      const cy = h * 0.64;
+      const r = Math.min(w * 0.4, h * 0.5);
+      const start = Math.PI * 0.75;
+      const end = Math.PI * 2.25;
+      const span = end - start;
+      const muted = cssVar('--muted', '#8a8f98');
+      const border = cssVar('--border', '#23252a');
+      const accent = cssVar('--accent', '#22d3ee');
+      const success = cssVar('--color-semantic-success', '#27a644');
+
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = border;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, start, end);
+      ctx.stroke();
+
+      const frac = value == null || !Number.isFinite(value) ? 0 : clampNumber((value - gauge.lo) / (gauge.hi - gauge.lo), 0, 1);
+      if (frac > 0.002) {
+        const grad = ctx.createLinearGradient(cx - r, cy, cx + r, cy);
+        grad.addColorStop(0, accent);
+        grad.addColorStop(0.65, accent);
+        grad.addColorStop(1, success);
+        ctx.strokeStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, start, start + span * frac);
+        ctx.stroke();
+      }
+
+      // ticks + labels
+      ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.fillStyle = muted;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= 4; i++) {
+        const t = i / 4;
+        const a = start + span * t;
+        const x1 = cx + Math.cos(a) * (r - 14);
+        const y1 = cy + Math.sin(a) * (r - 14);
+        const x2 = cx + Math.cos(a) * (r - 21);
+        const y2 = cy + Math.sin(a) * (r - 21);
+        ctx.strokeStyle = muted;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        const label = String(Math.round(gauge.lo + (gauge.hi - gauge.lo) * t));
+        const lx = cx + Math.cos(a) * (r - 34);
+        const ly = cy + Math.sin(a) * (r - 34);
+        ctx.fillText(label, lx, ly);
+      }
+
+      // needle dot at current position
+      if (frac > 0.002) {
+        const a = start + span * frac;
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 6, 0, Math.PI * 2);
+        ctx.fillStyle = success;
+        ctx.fill();
+      }
+    }
+
+    function drawGraph(): void {
+      if (!graphCanvas || !grctx) return;
+      sizeCanvas(graphCanvas, 170);
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = graphCanvas.width / dpr;
+      const h = graphCanvas.height / dpr;
+      const ctx = grctx;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const muted = cssVar('--muted', '#8a8f98');
+      const border = cssVar('--border', '#23252a');
+      const accent = cssVar('--accent', '#22d3ee');
+
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.fillStyle = muted;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= 4; i++) {
+        const y = 8 + ((h - 20) * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(34, y);
+        ctx.lineTo(w - 6, y);
+        ctx.stroke();
+        const val = graphView.hi - ((graphView.hi - graphView.lo) * i) / 4;
+        ctx.fillText(String(Math.round(val)), 0, y);
+      }
+      ctx.fillText(graphView.unit, 0, h - 5);
+
+      const plotW = w - 40;
+      const plotH = h - 20;
+      if (!graphView.series.length) return;
+      ctx.save();
+      ctx.translate(34, 8);
+      const line = seriesToPath(graphView.series, plotW, plotH, graphView.lo, graphView.hi);
+      const area = seriesToAreaPath(graphView.series, plotW, plotH, graphView.lo, graphView.hi);
+      if (area) {
+        ctx.beginPath();
+        const p = new Path2D(area);
+        ctx.fillStyle = accent;
+        ctx.globalAlpha = 0.14;
+        ctx.fill(p);
+        ctx.globalAlpha = 1;
+      }
+      if (line) {
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.stroke(new Path2D(line));
+      }
+      // endpoint
+      const lastIdx = graphView.series.length - 1;
+      const lastVal = graphView.series[lastIdx];
+      if (lastVal != null) {
+        const x = graphView.series.length > 1 ? plotW : 0;
+        const y = dbToY(lastVal, plotH, graphView.lo, graphView.hi);
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = accent;
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function mainTarget(s: EngineSnapshot) {
+      return publicGauge(s, PRESENTATION);
+    }
+
+    function paintBig(value: number | null, unit: string): void {
+      const txt = value == null || !Number.isFinite(value) ? '--' : formatDb(value);
+      if (els.big && els.big.textContent !== txt) els.big.textContent = txt;
+      if (els.unit && els.unit.textContent !== unit) els.unit.textContent = unit;
+    }
+
+    function tick(now: number): void {
+      rafId = 0;
+      if (!latest) return;
+      const gauge = mainTarget(latest);
+      if (REDUCED || gauge.value == null) {
+        shownValue = gauge.value;
+      } else if (shownValue == null || !Number.isFinite(shownValue)) {
+        shownValue = gauge.value;
+      } else {
+        const next = shownValue + (gauge.value - shownValue) * 0.28;
+        const gap = next > gauge.value ? next - gauge.value : gauge.value - next;
+        shownValue = gap < 0.02 ? gauge.value : next;
+      }
+      paintBig(shownValue, gauge.unit);
+      drawGauge(shownValue, gauge);
+      if (latest.state === 'running' || latest.state === 'paused' || latest.state === 'stabilizing' || latest.state === 'requesting-permission') {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    function ensureRaf(): void {
+      if (rafId || !latest) return;
+      const st = latest.state;
+      if (st === 'running' || st === 'paused' || st === 'stabilizing' || st === 'requesting-permission') {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    function cancelRaf(): void {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+
+    // -- calibration
+    function updateCalibrationPreview(): void {
+      const measured = engine.getReferenceMeasuredLeq();
+      const reference = Number.parseFloat(els.refReading?.value ?? '');
+      if (measured == null || !Number.isFinite(measured) || !Number.isFinite(reference)) {
+        if (els.calPreview) els.calPreview.textContent = 'Capture a 30 s reference and enter the trusted reading to preview the correction.';
+        return;
+      }
+      const offset = reference - measured;
+      if (els.calPreview) {
+        els.calPreview.textContent = `${reference.toFixed(1)} dB reference − ${measured.toFixed(1)} dBFS captured = ${offset >= 0 ? '+' : ''}${offset.toFixed(1)} dB correction`;
+      }
+    }
+
+    function renderProfiles(s: EngineSnapshot): void {
+      if (!els.profiles) return;
+      els.profiles.replaceChildren();
+      const list = engine.listProfiles();
+      if (!list.length) {
+        const li = document.createElement('li');
+        li.style.color = 'var(--muted)';
+        li.textContent = 'No saved calibration profiles yet.';
+        els.profiles.appendChild(li);
+        return;
+      }
+      list.forEach((p) => {
+        const li = document.createElement('li');
+        li.className = 'profile-row';
+        const active = s.activeProfile && s.activeProfile.id === p.id;
+        li.textContent = `${p.label} (${p.offsetDb >= 0 ? '+' : ''}${p.offsetDb.toFixed(1)} dB)${active ? ' · active' : ''} `;
+        const apply = document.createElement('button');
+        apply.type = 'button';
+        apply.className = 'btn-square focus-ring btn-mini';
+        apply.textContent = 'Apply';
+        apply.addEventListener('click', () => {
+          const r = engine.applyProfile(p.id);
+          if (els.calMsg) els.calMsg.textContent = r.ok ? `Applied profile "${p.label}".` : 'Could not apply that profile to the current configuration.';
+        });
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'btn-square focus-ring btn-mini';
+        del.textContent = 'Delete';
+        del.addEventListener('click', () => {
+          if (window.confirm(`Delete calibration profile "${p.label}"?`)) engine.deleteProfile(p.id);
+        });
+        li.appendChild(apply);
+        li.appendChild(del);
+        els.profiles.appendChild(li);
+      });
+    }
+
+    function updateCalibration(s: EngineSnapshot): void {
+      if (els.calState) {
+        els.calState.textContent = s.activeProfile
+          ? `Active profile: ${s.activeProfile.label} (${s.activeProfile.offsetDb >= 0 ? '+' : ''}${s.activeProfile.offsetDb.toFixed(1)} dB, ${s.activeProfile.referenceMethod}, ${new Date(s.activeProfile.calibrationDateIso).toLocaleDateString()})`
+          : 'No calibration profile active.';
+      }
+      if (s.referenceCapture) {
+        if (els.refProgress) els.refProgress.textContent = `Capturing reference: ${s.referenceCapture.elapsedSec.toFixed(0)} / ${s.referenceCapture.durationSec} s — keep the sound steady.`;
+        if (els.refCancel) els.refCancel.hidden = false;
+        if (els.refStart) els.refStart.hidden = true;
+      } else {
+        const m = engine.getReferenceMeasuredLeq();
+        if (els.refProgress) els.refProgress.textContent = m != null && Number.isFinite(m) ? `Captured digital energy average: ${formatDb(m)} dBFS — now enter the trusted meter reading and apply.` : '';
+        if (els.refCancel) els.refCancel.hidden = true;
+        if (els.refStart) els.refStart.hidden = false;
+      }
+      updateCalibrationPreview();
+      renderProfiles(s);
+    }
+
+    // -- error handling
+    function errorCopy(s: EngineSnapshot): { title: string; message: string; fix: string } {
+      switch (s.error) {
+        case 'permission-denied':
+          return { title: 'Microphone permission denied', message: 'The browser blocked microphone access, so no audio is measured.', fix: 'Open the site permissions icon in the address bar, allow the microphone, then press Start measuring again.' };
+        case 'no-microphone':
+        case 'no-device':
+          return { title: 'No microphone detected', message: 'No audio input device was found.', fix: 'Connect a microphone, check your system sound input settings, then press Try again.' };
+        case 'unsupported-browser':
+          return { title: 'Browser not supported', message: 'This browser does not expose microphone audio through Web Audio API / getUserMedia.', fix: 'Open this page in a recent Chrome, Edge, Firefox, or Safari over HTTPS or localhost.' };
+        case 'microphone-busy':
+        case 'device-busy':
+        case 'overconstrained':
+          return { title: 'Microphone is busy', message: 'The microphone could not be opened, or another app or tab is using it.', fix: 'Close other apps or tabs using the microphone, reconnect the device if needed, then press Try again.' };
+        case 'device-disconnected':
+          return { title: 'Microphone disconnected', message: 'The selected input stopped delivering audio mid-session.', fix: 'Reconnect the microphone and press Start measuring again.' };
+        default:
+          return { title: 'Measurement error', message: s.errorDetail || 'The meter could not process audio from the microphone.', fix: 'Dismiss the message and try again. If the problem continues, reload the page.' };
+      }
+    }
+
+    // -- history log
+    function renderHistory(): void {
+      if (!isHistory || !els.historyBody) return;
+      els.historyBody.replaceChildren();
+      if (!historyRows.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 6;
+        td.style.color = 'var(--muted)';
+        td.textContent = 'No readings logged yet.';
+        tr.appendChild(td);
+        els.historyBody.appendChild(tr);
+      } else {
+        historyRows.slice(-60).reverse().forEach((row) => {
+          const tr = document.createElement('tr');
+          const time = new Date(row.iso);
+          const cells = [
+            Number.isNaN(time.getTime()) ? '—' : time.toLocaleTimeString(),
+            row.elapsed.toFixed(0),
+            `${formatDb(row.value)} ${row.unit}`,
+            row.mode,
+            row.weighting,
+            row.response,
+          ];
+          cells.forEach((text) => {
+            const td = document.createElement('td');
+            td.textContent = text;
+            tr.appendChild(td);
+          });
+          els.historyBody.appendChild(tr);
+        });
+      }
+      if (els.historyCount) els.historyCount.textContent = `${historyRows.length} ${historyRows.length === 1 ? 'entry' : 'entries'}`;
+      if (els.historyCsv) els.historyCsv.disabled = historyRows.length === 0;
+    }
+
+    function exportHistoryCsv(): void {
+      if (!historyRows.length) return;
+      const header = ['timestamp_iso', 'elapsed_seconds', 'reading', 'unit', 'measurement_mode', 'weighting', 'response'];
+      const lines = [header.join(',')];
+      for (const row of historyRows) {
+        lines.push([
+          csvCell(row.iso), row.elapsed.toFixed(0), csvCell(formatDb(row.value)), csvCell(row.unit),
+          csvCell(row.mode), csvCell(row.weighting), csvCell(row.response),
+        ].join(','));
+      }
+      downloadText(`sound-level-history-${Date.now()}.csv`, lines.join('\n'), 'text/csv');
+    }
+
+    function logReading(s: EngineSnapshot, gauge: ReturnType<typeof publicGauge>): void {
+      if (!isHistory || s.state !== 'running' || gauge.value == null) return;
+      const sec = Math.floor(s.stats.durationSec);
+      if (sec <= lastLogSecond) return;
+      lastLogSecond = sec;
+      historyRows.push({
+        iso: new Date().toISOString(),
+        elapsed: sec,
+        value: gauge.value,
+        unit: gauge.unit,
+        mode: gauge.calibrated ? 'calibrated-estimate' : 'nominal-estimate',
+        weighting: s.weighting,
+        response: s.response,
+      });
+      if (historyRows.length > 3600) historyRows.shift();
+      renderHistory();
+    }
+
+    // -- timer
+    function updateTimer(s: EngineSnapshot): void {
+      if (!isTimer) return;
+      if (timerArmed) {
+        if (s.state === 'running' || s.state === 'paused' || s.state === 'stabilizing') {
+          const remaining = Math.max(0, timerTotalSec - s.stats.durationSec);
+          const mm = Math.floor(remaining / 60);
+          const ss = Math.floor(remaining % 60);
+          if (els.timerRemaining) els.timerRemaining.textContent = `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+          if (els.timerBar) els.timerBar.style.width = `${clampNumber((remaining / timerTotalSec) * 100, 0, 100).toFixed(1)}%`;
+          if (els.timerCancel) els.timerCancel.hidden = false;
+          if (remaining <= 0 && (s.state === 'running' || s.state === 'paused')) {
+            timerArmed = false;
+            engine.stop();
+            if (els.timerStatus) els.timerStatus.textContent = 'Timer complete — measurement stopped automatically.';
+            if (els.timerCancel) els.timerCancel.hidden = true;
+            if (els.timerRemaining) els.timerRemaining.textContent = '00:00';
+            if (els.timerBar) els.timerBar.style.width = '0%';
+          }
+        } else if (s.state === 'stopped' || s.state === 'error' || s.state === 'idle') {
+          timerArmed = false;
+          if (els.timerCancel) els.timerCancel.hidden = true;
+        }
+      }
+    }
+
+    // -- main render
+    function render(s: EngineSnapshot): void {
+      latest = s;
+      const st = s.state;
+      const gauge = mainTarget(s);
+      const mode = gauge.calibrated ? 'calibrated' : 'estimated';
+      if (root) {
+        root.dataset.state = st;
+        root.dataset.mode = mode;
+      }
+      if (els.stateText) els.stateText.textContent = STATUS[st] ?? st;
+      if (els.stateDot) els.stateDot.style.background = st === 'running' ? '#27a644' : st === 'error' ? '#ef4444' : st === 'paused' ? '#f59e0b' : 'var(--muted)';
+      if (els.perm) els.perm.textContent = PERM[s.permission] ?? s.permission;
+      if (els.calBadge) {
+        els.calBadge.textContent = s.calibrationValid && s.activeProfile
+          ? `Calibrated (${s.activeProfile.offsetDb >= 0 ? '+' : ''}${s.activeProfile.offsetDb.toFixed(1)} dB)`
+          : 'Uncalibrated estimate';
+      }
+      if (els.viewLabel) els.viewLabel.textContent = gauge.label;
+      if (els.modeStatus) {
+        const statusBase = gauge.status.replace('dBA', gauge.unit);
+        els.modeStatus.textContent = gauge.calibrated && s.result.kind === 'calibrated' && s.activeProfile
+          ? `${statusBase} · ${s.activeProfile.label} · ${s.weighting} weighting`
+          : `${statusBase} · ${s.weighting} weighting`;
+      }
+      if (els.unit) els.unit.textContent = gauge.unit;
+      if (els.gauge) els.gauge.setAttribute('aria-label', `Sound level gauge, ${gauge.label} in ${gauge.unit}, range ${gauge.lo} to ${gauge.hi}`);
+
+      // transport buttons
+      const show = (el: HTMLElement | null, on: boolean) => { if (el) el.hidden = !on; };
+      show(els.start, st === 'idle' || st === 'stopped' || st === 'error');
+      show(els.cancel, st === 'requesting-permission');
+      show(els.pause, st === 'running');
+      show(els.resume, st === 'paused');
+      show(els.stop, st === 'running' || st === 'paused' || st === 'stabilizing' || st === 'requesting-permission');
+      show(els.reset, st === 'stopped' || st === 'error');
+
+      // stats
+      const stats = publicStats(s, PRESENTATION);
+      const labels = [els.l1, els.l2, els.l3, els.l4, els.l5];
+      const values = [els.s1, els.s2, els.s3, els.s4, els.s5];
+      for (let i = 0; i < 5; i++) {
+        if (labels[i] && stats[i]) labels[i]!.textContent = stats[i].label;
+        if (values[i] && stats[i]) values[i]!.textContent = stats[i].value;
+      }
+
+      // graph
+      const rawSeries = engine.graph.series().slice(-180);
+      graphView = publicGraph(rawSeries, s, PRESENTATION);
+      if (els.graphMeta) els.graphMeta.textContent = graphView.series.length ? `${graphView.label} · ${graphView.lo}–${graphView.hi} ${graphView.unit}` : graphView.label;
+      if (els.graphEmpty) els.graphEmpty.style.display = graphView.series.length ? 'none' : '';
+      if (els.graph) els.graph.setAttribute('aria-label', `Rolling graph of ${graphView.label} from ${graphView.lo} to ${graphView.hi} ${graphView.unit}`);
+      drawGraph();
+
+      // diagnostics (the ONLY place raw dBFS appears)
+      const diag = digitalDiagnostics(s, PRESENTATION);
+      [els.d1, els.d2, els.d3, els.d4, els.d5].forEach((el, i) => { if (el && diag[i]) el.textContent = diag[i].value; });
+      if (els.device) els.device.textContent = s.deviceLabel || '—';
+      if (els.rate) els.rate.textContent = s.sampleRate ? `${s.sampleRate} Hz` : '—';
+      if (els.channels) els.channels.textContent = s.sampleRate ? String(s.channelCount) : '—';
+      if (els.duration) els.duration.textContent = formatDuration(s.stats.durationSec);
+      if (els.gaps) els.gaps.textContent = s.stats.gapCount > 0 ? `${s.stats.gapCount} (${(s.gapMs / 1000).toFixed(1)} s)` : '0';
+
+      updateCalibration(s);
+
+      // error UI
+      if (st === 'error') {
+        const info = errorCopy(s);
+        els.err?.classList.remove('hidden');
+        if (els.errTitle) els.errTitle.textContent = info.title;
+        if (els.errMsg) els.errMsg.textContent = info.message;
+        if (els.errFix) els.errFix.textContent = info.fix;
+      } else {
+        els.err?.classList.add('hidden');
+      }
+
+      // variants
+      if (isPeak) {
+        if ((st === 'running' || st === 'paused' || st === 'stabilizing') && gauge.value != null) {
+          if (peakHold == null || gauge.value > peakHold) peakHold = gauge.value;
+          peakHoldUnit = gauge.unit;
+        }
+        if (els.peakHold) els.peakHold.textContent = peakHold == null ? '--' : formatDb(peakHold);
+        if (els.peakUnit) els.peakUnit.textContent = peakHoldUnit;
+      }
+      if (isMinMax) {
+        if (els.rangeMin && stats[1]) els.rangeMin.textContent = stats[1].value;
+        if (els.rangeMax && stats[3]) els.rangeMax.textContent = stats[3].value;
+        let span: number | null = null;
+        if (gauge.calibrated) {
+          const min = s.display.min; const max = s.display.max;
+          span = min != null && max != null && Number.isFinite(min) && Number.isFinite(max) ? max - min : null;
+        } else {
+          const min = s.stats.min; const max = s.stats.max;
+          span = min != null && max != null && Number.isFinite(min) && Number.isFinite(max) ? max - min : null;
+        }
+        if (els.rangeSpan) els.rangeSpan.textContent = span == null ? '--' : `${formatDb(span)} dB`;
+        if (els.rangeUnit) els.rangeUnit.textContent = gauge.calibrated ? `${gauge.unit} calibrated estimate` : `${gauge.unit} nominal estimate`;
+      }
+      if (isHistory) logReading(s, gauge);
+      if (isTimer) {
+        const selected = Number.parseInt(els.timerPreset?.value ?? '60', 10);
+        if (!timerArmed && Number.isFinite(selected) && selected > 0 && s.state === 'idle') {
+          timerTotalSec = selected;
+          const mm = Math.floor(selected / 60);
+          const ss = Math.floor(selected % 60);
+          if (els.timerRemaining) els.timerRemaining.textContent = `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+        }
+        updateTimer(s);
+      }
+
+      // gauge draw + animation
+      if (st === 'running' || st === 'paused' || st === 'stabilizing' || st === 'requesting-permission') {
+        ensureRaf();
+      } else {
+        cancelRaf();
+        shownValue = gauge.value;
+        paintBig(gauge.value, gauge.unit);
+        drawGauge(gauge.value, gauge);
+      }
+
+      // live region announce on state change
+      const announce = `${STATUS[st] ?? st}${gauge.value != null && st === 'running' ? `: ${formatDb(gauge.value)} ${gauge.unit}` : ''}`;
+      if (els.announcer && st !== prevState) {
+        lastAnnounced = STATUS[st] ?? st;
+        els.announcer.textContent = announce;
+      }
+      prevState = st;
+    }
+
+    const unsubscribe = engine.subscribe(render);
+
+    // -- events
+    els.start?.addEventListener('click', () => { els.start?.blur(); engine.start(); });
+    els.cancel?.addEventListener('click', () => engine.cancelStart());
+    els.pause?.addEventListener('click', () => engine.pause());
+    els.resume?.addEventListener('click', () => engine.resume());
+    els.stop?.addEventListener('click', () => engine.stop());
+    els.reset?.addEventListener('click', () => engine.reset());
+    els.retry?.addEventListener('click', () => engine.start());
+    els.dismiss?.addEventListener('click', () => engine.dismissError());
+
+    document.querySelectorAll('input[name="mt-w"]').forEach((radio) => {
+      radio.addEventListener('change', (e) => {
+        const target = e.target as HTMLInputElement;
+        if (target.checked) engine.setWeighting(target.value as Weighting);
+      });
+    });
+    document.querySelectorAll('input[name="mt-r"]').forEach((radio) => {
+      radio.addEventListener('change', (e) => {
+        const target = e.target as HTMLInputElement;
+        if (target.checked) engine.setResponse(target.value as Response);
+      });
+    });
+
+    // calibration
+    els.refStart?.addEventListener('click', () => {
+      const r = engine.startReferenceCapture(30);
+      if (els.calMsg) els.calMsg.textContent = r.ok ? 'Capturing for 30 seconds — keep the reference sound steady.' : r.reason;
+    });
+    els.refCancel?.addEventListener('click', () => {
+      engine.cancelReferenceCapture();
+      if (els.calMsg) els.calMsg.textContent = 'Reference capture cancelled.';
+    });
+    els.refReading?.addEventListener('input', updateCalibrationPreview);
+    els.refApply?.addEventListener('click', () => {
+      const reading = Number.parseFloat(els.refReading?.value ?? '');
+      const method = (els.refMethod as HTMLSelectElement | null)?.value ?? '';
+      const label = (els.refLabel as HTMLInputElement | null)?.value ?? '';
+      const note = (els.refNote as HTMLInputElement | null)?.value ?? '';
+      const res = engine.applyReferenceCalibration(
+        {
+          referenceReadingDb: Number.isFinite(reading) ? reading : Number.NaN,
+          measuredDigitalLeqDb: Number.NaN,
+          method: method as 'reference-meter' | 'acoustic-calibrator' | 'other-documented' | '',
+          durationSec: 30,
+          note,
+        },
+        label,
+      );
+      if (els.calMsg) {
+        els.calMsg.textContent = res.ok
+          ? `Calibration applied — the meter now shows a calibrated ${publicGauge(engine.snapshot(), PRESENTATION).unit} estimate.`
+          : res.reasons.join(' ');
+      }
+      if (res.ok && els.refReading) els.refReading.value = '';
+    });
+    els.calReset?.addEventListener('click', () => {
+      engine.resetCalibration();
+      if (els.refReading) els.refReading.value = '';
+      if (els.refLabel) (els.refLabel as HTMLInputElement).value = '';
+      if (els.calMsg) els.calMsg.textContent = 'Calibration reset — showing the nominal estimate again.';
+      updateCalibrationPreview();
+    });
+
+    // variant: peak hold
+    els.peakReset?.addEventListener('click', () => {
+      peakHold = null;
+      if (els.peakHold) els.peakHold.textContent = '--';
+      if (els.peakMsg) els.peakMsg.textContent = 'Peak hold cleared — waiting for the next reading.';
+      window.setTimeout(() => { if (els.peakMsg) els.peakMsg.textContent = ''; }, 2500);
+    });
+
+    // variant: graph PNG
+    els.downloadPng?.addEventListener('click', () => {
+      if (!graphCanvas) return;
+      drawGraph();
+      const filename = `sound-level-graph-${Date.now()}.png`;
+      const done = (blob: Blob | null) => {
+        if (!blob) {
+          if (els.pngMsg) els.pngMsg.textContent = 'Could not create the PNG image in this browser.';
+          return;
+        }
+        downloadBlob(filename, blob);
+        if (els.pngMsg) els.pngMsg.textContent = 'PNG downloaded — it captures the graph scale and trace currently displayed.';
+      };
+      if (graphCanvas.toBlob) graphCanvas.toBlob(done, 'image/png');
+      else done(null);
+    });
+
+    // variant: history
+    els.historyCsv?.addEventListener('click', exportHistoryCsv);
+    els.historyClear?.addEventListener('click', () => {
+      historyRows = [];
+      lastLogSecond = -1;
+      renderHistory();
+    });
+    renderHistory();
+
+    // variant: timer
+    els.timerPreset?.addEventListener('change', () => {
+      const selected = Number.parseInt((els.timerPreset as HTMLSelectElement).value, 10);
+      if (Number.isFinite(selected) && selected > 0) {
+        timerTotalSec = selected;
+        const mm = Math.floor(selected / 60);
+        const ss = Math.floor(selected % 60);
+        if (els.timerRemaining) els.timerRemaining.textContent = `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+        if (els.timerBar) els.timerBar.style.width = '100%';
+        if (els.timerStatus) els.timerStatus.textContent = 'Timer preset set. Press Start timed run to begin.';
+      }
+    });
+    els.timerStart?.addEventListener('click', () => {
+      const selected = Number.parseInt((els.timerPreset as HTMLSelectElement | null)?.value ?? '60', 10);
+      timerTotalSec = Number.isFinite(selected) && selected > 0 ? selected : 60;
+      timerArmed = true;
+      if (els.timerCancel) els.timerCancel.hidden = false;
+      if (els.timerStatus) els.timerStatus.textContent = `Timed run armed for ${timerTotalSec >= 60 ? `${Math.round(timerTotalSec / 60)} min` : `${timerTotalSec} s`} — measuring active time.`;
+      const s = engine.snapshot();
+      if (s.state === 'idle' || s.state === 'stopped' || s.state === 'error') engine.start();
+      else if (s.state === 'paused') engine.resume();
+    });
+    els.timerCancel?.addEventListener('click', () => {
+      timerArmed = false;
+      if (els.timerCancel) els.timerCancel.hidden = true;
+      if (els.timerStatus) els.timerStatus.textContent = 'Timer cancelled — measurement continues until you press Stop.';
+    });
+
+    // resize handling
+    let resizeTimer = 0;
+    function onResize(): void {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        if (!latest) return;
+        const gauge = mainTarget(latest);
+        drawGraph();
+        drawGauge(shownValue, gauge);
+      }, 80);
+    }
+    window.addEventListener('resize', onResize);
+
+    // cleanup
+    function cleanup(): void {
+      cancelRaf();
+      unsubscribe();
+      window.removeEventListener('resize', onResize);
+      window.clearTimeout(resizeTimer);
+      try { engine.stop(); } catch { /* noop */ }
+    }
+    window.addEventListener('pagehide', cleanup, { once: true });
+
+    // initial paint
+    const initial = engine.snapshot();
+    latest = initial;
+    const g = mainTarget(initial);
+    paintBig(null, g.unit);
+    if (els.graphEmpty) els.graphEmpty.style.display = '';
+    drawGauge(null, g);
+    drawGraph();
+    updateCalibration(initial);
+  }
+</script>

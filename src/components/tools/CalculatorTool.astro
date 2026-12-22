@@ -1,0 +1,812 @@
+---
+interface Props {
+  slug: string;
+  variant: string;
+}
+
+const { variant } = Astro.props;
+const isSpl = variant === 'spl-calculator';
+const isAverage = variant === 'average-decibel-calculator';
+const isAddition = variant === 'decibel-addition-calculator';
+const isDifference = variant === 'decibel-difference-calculator';
+const isPercentage = variant === 'decibel-to-percentage-converter';
+const isDbm = variant === 'db-to-dbm-converter';
+const isDbfs = variant === 'db-to-dbfs-converter';
+const isExposure = variant === 'sound-exposure-calculator';
+const isDose = variant === 'noise-dose-calculator';
+const isComparison = variant === 'noise-level-comparison-tool';
+---
+
+<section id="ct-tool" class="panel p-5 sm:p-6" data-ct-root data-variant={variant} aria-label="Interactive acoustic calculator">
+  {isSpl && (
+    <div>
+      <h2 class="text-xl font-semibold tracking-tight">SPL calculator</h2>
+      <p class="text-sm mt-1 leading-6" style="color:var(--muted)">Free-field inverse-square attenuation for a point source, with optional identical incoherent sources.</p>
+      <div class="tool-grid mt-4">
+        <label class="tool-field">
+          <span class="tool-label">Known sound level (dB)</span>
+          <input id="ct-spl-level" class="tool-input" type="number" inputmode="decimal" step="0.1" value="100" />
+        </label>
+        <label class="tool-field">
+          <span class="tool-label">Reference distance r₀ (m)</span>
+          <input id="ct-spl-refdist" class="tool-input" type="number" inputmode="decimal" step="0.1" min="0.01" value="1" />
+        </label>
+        <label class="tool-field">
+          <span class="tool-label">Target distance r (m)</span>
+          <input id="ct-spl-dist" class="tool-input" type="number" inputmode="decimal" step="0.1" min="0.01" value="10" />
+        </label>
+        <label class="tool-field">
+          <span class="tool-label">Identical sources (N)</span>
+          <input id="ct-spl-count" class="tool-input" type="number" inputmode="numeric" step="1" min="1" value="1" />
+        </label>
+      </div>
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <button id="ct-spl-calc" type="button" class="btn-primary focus-ring">Calculate SPL</button>
+        <p id="ct-spl-msg" class="tool-msg" role="status"></p>
+      </div>
+      <dl class="tool-result-grid mt-4" aria-live="polite">
+        <div class="tool-result"><dt>Estimated level at r</dt><dd id="ct-spl-res-level">--</dd></div>
+        <div class="tool-result"><dt>Distance attenuation</dt><dd id="ct-spl-res-att">--</dd></div>
+        <div class="tool-result"><dt>Source-count gain</dt><dd id="ct-spl-res-gain">--</dd></div>
+      </dl>
+      <p class="tool-warn mt-3">Free-field point-source model. Reflections, air absorption, wind, line sources (about −3 dB per doubling) and directivity are not included. Use measured data for safety decisions.</p>
+    </div>
+  )}
+
+  {isAverage && (
+    <div>
+      <h2 class="text-xl font-semibold tracking-tight">Average decibel calculator</h2>
+      <p class="text-sm mt-1 leading-6" style="color:var(--muted)">Enter equal-duration readings separated by commas, spaces or new lines. The energy average (Leq) is shown next to the arithmetic mean for comparison.</p>
+      <label class="tool-field mt-4" for="ct-avg-input">
+        <span class="tool-label">Decibel readings</span>
+        <textarea id="ct-avg-input" class="tool-input" rows="4" placeholder="e.g. 40, 60, 72">40, 60</textarea>
+      </label>
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <button id="ct-avg-calc" type="button" class="btn-primary focus-ring">Calculate energy average</button>
+        <p id="ct-avg-msg" class="tool-msg" role="status"></p>
+      </div>
+      <dl class="tool-result-grid mt-4" aria-live="polite">
+        <div class="tool-result"><dt>Energy average (Leq)</dt><dd id="ct-avg-leq">--</dd></div>
+        <div class="tool-result"><dt>Arithmetic mean</dt><dd id="ct-avg-mean">--</dd></div>
+        <div class="tool-result"><dt>Energy average − arithmetic mean</dt><dd id="ct-avg-diff">--</dd></div>
+        <div class="tool-result"><dt>Valid readings used</dt><dd id="ct-avg-count">--</dd></div>
+      </dl>
+      <p class="tool-warn mt-3">Assumes every reading covers an equal time interval and shares the same weighting and calibration state. For unequal durations use the Sound Exposure Calculator.</p>
+    </div>
+  )}
+
+  {isAddition && (
+    <div>
+      <h2 class="text-xl font-semibold tracking-tight">Decibel addition calculator</h2>
+      <p class="text-sm mt-1 leading-6" style="color:var(--muted)">Add incoherent sound sources logarithmically. Enter levels in the same unit and weighting, separated by commas, spaces or new lines.</p>
+      <label class="tool-field mt-4" for="ct-add-input">
+        <span class="tool-label">Source levels (dB)</span>
+        <textarea id="ct-add-input" class="tool-input" rows="4" placeholder="e.g. 60, 60, 63">60, 60, 63</textarea>
+      </label>
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <button id="ct-add-calc" type="button" class="btn-primary focus-ring">Add decibels</button>
+        <p id="ct-add-msg" class="tool-msg" role="status"></p>
+      </div>
+      <dl class="tool-result-grid mt-4" aria-live="polite">
+        <div class="tool-result"><dt>Combined level</dt><dd id="ct-add-total">--</dd></div>
+        <div class="tool-result"><dt>Gain over loudest source</dt><dd id="ct-add-boost">--</dd></div>
+        <div class="tool-result"><dt>Loudest source share of energy</dt><dd id="ct-add-share">--</dd></div>
+        <div class="tool-result"><dt>Sources combined</dt><dd id="ct-add-count">--</dd></div>
+      </dl>
+      <p class="tool-warn mt-3">Assumes uncorrelated (incoherent) sources measured at the same point. Coherent sources can add by up to 6 dB depending on phase. Never mix dBA, dBC, dBZ or dBFS values in one calculation.</p>
+    </div>
+  )}
+
+  {isDifference && (
+    <div class="grid gap-6 lg:grid-cols-2">
+      <div>
+        <h2 class="text-xl font-semibold tracking-tight">Compare two levels</h2>
+        <p class="text-sm mt-1 leading-6" style="color:var(--muted)">Enter level A and level B in the same unit and weighting.</p>
+        <div class="tool-grid mt-4">
+          <label class="tool-field">
+            <span class="tool-label">Level A (dB)</span>
+            <input id="ct-diff-a" class="tool-input" type="number" inputmode="decimal" step="0.1" value="80" />
+          </label>
+          <label class="tool-field">
+            <span class="tool-label">Level B (dB)</span>
+            <input id="ct-diff-b" class="tool-input" type="number" inputmode="decimal" step="0.1" value="70" />
+          </label>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <button id="ct-diff-calc" type="button" class="btn-primary focus-ring">Calculate comparison</button>
+          <p id="ct-diff-msg" class="tool-msg" role="status"></p>
+        </div>
+        <dl class="tool-result-grid mt-4" aria-live="polite">
+          <div class="tool-result"><dt>Difference A − B</dt><dd id="ct-diff-result">--</dd></div>
+          <div class="tool-result"><dt>Louder level</dt><dd id="ct-diff-louder">--</dd></div>
+          <div class="tool-result"><dt>Energy ratio</dt><dd id="ct-diff-energy">--</dd></div>
+          <div class="tool-result"><dt>Amplitude ratio</dt><dd id="ct-diff-amp">--</dd></div>
+          <div class="tool-result"><dt>Perceived loudness (approx.)</dt><dd id="ct-diff-loud">--</dd></div>
+        </dl>
+      </div>
+      <div>
+        <h2 class="text-xl font-semibold tracking-tight">Subtract background noise</h2>
+        <p class="text-sm mt-1 leading-6" style="color:var(--muted)">Estimate the source level from a total reading that includes background noise, and a background-only reading.</p>
+        <div class="tool-grid mt-4">
+          <label class="tool-field">
+            <span class="tool-label">Measured total level (dB)</span>
+            <input id="ct-bg-total" class="tool-input" type="number" inputmode="decimal" step="0.1" value="55" />
+          </label>
+          <label class="tool-field">
+            <span class="tool-label">Background level without source (dB)</span>
+            <input id="ct-bg-background" class="tool-input" type="number" inputmode="decimal" step="0.1" value="45" />
+          </label>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <button id="ct-bg-calc" type="button" class="btn-primary focus-ring">Subtract background</button>
+          <p id="ct-bg-msg" class="tool-msg" role="status"></p>
+        </div>
+        <dl class="tool-result-grid mt-4" aria-live="polite">
+          <div class="tool-result"><dt>Estimated source level</dt><dd id="ct-bg-result">--</dd></div>
+          <div class="tool-result"><dt>Total minus background gap</dt><dd id="ct-bg-gap">--</dd></div>
+        </dl>
+        <p id="ct-bg-note" class="tool-warn mt-3">Energy subtraction: L_signal = 10 log10(10^(L_total/10) − 10^(L_background/10)). Results are unstable when total and background differ by less than about 3 dB.</p>
+      </div>
+    </div>
+  )}
+
+  {isPercentage && (
+    <div>
+      <h2 class="text-xl font-semibold tracking-tight">Decibel to percentage converter</h2>
+      <p class="text-sm mt-1 leading-6" style="color:var(--muted)">Convert a dB value into a linear ratio and percentage relative to the chosen 0 dB reference.</p>
+      <div class="tool-grid mt-4">
+        <label class="tool-field">
+          <span class="tool-label">Quantity definition</span>
+          <select id="ct-pct-mode" class="tool-input" style="width:100%">
+            <option value="amplitude">Amplitude / voltage (20 log10)</option>
+            <option value="power">Power / energy (10 log10)</option>
+          </select>
+        </label>
+        <label class="tool-field">
+          <span class="tool-label">Decibels relative to chosen reference (dB)</span>
+          <input id="ct-pct-db" class="tool-input" type="number" inputmode="decimal" step="0.1" value="-6" />
+        </label>
+      </div>
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <button id="ct-pct-calc" type="button" class="btn-primary focus-ring">Convert to percentage</button>
+        <p id="ct-pct-msg" class="tool-msg" role="status"></p>
+      </div>
+      <dl class="tool-result-grid mt-4" aria-live="polite">
+        <div class="tool-result"><dt>Linear ratio</dt><dd id="ct-pct-ratio">--</dd></div>
+        <div class="tool-result"><dt>Percentage of 0 dB reference</dt><dd id="ct-pct-value">--</dd></div>
+        <div class="tool-result"><dt>Same dB under the other definition</dt><dd id="ct-pct-other">--</dd></div>
+      </dl>
+      <p class="tool-warn mt-3"><strong>Non-physical mapping:</strong> this percentage is a mathematical ratio against the 0 dB reference, not a physical percentage of loudness, volume or sound. There is no natural scale where 0 dB means 0% loudness and 100 dB means 100% loudness. 0 dB always maps to 100% because it equals the reference.</p>
+    </div>
+  )}
+
+  {isDbm && (
+    <div>
+      <h2 class="text-xl font-semibold tracking-tight">dB to dBm converter</h2>
+      <p class="text-sm mt-1 leading-6" style="color:var(--muted)">Shift a reference power in dBm by a relative dB change or gain, then convert the result to absolute power.</p>
+      <div class="tool-grid mt-4">
+        <label class="tool-field">
+          <span class="tool-label">Relative change or gain (dB)</span>
+          <input id="ct-dbm-db" class="tool-input" type="number" inputmode="decimal" step="0.1" value="10" />
+        </label>
+        <label class="tool-field">
+          <span class="tool-label">Reference power (dBm) — 30 dBm = 1 W</span>
+          <input id="ct-dbm-ref" class="tool-input" type="number" inputmode="decimal" step="0.1" value="30" />
+        </label>
+      </div>
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <button id="ct-dbm-calc" type="button" class="btn-primary focus-ring">Convert dB to dBm</button>
+        <p id="ct-dbm-msg" class="tool-msg" role="status"></p>
+      </div>
+      <dl class="tool-result-grid mt-4" aria-live="polite">
+        <div class="tool-result"><dt>Power level</dt><dd id="ct-dbm-result">--</dd></div>
+        <div class="tool-result"><dt>Power relative to 1 W</dt><dd id="ct-dbm-dbw">--</dd></div>
+        <div class="tool-result"><dt>Milliwatts</dt><dd id="ct-dbm-mw">--</dd></div>
+        <div class="tool-result"><dt>Watts</dt><dd id="ct-dbm-w">--</dd></div>
+        <div class="tool-result"><dt>Linear power ratio from dB</dt><dd id="ct-dbm-ratio">--</dd></div>
+      </dl>
+      <p class="tool-warn mt-3">dB is a relative ratio; dBm is absolute power relative to 1 milliwatt. The result is only as meaningful as the reference dBm you enter. This is a power conversion and does not turn dB SPL into watts without source geometry.</p>
+    </div>
+  )}
+
+  {isDbfs && (
+    <div>
+      <h2 class="text-xl font-semibold tracking-tight">dB to dBFS converter</h2>
+      <p class="text-sm mt-1 leading-6" style="color:var(--muted)">Apply a dB change to a dBFS reference, convert linear amplitude to dBFS, or convert a full-scale sine peak to RMS dBFS.</p>
+      <div class="tool-grid mt-4">
+        <label class="tool-field">
+          <span class="tool-label">Conversion mode</span>
+          <select id="ct-dbfs-mode" class="tool-input" style="width:100%">
+            <option value="relative">Relative dB change + reference dBFS</option>
+            <option value="amplitude">Linear amplitude to dBFS</option>
+            <option value="sine">Sine peak dBFS to RMS dBFS</option>
+          </select>
+        </label>
+        <div id="ct-dbfs-group-delta" class="grid gap-3 sm:grid-cols-2">
+          <label class="tool-field">
+            <span class="tool-label">dB change</span>
+            <input id="ct-dbfs-delta" class="tool-input" type="number" inputmode="decimal" step="0.1" value="6" />
+          </label>
+          <label class="tool-field">
+            <span class="tool-label">Reference level (dBFS)</span>
+            <input id="ct-dbfs-ref" class="tool-input" type="number" inputmode="decimal" step="0.1" value="-12" />
+          </label>
+        </div>
+        <label id="ct-dbfs-group-amp" class="tool-field" hidden>
+          <span class="tool-label">Linear amplitude (1.0 = full scale)</span>
+          <input id="ct-dbfs-amp" class="tool-input" type="number" inputmode="decimal" step="0.01" min="0" value="0.5" />
+        </label>
+        <label id="ct-dbfs-group-sine" class="tool-field" hidden>
+          <span class="tool-label">Sine peak level (dBFS)</span>
+          <input id="ct-dbfs-peak" class="tool-input" type="number" inputmode="decimal" step="0.1" value="0" />
+        </label>
+      </div>
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <button id="ct-dbfs-calc" type="button" class="btn-primary focus-ring">Convert to dBFS</button>
+        <p id="ct-dbfs-msg" class="tool-msg" role="status"></p>
+      </div>
+      <dl class="tool-result-grid mt-4" aria-live="polite">
+        <div class="tool-result"><dt id="ct-dbfs-label">Result</dt><dd id="ct-dbfs-result">--</dd></div>
+        <div class="tool-result"><dt>Interpretation</dt><dd id="ct-dbfs-extra" style="font-size:0.9rem">--</dd></div>
+      </dl>
+      <p class="tool-warn mt-3">dBFS is referenced to digital full scale (0 dBFS maximum). It cannot be converted to dB SPL without a calibration measurement of the specific microphone, gain and device chain. Values above 0 dBFS indicate clipping or floating-point overs.</p>
+    </div>
+  )}
+
+  {isExposure && (
+    <div>
+      <h2 class="text-xl font-semibold tracking-tight">Sound exposure calculator</h2>
+      <p class="text-sm mt-1 leading-6" style="color:var(--muted)">Combine several exposure blocks into a daily noise dose, 8-hour TWA and equivalent level.</p>
+      <label class="tool-field mt-4">
+        <span class="tool-label">Exposure model</span>
+        <select id="ct-exp-standard" class="tool-input" style="width:100%;max-width:520px">
+          <option value="niosh-3">85 dBA / 3 dB exchange (common hearing-conservation model)</option>
+          <option value="occupational-5">90 dBA / 5 dB exchange (occupational screening model)</option>
+        </select>
+      </label>
+      <div class="mt-3">
+        <div class="flex items-center justify-between gap-2">
+          <p class="tool-label">Exposure blocks (dBA and minutes)</p>
+          <button id="ct-exp-add" type="button" class="btn-secondary focus-ring">Add block</button>
+        </div>
+        <div id="ct-exp-rows" class="grid gap-2 mt-2"></div>
+      </div>
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <button id="ct-exp-calc" type="button" class="btn-primary focus-ring">Calculate exposure</button>
+        <p id="ct-exp-msg" class="tool-msg" role="status"></p>
+      </div>
+      <dl class="tool-result-grid mt-4" aria-live="polite">
+        <div class="tool-result"><dt>Combined daily dose</dt><dd id="ct-exp-dose">--</dd></div>
+        <div class="tool-result"><dt>8-hour TWA</dt><dd id="ct-exp-twa">--</dd></div>
+        <div class="tool-result"><dt>Energy-equivalent Leq</dt><dd id="ct-exp-leq">--</dd></div>
+        <div class="tool-result"><dt>Total exposure duration</dt><dd id="ct-exp-total">--</dd></div>
+        <div class="tool-result"><dt>Allowable time at Leq</dt><dd id="ct-exp-allow">--</dd></div>
+        <div class="tool-result"><dt>Screening band</dt><dd id="ct-exp-band" style="font-size:0.9rem">--</dd></div>
+      </dl>
+      <p class="tool-warn mt-3">Educational screening only. This sums the levels and durations you enter and does not model peak exposure, hearing protection, individual susceptibility or legal compliance. Follow the applicable standard with a calibrated meter and qualified professional for workplace decisions.</p>
+    </div>
+  )}
+
+  {isDose && (
+    <div>
+      <h2 class="text-xl font-semibold tracking-tight">Noise dose calculator</h2>
+      <p class="text-sm mt-1 leading-6" style="color:var(--muted)">Calculate daily noise dose and projected 8-hour dose for one steady sound level and exposure duration.</p>
+      <div class="tool-grid mt-4">
+        <label class="tool-field">
+          <span class="tool-label">Average sound level (dBA)</span>
+          <input id="ct-dose-level" class="tool-input" type="number" inputmode="decimal" step="0.1" value="88" />
+        </label>
+        <label class="tool-field">
+          <span class="tool-label">Exposure hours</span>
+          <input id="ct-dose-hours" class="tool-input" type="number" inputmode="numeric" step="1" min="0" value="4" />
+        </label>
+        <label class="tool-field">
+          <span class="tool-label">Exposure minutes</span>
+          <input id="ct-dose-minutes" class="tool-input" type="number" inputmode="numeric" step="1" min="0" max="59" value="0" />
+        </label>
+        <label class="tool-field">
+          <span class="tool-label">Exposure model</span>
+          <select id="ct-dose-standard" class="tool-input" style="width:100%">
+            <option value="niosh-3">85 dBA / 3 dB exchange</option>
+            <option value="occupational-5">90 dBA / 5 dB exchange</option>
+          </select>
+        </label>
+      </div>
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <button id="ct-dose-calc" type="button" class="btn-primary focus-ring">Calculate noise dose</button>
+        <p id="ct-dose-msg" class="tool-msg" role="status"></p>
+      </div>
+      <dl class="tool-result-grid mt-4" aria-live="polite">
+        <div class="tool-result"><dt>Daily noise dose</dt><dd id="ct-dose-dose">--</dd></div>
+        <div class="tool-result"><dt>Projected 8-hour dose</dt><dd id="ct-dose-proj">--</dd></div>
+        <div class="tool-result"><dt>8-hour TWA</dt><dd id="ct-dose-twa">--</dd></div>
+        <div class="tool-result"><dt>Allowable time at this level</dt><dd id="ct-dose-allow">--</dd></div>
+        <div class="tool-result"><dt>Energy-equivalent Leq</dt><dd id="ct-dose-leq">--</dd></div>
+        <div class="tool-result"><dt>Screening band</dt><dd id="ct-dose-band" style="font-size:0.9rem">--</dd></div>
+      </dl>
+      <p class="tool-warn mt-3">Assumes one steady level and a chosen screening model. Peak limits, hearing protection and individual risk factors are not included. Not a compliance determination.</p>
+    </div>
+  )}
+
+  {isComparison && (
+    <div>
+      <h2 class="text-xl font-semibold tracking-tight">Noise level comparison</h2>
+      <p class="text-sm mt-1 leading-6" style="color:var(--muted)">Compare two noise levels side by side. Enter both in the same decibel unit and weighting.</p>
+      <div class="tool-grid mt-4">
+        <label class="tool-field">
+          <span class="tool-label">Noise level A (dB)</span>
+          <input id="ct-cmp-a" class="tool-input" type="number" inputmode="decimal" step="0.1" value="80" />
+        </label>
+        <label class="tool-field">
+          <span class="tool-label">Noise level B (dB)</span>
+          <input id="ct-cmp-b" class="tool-input" type="number" inputmode="decimal" step="0.1" value="70" />
+        </label>
+      </div>
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <button id="ct-cmp-calc" type="button" class="btn-primary focus-ring">Compare levels</button>
+        <p id="ct-cmp-msg" class="tool-msg" role="status"></p>
+      </div>
+      <dl class="tool-result-grid mt-4" aria-live="polite">
+        <div class="tool-result"><dt>Result</dt><dd id="ct-cmp-louder">--</dd></div>
+        <div class="tool-result"><dt>Difference</dt><dd id="ct-cmp-diff">--</dd></div>
+        <div class="tool-result"><dt>Energy ratio (louder ÷ quieter)</dt><dd id="ct-cmp-energy">--</dd></div>
+        <div class="tool-result"><dt>Amplitude ratio (louder ÷ quieter)</dt><dd id="ct-cmp-amp">--</dd></div>
+        <div class="tool-result"><dt>Perceived loudness (approximate)</dt><dd id="ct-cmp-loud">--</dd></div>
+      </dl>
+      <div class="panel-raised p-4 mt-4" aria-label="Visual energy comparison">
+        <div class="grid gap-3">
+          <div>
+            <div class="flex justify-between text-xs font-mono mb-1"><span>Level A</span><span id="ct-cmp-label-a" class="tabular">80 dB</span></div>
+            <div class="mt-bar"><span id="ct-cmp-bar-a" style="width:100%"></span></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-mono mb-1"><span>Level B</span><span id="ct-cmp-label-b" class="tabular">70 dB</span></div>
+            <div class="mt-bar"><span id="ct-cmp-bar-b" style="width:10%"></span></div>
+          </div>
+        </div>
+        <p id="ct-cmp-note" class="text-xs mt-2" style="color:var(--muted)">Bar widths scale with linear sound energy relative to the louder level.</p>
+      </div>
+      <p class="tool-warn mt-3">The loudness factor uses the rough 10 dB ≈ 2× rule of thumb and is an approximation only; perceived loudness depends on frequency, bandwidth, duration and the listener. Both entries must share the same unit, weighting and calibration state.</p>
+    </div>
+  )}
+</section>
+
+<script>
+  import {
+    EXPOSURE_STANDARDS,
+    addDecibels,
+    amplitudeToDbfs,
+    arithmeticMean,
+    averageDecibels,
+    combinedExposure,
+    compareLevels,
+    dbToDbm,
+    dbmToMilliwatts,
+    dbmToWatts,
+    dbfsToAmplitude,
+    decibelToPercentage,
+    exposureBand,
+    formatDurationSeconds,
+    noiseDose,
+    parseNumberList,
+    relativeDbToDbfs,
+    sineRmsDbfsFromPeakDbfs,
+    splAtDistance,
+    subtractBackgroundNoise,
+  } from '../../lib/calculators.js';
+
+  const $ = (id: string): HTMLElement | null => document.getElementById(id);
+  const ctRoot = $('ct-tool');
+  if (ctRoot) initCalculator();
+
+  function initCalculator() {
+    const variant = ctRoot?.dataset.variant || '';
+    const val = (id: string): string => ($(id) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null)?.value ?? '';
+    const num = (id: string): number => Number.parseFloat(val(id));
+    const setText = (id: string, text: string): void => { const el = $(id); if (el) el.textContent = text; };
+    const setMsg = (id: string, text: string, error = false): void => {
+      const el = $(id);
+      if (!el) return;
+      el.textContent = text;
+      el.style.color = error ? '#f87171' : 'var(--muted)';
+    };
+    function fmt(n: number, digits = 1): string {
+      if (!Number.isFinite(n)) return '—';
+      return n.toFixed(digits);
+    }
+    function fmtAuto(n: number, digits = 2): string {
+      if (!Number.isFinite(n)) return '—';
+      const abs = Math.abs(n);
+      if (abs !== 0 && (abs >= 1e6 || abs < 0.001)) return n.toExponential(3);
+      return n.toLocaleString(undefined, { maximumFractionDigits: digits });
+    }
+    function signed(n: number, digits = 1): string {
+      if (!Number.isFinite(n)) return '—';
+      return `${n >= 0 ? '+' : ''}${n.toFixed(digits)}`;
+    }
+    function standard(id: string) {
+      return EXPOSURE_STANDARDS.find((s) => s.id === id) ?? EXPOSURE_STANDARDS[0];
+    }
+    function bandLabel(band: ReturnType<typeof exposureBand>): string {
+      switch (band) {
+        case 'low': return 'Low dose — below 50% of the daily allowance';
+        case 'moderate': return 'Moderate dose — 50% to 99% of the daily allowance';
+        case 'elevated': return 'Elevated dose — 100% to 199% of the daily allowance';
+        case 'over': return 'Over 200% of the daily allowance';
+        default: return '—';
+      }
+    }
+
+    // -- SPL calculator
+    function calcSpl(): void {
+      const level = num('ct-spl-level');
+      const r0 = num('ct-spl-refdist');
+      const r = num('ct-spl-dist');
+      const count = num('ct-spl-count');
+      if (![level, r0, r, count].every(Number.isFinite)) { setMsg('ct-spl-msg', 'Enter numbers for every field.', true); return; }
+      if (!(r0 > 0) || !(r > 0)) { setMsg('ct-spl-msg', 'Distances must be greater than zero.', true); return; }
+      if (!(count >= 1)) { setMsg('ct-spl-msg', 'Source count must be at least 1.', true); return; }
+      try {
+        const res = splAtDistance({ sourceLevelDb: level, referenceDistanceM: r0, distanceM: r, sourceCount: count });
+        setText('ct-spl-res-level', `${fmt(res.levelDb, 2)} dB`);
+        setText('ct-spl-res-att', `${fmt(res.attenuationDb, 2)} dB`);
+        setText('ct-spl-res-gain', `${fmt(res.sourceGainDb, 2)} dB`);
+        setMsg('ct-spl-msg', `Input unit is preserved: ${fmt(res.levelDb, 2)} dB at ${fmt(r, 2)} m.`);
+      } catch (err) {
+        setMsg('ct-spl-msg', err instanceof Error ? err.message : 'Could not calculate.', true);
+      }
+    }
+
+    // -- average decibels
+    function calcAverage(): void {
+      const levels = parseNumberList(val('ct-avg-input'));
+      if (levels.length < 2) { setMsg('ct-avg-msg', 'Enter at least two valid decibel readings.', true); return; }
+      const leq = averageDecibels(levels);
+      const mean = arithmeticMean(levels);
+      setText('ct-avg-leq', `${fmt(leq, 2)} dB`);
+      setText('ct-avg-mean', `${fmt(mean, 2)} dB`);
+      setText('ct-avg-diff', `${fmt(leq - mean, 2)} dB`);
+      setText('ct-avg-count', String(levels.length));
+      setMsg('ct-avg-msg', `Energy average of ${levels.length} equal-duration readings.`);
+    }
+
+    // -- decibel addition
+    function calcAddition(): void {
+      const levels = parseNumberList(val('ct-add-input'));
+      if (levels.length < 1) { setMsg('ct-add-msg', 'Enter at least one valid decibel level.', true); return; }
+      const total = addDecibels(levels);
+      const loudest = Math.max(...levels);
+      const loudestPower = Math.pow(10, loudest / 10);
+      const totalPower = levels.reduce((sum, l) => sum + Math.pow(10, l / 10), 0);
+      const share = totalPower > 0 ? (loudestPower / totalPower) * 100 : Number.NaN;
+      setText('ct-add-total', `${fmt(total, 2)} dB`);
+      setText('ct-add-boost', `${signed(total - loudest, 2)} dB`);
+      setText('ct-add-share', `${fmt(share, 1)} %`);
+      setText('ct-add-count', String(levels.length));
+      setMsg('ct-add-msg', `${levels.length} incoherent source${levels.length === 1 ? '' : 's'} summed in the energy domain.`);
+    }
+
+    // -- decibel difference + background
+    function calcDifference(): void {
+      const a = num('ct-diff-a');
+      const b = num('ct-diff-b');
+      if (![a, b].every(Number.isFinite)) { setMsg('ct-diff-msg', 'Enter both levels as numbers.', true); return; }
+      const res = compareLevels(a, b);
+      const absDiff = Math.abs(res.differenceDb);
+      const energy = Math.pow(10, absDiff / 10);
+      const amp = Math.pow(10, absDiff / 20);
+      const loud = Math.pow(2, absDiff / 10);
+      setText('ct-diff-result', `${signed(res.differenceDb, 2)} dB`);
+      setText('ct-diff-louder', res.louder === 'equal' ? 'Equal levels' : `${res.louder} is louder by ${absDiff.toFixed(2)} dB`);
+      setText('ct-diff-energy', `${fmtAuto(energy, 3)}×`);
+      setText('ct-diff-amp', `${fmtAuto(amp, 3)}×`);
+      setText('ct-diff-loud', `${fmtAuto(loud, 3)}× (rule-of-thumb only)`);
+      setMsg('ct-diff-msg', `Signed difference A − B = ${signed(res.differenceDb, 2)} dB.`);
+    }
+    function calcBackground(): void {
+      const total = num('ct-bg-total');
+      const bg = num('ct-bg-background');
+      if (![total, bg].every(Number.isFinite)) { setMsg('ct-bg-msg', 'Enter both levels as numbers.', true); return; }
+      const gap = total - bg;
+      setText('ct-bg-gap', `${signed(gap, 2)} dB`);
+      const result = subtractBackgroundNoise(total, bg);
+      const note = $('ct-bg-note');
+      if (result == null || !Number.isFinite(result)) {
+        setText('ct-bg-result', '—');
+        setMsg('ct-bg-msg', 'The total level must be higher than the background level for subtraction.', true);
+        if (note) note.textContent = 'No positive signal energy remains: the total is equal to or below the background reading, so no source level can be estimated.';
+        return;
+      }
+      setText('ct-bg-result', `${fmt(result, 2)} dB`);
+      setMsg('ct-bg-msg', `Estimated source level after removing background energy.`);
+      if (note) {
+        note.textContent = gap < 3
+          ? `Caution: total and background are only ${gap.toFixed(2)} dB apart. Energy subtraction is highly unstable here — treat the result as a rough upper bound and reduce background or increase source level for a better estimate.`
+          : gap < 10
+            ? `Note: a ${gap.toFixed(2)} dB gap gives a moderately uncertain estimate. Repeat measurements and treat the result as approximate.`
+            : `Energy subtraction is reasonably stable at a ${gap.toFixed(2)} dB gap: L_signal = 10 log10(10^(L_total/10) − 10^(L_background/10)).`;
+      }
+    }
+
+    // -- decibel to percentage
+    function calcPercentage(): void {
+      const db = num('ct-pct-db');
+      if (!Number.isFinite(db)) { setMsg('ct-pct-msg', 'Enter a dB value as a number.', true); return; }
+      const mode = (val('ct-pct-mode') === 'power' ? 'power' : 'amplitude') as 'power' | 'amplitude';
+      const ratio = Math.pow(10, mode === 'power' ? db / 10 : db / 20);
+      const pct = decibelToPercentage(db, mode);
+      const otherMode = mode === 'power' ? 'amplitude' : 'power';
+      const otherPct = decibelToPercentage(db, otherMode);
+      setText('ct-pct-ratio', `${fmtAuto(ratio, 4)}×`);
+      setText('ct-pct-value', `${fmtAuto(pct, 2)} %`);
+      setText('ct-pct-other', `${fmtAuto(otherPct, 2)} % as a ${otherMode} ratio`);
+      setMsg('ct-pct-msg', `Using ${mode} definition: ${db} dB gives ${fmtAuto(pct, 2)}% relative to the 0 dB reference (ratio only).`);
+    }
+
+    // -- dB to dBm
+    function calcDbm(): void {
+      const db = num('ct-dbm-db');
+      const ref = num('ct-dbm-ref');
+      if (![db, ref].every(Number.isFinite)) { setMsg('ct-dbm-msg', 'Enter numbers for dB and reference dBm.', true); return; }
+      const pDbm = dbToDbm(db, ref);
+      const mW = dbmToMilliwatts(pDbm);
+      const W = dbmToWatts(pDbm);
+      const ratio = Math.pow(10, db / 10);
+      setText('ct-dbm-result', `${fmt(pDbm, 2)} dBm`);
+      setText('ct-dbm-dbw', `${fmt(pDbm - 30, 2)} dBW`);
+      setText('ct-dbm-mw', `${fmtAuto(mW, 4)} mW`);
+      setText('ct-dbm-w', `${fmtAuto(W, 4)} W`);
+      setText('ct-dbm-ratio', `${fmtAuto(ratio, 4)}×`);
+      setMsg('ct-dbm-msg', `${signed(db, 2)} dB relative to ${fmt(ref, 2)} dBm gives ${fmt(pDbm, 2)} dBm.`);
+    }
+
+    // -- dB to dBFS
+    function syncDbfsGroups(): void {
+      const mode = val('ct-dbfs-mode');
+      const delta = $('ct-dbfs-group-delta');
+      const amp = $('ct-dbfs-group-amp');
+      const sine = $('ct-dbfs-group-sine');
+      if (delta) delta.hidden = mode !== 'relative';
+      if (amp) amp.hidden = mode !== 'amplitude';
+      if (sine) sine.hidden = mode !== 'sine';
+    }
+    function calcDbfs(): void {
+      const mode = val('ct-dbfs-mode');
+      if (mode === 'amplitude') {
+        const amp = num('ct-dbfs-amp');
+        if (!Number.isFinite(amp) || amp < 0) { setMsg('ct-dbfs-msg', 'Enter an amplitude of zero or greater.', true); return; }
+        const dbfs = amplitudeToDbfs(amp);
+        setText('ct-dbfs-label', 'Amplitude in dBFS');
+        setText('ct-dbfs-result', amp === 0 ? 'Silence (−∞ dBFS)' : `${fmt(dbfs, 2)} dBFS`);
+        setText('ct-dbfs-extra', amp === 0 ? 'Zero amplitude has no finite decibel value.' : `Linear amplitude ${fmtAuto(amp, 4)} relative to full scale 1.0 = 0 dBFS.`);
+        setMsg('ct-dbfs-msg', 'Converted linear amplitude with 20 log10(amplitude).');
+        return;
+      }
+      if (mode === 'sine') {
+        const peak = num('ct-dbfs-peak');
+        if (!Number.isFinite(peak)) { setMsg('ct-dbfs-msg', 'Enter a peak level in dBFS.', true); return; }
+        const rms = sineRmsDbfsFromPeakDbfs(peak);
+        setText('ct-dbfs-label', 'Sine RMS level');
+        setText('ct-dbfs-result', `${fmt(rms, 2)} dBFS RMS`);
+        setText('ct-dbfs-extra', `Peak ${fmt(peak, 2)} dBFS minus 20 log10(√2) ≈ 3.01 dB. Applies to a steady sine wave only.`);
+        setMsg('ct-dbfs-msg', 'Full-scale sine peak to RMS conversion.');
+        return;
+      }
+      const delta = num('ct-dbfs-delta');
+      const ref = num('ct-dbfs-ref');
+      if (![delta, ref].every(Number.isFinite)) { setMsg('ct-dbfs-msg', 'Enter numbers for the dB change and reference dBFS.', true); return; }
+      const out = relativeDbToDbfs(delta, ref);
+      setText('ct-dbfs-label', 'Resulting dBFS level');
+      setText('ct-dbfs-result', `${fmt(out, 2)} dBFS`);
+      const lin = dbfsToAmplitude(out);
+      setText('ct-dbfs-extra', out > 0 ? `Above 0 dBFS: ${fmt(out, 2)} dBFS indicates clipping or floating-point over in fixed-point audio.` : `Equivalent linear amplitude ≈ ${fmtAuto(lin, 5)} of full scale.`);
+      setMsg('ct-dbfs-msg', `${fmt(ref, 2)} dBFS ${signed(delta, 2)} dB = ${fmt(out, 2)} dBFS.`);
+    }
+
+    // -- exposure rows
+    function makeExposureRow(level = '', minutes = ''): HTMLElement {
+      const row = document.createElement('div');
+      row.className = 'ct-exp-row';
+      row.dataset.expRow = '1';
+      const lLabel = document.createElement('label');
+      lLabel.className = 'tool-field';
+      const lSpan = document.createElement('span');
+      lSpan.className = 'tool-label';
+      lSpan.textContent = 'Level (dBA)';
+      const lInput = document.createElement('input');
+      lInput.className = 'tool-input';
+      lInput.type = 'number';
+      lInput.inputMode = 'decimal';
+      lInput.step = '0.1';
+      lInput.placeholder = 'e.g. 88';
+      lInput.value = level;
+      lInput.dataset.expLevel = '1';
+      lLabel.appendChild(lSpan);
+      lLabel.appendChild(lInput);
+
+      const tLabel = document.createElement('label');
+      tLabel.className = 'tool-field';
+      const tSpan = document.createElement('span');
+      tSpan.className = 'tool-label';
+      tSpan.textContent = 'Duration (minutes)';
+      const tInput = document.createElement('input');
+      tInput.className = 'tool-input';
+      tInput.type = 'number';
+      tInput.inputMode = 'decimal';
+      tInput.step = '0.1';
+      tInput.min = '0';
+      tInput.placeholder = 'e.g. 60';
+      tInput.value = minutes;
+      tInput.dataset.expMinutes = '1';
+      tLabel.appendChild(tSpan);
+      tLabel.appendChild(tInput);
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'btn-secondary focus-ring';
+      remove.dataset.expRemove = '1';
+      remove.textContent = 'Remove';
+      remove.setAttribute('aria-label', 'Remove exposure block');
+
+      row.appendChild(lLabel);
+      row.appendChild(tLabel);
+      row.appendChild(remove);
+      return row;
+    }
+    function calcExposure(): void {
+      const rows = Array.from(document.querySelectorAll('[data-exp-row]'));
+      const segments: { levelDb: number; durationSec: number }[] = [];
+      let invalid = false;
+      rows.forEach((row) => {
+        const levelEl = row.querySelector('[data-exp-level]') as HTMLInputElement | null;
+        const minEl = row.querySelector('[data-exp-minutes]') as HTMLInputElement | null;
+        const levelRaw = levelEl?.value.trim() ?? '';
+        const minRaw = minEl?.value.trim() ?? '';
+        if (!levelRaw && !minRaw) return;
+        const level = Number.parseFloat(levelRaw);
+        const minutes = Number.parseFloat(minRaw);
+        if (!Number.isFinite(level) || !Number.isFinite(minutes) || minutes < 0) { invalid = true; return; }
+        if (minutes === 0) return;
+        segments.push({ levelDb: level, durationSec: minutes * 60 });
+      });
+      if (invalid) { setMsg('ct-exp-msg', 'Check every filled row: level must be a number and duration a non-negative number of minutes.', true); return; }
+      if (!segments.length) { setMsg('ct-exp-msg', 'Add at least one exposure block with a positive duration.', true); return; }
+      const std = standard(val('ct-exp-standard'));
+      const res = combinedExposure(segments, std.criterionDb, std.exchangeRateDb);
+      if (!res.durationSec || res.leqDb == null) { setMsg('ct-exp-msg', 'Total exposure duration must be greater than zero.', true); return; }
+      setText('ct-exp-dose', `${fmt(res.dosePct, 1)} %`);
+      setText('ct-exp-twa', res.twaDb == null ? '—' : `${fmt(res.twaDb, 1)} dBA`);
+      setText('ct-exp-leq', `${fmt(res.leqDb, 1)} dBA`);
+      setText('ct-exp-total', formatDurationSeconds(res.durationSec));
+      setText('ct-exp-allow', formatDurationSeconds(res.allowableSec));
+      setText('ct-exp-band', bandLabel(res.band));
+      setMsg('ct-exp-msg', `${segments.length} block${segments.length === 1 ? '' : 's'} combined using ${std.criterionDb} dBA / ${std.exchangeRateDb} dB exchange.`);
+    }
+
+    // -- noise dose
+    function calcDose(): void {
+      const level = num('ct-dose-level');
+      const hours = num('ct-dose-hours');
+      const minutes = num('ct-dose-minutes');
+      if (![level, hours, minutes].every(Number.isFinite)) { setMsg('ct-dose-msg', 'Enter numbers for level, hours and minutes.', true); return; }
+      if (hours < 0 || minutes < 0) { setMsg('ct-dose-msg', 'Hours and minutes cannot be negative.', true); return; }
+      const durationSec = hours * 3600 + minutes * 60;
+      if (durationSec <= 0) { setMsg('ct-dose-msg', 'Exposure duration must be greater than zero.', true); return; }
+      const std = standard(val('ct-dose-standard'));
+      const res = noiseDose({ levelDb: level, durationSec, criterionDb: std.criterionDb, exchangeRateDb: std.exchangeRateDb });
+      setText('ct-dose-dose', `${fmt(res.dosePct, 1)} %`);
+      setText('ct-dose-proj', Number.isFinite(res.projected8hDosePct) ? `${fmtAuto(res.projected8hDosePct, 1)} %` : '—');
+      setText('ct-dose-twa', res.twaDb == null ? '—' : `${fmt(res.twaDb, 1)} dBA`);
+      setText('ct-dose-allow', formatDurationSeconds(res.allowableSec));
+      setText('ct-dose-leq', res.leqDb == null ? '—' : `${fmt(res.leqDb, 1)} dBA`);
+      setText('ct-dose-band', bandLabel(res.band));
+      setMsg('ct-dose-msg', `${formatDurationSeconds(durationSec)} at ${fmt(level, 1)} dBA using ${std.criterionDb} dBA / ${std.exchangeRateDb} dB exchange.`);
+    }
+
+    // -- comparison
+    function calcComparison(): void {
+      const a = num('ct-cmp-a');
+      const b = num('ct-cmp-b');
+      if (![a, b].every(Number.isFinite)) { setMsg('ct-cmp-msg', 'Enter numbers for both noise levels.', true); return; }
+      const res = compareLevels(a, b);
+      const absDiff = Math.abs(res.differenceDb);
+      const energy = Math.pow(10, absDiff / 10);
+      const amp = Math.pow(10, absDiff / 20);
+      const loud = Math.pow(2, absDiff / 10);
+      const quieterBarPct = energy > 0 ? Math.max(2, 100 / energy) : 0;
+      setText('ct-cmp-louder', res.louder === 'equal' ? 'A and B are equal' : `${res.louder} is louder than ${res.louder === 'A' ? 'B' : 'A'}`);
+      setText('ct-cmp-diff', `${signed(res.differenceDb, 2)} dB (A − B)`);
+      setText('ct-cmp-energy', `${fmtAuto(energy, 3)}×`);
+      setText('ct-cmp-amp', `${fmtAuto(amp, 3)}×`);
+      setText('ct-cmp-loud', `${fmtAuto(loud, 3)}× (rule-of-thumb only)`);
+      setText('ct-cmp-label-a', `${fmt(a, 1)} dB`);
+      setText('ct-cmp-label-b', `${fmt(b, 1)} dB`);
+      const barA = $('ct-cmp-bar-a');
+      const barB = $('ct-cmp-bar-b');
+      if (barA && barB) {
+        const aLouder = a >= b;
+        barA.style.width = `${aLouder ? 100 : quieterBarPct}%`;
+        barB.style.width = `${aLouder ? quieterBarPct : 100}%`;
+      }
+      setText('ct-cmp-note', res.louder === 'equal'
+        ? 'Both levels are equal: the bars show identical energy widths.'
+        : `Bars scale with linear sound energy relative to the louder level: ${fmtAuto(energy, 3)}× more energy in ${res.louder}, so the quieter bar is ${fmt(100 / energy, 1)}% as wide.`);
+      setMsg('ct-cmp-msg', `Compared ${fmt(a, 1)} dB and ${fmt(b, 1)} dB.`);
+    }
+
+    // -- wiring
+    if (variant === 'spl-calculator') {
+      $('ct-spl-calc')?.addEventListener('click', calcSpl);
+      calcSpl();
+    } else if (variant === 'average-decibel-calculator') {
+      $('ct-avg-calc')?.addEventListener('click', calcAverage);
+      calcAverage();
+    } else if (variant === 'decibel-addition-calculator') {
+      $('ct-add-calc')?.addEventListener('click', calcAddition);
+      calcAddition();
+    } else if (variant === 'decibel-difference-calculator') {
+      $('ct-diff-calc')?.addEventListener('click', calcDifference);
+      $('ct-bg-calc')?.addEventListener('click', calcBackground);
+      calcDifference();
+      calcBackground();
+    } else if (variant === 'decibel-to-percentage-converter') {
+      $('ct-pct-calc')?.addEventListener('click', calcPercentage);
+      $('ct-pct-mode')?.addEventListener('change', calcPercentage);
+      calcPercentage();
+    } else if (variant === 'db-to-dbm-converter') {
+      $('ct-dbm-calc')?.addEventListener('click', calcDbm);
+      calcDbm();
+    } else if (variant === 'db-to-dbfs-converter') {
+      $('ct-dbfs-mode')?.addEventListener('change', () => { syncDbfsGroups(); calcDbfs(); });
+      $('ct-dbfs-calc')?.addEventListener('click', calcDbfs);
+      syncDbfsGroups();
+      calcDbfs();
+    } else if (variant === 'sound-exposure-calculator') {
+      const rows = $('ct-exp-rows');
+      if (rows) {
+        // start with two example rows
+        rows.appendChild(makeExposureRow('88', '60'));
+        rows.appendChild(makeExposureRow('94', '30'));
+      }
+      rows?.addEventListener('click', (e) => {
+        const target = e.target as HTMLElement;
+        const btn = target.closest('button[data-exp-remove]');
+        if (!btn || !rows) return;
+        const row = btn.closest('[data-exp-row]');
+        if (!row) return;
+        if (rows.querySelectorAll('[data-exp-row]').length <= 1) {
+          row.querySelectorAll('input').forEach((input) => { input.value = ''; });
+        } else {
+          row.remove();
+        }
+      });
+      $('ct-exp-add')?.addEventListener('click', () => {
+        if (!rows) return;
+        const newRow = makeExposureRow();
+        rows.appendChild(newRow);
+        (newRow.querySelector('[data-exp-level]') as HTMLInputElement | null)?.focus();
+      });
+      $('ct-exp-calc')?.addEventListener('click', calcExposure);
+      calcExposure();
+    } else if (variant === 'noise-dose-calculator') {
+      $('ct-dose-calc')?.addEventListener('click', calcDose);
+      calcDose();
+    } else if (variant === 'noise-level-comparison-tool') {
+      $('ct-cmp-calc')?.addEventListener('click', calcComparison);
+      calcComparison();
+    }
+
+    // Enter key triggers the primary action for this calculator
+    ctRoot?.addEventListener('keydown', (e) => {
+      const ev = e as KeyboardEvent;
+      if (ev.key !== 'Enter') return;
+      const target = ev.target as HTMLElement;
+      if (target.tagName === 'TEXTAREA' || target.tagName === 'BUTTON') return;
+      const primary = ctRoot?.querySelector('.btn-primary') as HTMLElement | null;
+      if (primary) {
+        ev.preventDefault();
+        primary.click();
+      }
+    });
+  }
+</script>

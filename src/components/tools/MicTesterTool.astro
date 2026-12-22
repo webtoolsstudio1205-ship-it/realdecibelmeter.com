@@ -1,0 +1,569 @@
+---
+interface Props {
+  slug: string;
+}
+---
+
+<section id="mtest-tool" class="panel p-5 sm:p-6" data-mtest-root aria-label="Online microphone tester">
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="panel-raised inline-flex items-center gap-2 text-[12px] font-medium rounded-md px-2.5 py-1">
+      <span id="mtest-state-dot" class="inline-block rounded-full" style="width:7px;height:7px;background:var(--muted)" aria-hidden="true"></span>
+      <span id="mtest-state-text">Idle</span>
+    </span>
+    <span class="panel-raised inline-flex items-center gap-2 text-[12px] font-mono rounded-md px-2.5 py-1" style="color:var(--muted)">
+      <span>Mic permission:</span><strong id="mtest-perm" class="font-semibold">Not requested</strong>
+    </span>
+    <span class="panel-raised inline-flex items-center gap-2 text-[12px] font-mono rounded-md px-2.5 py-1" style="color:var(--muted)">
+      <span>Input:</span><strong id="mtest-device" class="font-semibold" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</strong>
+    </span>
+  </div>
+
+  <div class="grid gap-5 lg:grid-cols-[1.1fr_0.9fr] mt-5">
+    <div class="panel-raised p-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <p class="eyebrow">Live waveform</p>
+        <p class="text-xs font-mono" style="color:var(--muted)">time-domain · ±1.0 full scale</p>
+      </div>
+      <canvas id="mtest-wave" class="tool-canvas mt-2" style="height:190px" role="img" aria-label="Live microphone waveform"></canvas>
+      <p id="mtest-wave-empty" class="text-xs mt-1" style="color:var(--muted)">Press Start mic test and allow microphone access to see the waveform.</p>
+
+      <div class="mt-4" aria-live="off">
+        <div class="flex justify-between text-xs font-mono mb-1">
+          <span style="color:var(--muted)">Digital input level (RMS)</span>
+          <span id="mtest-level-text" class="tabular">-- dBFS</span>
+        </div>
+        <div class="tool-bar-track" role="meter" aria-label="Microphone input strength" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="mtest-level-meter">
+          <span id="mtest-level-bar" class="tool-bar-fill" style="width:0%"></span>
+        </div>
+        <div class="flex flex-wrap justify-between gap-2 text-[11px] font-mono mt-1" style="color:var(--muted)">
+          <span>Strength: <strong id="mtest-strength" class="tabular">--</strong></span>
+          <span>Peak: <strong id="mtest-peak" class="tabular">-- dBFS</strong></span>
+          <span id="mtest-clip" style="color:var(--muted)">No clipping</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <div class="panel-raised p-4">
+        <p class="eyebrow">Microphone test controls</p>
+        <div class="flex flex-wrap gap-2 mt-3">
+          <button id="mtest-start" type="button" class="btn-primary focus-ring">Start mic test</button>
+          <button id="mtest-stop" type="button" class="btn-secondary focus-ring" hidden>Stop test</button>
+        </div>
+        <p id="mtest-status-line" class="text-sm mt-3" role="status" style="color:var(--muted)">Microphone is idle. Nothing is recorded until you start and press Record clip.</p>
+      </div>
+
+      <div class="panel-raised p-4">
+        <p class="eyebrow">Local test recording</p>
+        <div class="flex flex-wrap items-center gap-2 mt-3">
+          <button id="mtest-record" type="button" class="btn-secondary focus-ring" disabled>Record clip</button>
+          <button id="mtest-record-stop" type="button" class="btn-primary focus-ring" hidden>Stop recording</button>
+          <span id="mtest-rec-dot" class="inline-block rounded-full" style="width:9px;height:9px;background:var(--muted)" aria-hidden="true"></span>
+          <span id="mtest-rec-time" class="tabular text-sm font-mono" style="color:var(--muted)">00:00</span>
+        </div>
+        <p id="mtest-record-msg" class="text-xs mt-2 leading-5" role="status" style="color:var(--muted)">Recording captures up to 60 seconds into page memory only. Nothing is uploaded.</p>
+        <div id="mtest-playback" class="mt-3" hidden>
+          <p class="eyebrow mb-1">Playback — local clip</p>
+          <audio id="mtest-audio" controls preload="metadata" style="width:100%"></audio>
+          <p id="mtest-clip-info" class="text-xs mt-1" style="color:var(--muted)"></p>
+        </div>
+      </div>
+
+      <p class="text-xs leading-5 panel-raised p-3" style="color:var(--muted)">
+        <strong style="color:var(--text)">Privacy:</strong> the waveform is drawn locally from the microphone stream. A recorded test clip is held as a temporary in-memory Blob URL, never sent anywhere, and is discarded when you stop the test, record again or leave the page.
+      </p>
+    </div>
+  </div>
+
+  <div id="mtest-error" class="tool-error mt-4" role="alert" hidden>
+    <p id="mtest-error-title" class="font-semibold text-[15px]"></p>
+    <p id="mtest-error-msg" class="text-sm mt-1" style="color:var(--muted)"></p>
+    <p class="text-sm mt-2"><strong>Recovery: </strong><span id="mtest-error-fix"></span></p>
+    <div class="flex flex-wrap gap-2 mt-3">
+      <button id="mtest-retry" type="button" class="btn-primary focus-ring">Try again</button>
+      <button id="mtest-dismiss" type="button" class="btn-secondary focus-ring">Dismiss</button>
+    </div>
+  </div>
+  <div id="mtest-announcer" class="sr-only" role="status" aria-live="polite"></div>
+</section>
+
+<script>
+  import {
+    audioContextConstructor,
+    describeMicError,
+    formatInputStrength,
+    isMicCaptureSupported,
+    permissionLabel,
+    queryMicPermission,
+    requestMicStream,
+    stopMicStream,
+    type MicPermissionState,
+  } from '../../lib/mic-client.js';
+
+  const root = document.getElementById('mtest-tool');
+  if (root) initMicTester();
+
+  function initMicTester() {
+    const $ = (id: string): HTMLElement | null => document.getElementById(id);
+    const els = {
+      dot: $('mtest-state-dot'), state: $('mtest-state-text'), perm: $('mtest-perm'), device: $('mtest-device'),
+      wave: $('mtest-wave') as HTMLCanvasElement | null, waveEmpty: $('mtest-wave-empty'),
+      levelText: $('mtest-level-text'), levelMeter: $('mtest-level-meter'), levelBar: $('mtest-level-bar'),
+      strength: $('mtest-strength'), peak: $('mtest-peak'), clip: $('mtest-clip'),
+      start: $('mtest-start'), stop: $('mtest-stop'), statusLine: $('mtest-status-line'),
+      record: $('mtest-record') as HTMLButtonElement | null, recordStop: $('mtest-record-stop'),
+      recDot: $('mtest-rec-dot'), recTime: $('mtest-rec-time'), recordMsg: $('mtest-record-msg'),
+      playback: $('mtest-playback'), audio: $('mtest-audio') as HTMLAudioElement | null, clipInfo: $('mtest-clip-info'),
+      err: $('mtest-error'), errTitle: $('mtest-error-title'), errMsg: $('mtest-error-msg'), errFix: $('mtest-error-fix'),
+      retry: $('mtest-retry'), dismiss: $('mtest-dismiss'), announcer: $('mtest-announcer'),
+    };
+
+    const FLOOR_DB = -100;
+    const recorderSupported = typeof window.MediaRecorder !== 'undefined';
+    let stream: MediaStream | null = null;
+    let ctx: AudioContext | null = null;
+    let source: MediaStreamAudioSourceNode | null = null;
+    let analyser: AnalyserNode | null = null;
+    let waveBuf: Float32Array<ArrayBuffer> | null = null;
+    let rafId = 0;
+    let running = false;
+    let lastPaint = 0;
+    let lastWave = 0;
+    let clipActive = false;
+    let recorder: MediaRecorder | null = null;
+    let chunks: Blob[] = [];
+    let recordStart = 0;
+    let recording = false;
+    let discardRecording = false;
+    let clipUrl: string | null = null;
+    let clipMime = '';
+    let clipDuration = 0;
+
+    function setStatus(kind: 'idle' | 'requesting' | 'running' | 'stopped' | 'error', text: string): void {
+      if (els.state) els.state.textContent = text;
+      const colors: Record<string, string> = { idle: 'var(--muted)', requesting: '#f59e0b', running: '#22c55e', stopped: 'var(--muted)', error: '#ef4444' };
+      if (els.dot) els.dot.style.background = colors[kind] ?? 'var(--muted)';
+      if (root) root.dataset.state = kind;
+    }
+    function announce(text: string): void {
+      if (els.announcer) els.announcer.textContent = text;
+    }
+    function setButtons(): void {
+      if (els.start) els.start.hidden = running;
+      if (els.stop) els.stop.hidden = !running;
+      if (els.record) {
+        els.record.disabled = !running || !recorderSupported || recording;
+        els.record.textContent = clipUrl ? 'Record new clip' : 'Record clip';
+      }
+      if (els.recordStop) els.recordStop.hidden = !recording;
+    }
+    function setPerm(state: MicPermissionState): void {
+      if (els.perm) els.perm.textContent = permissionLabel(state);
+    }
+    function showError(title: string, message: string, fix: string): void {
+      if (els.err) els.err.hidden = false;
+      if (els.errTitle) els.errTitle.textContent = title;
+      if (els.errMsg) els.errMsg.textContent = message;
+      if (els.errFix) els.errFix.textContent = fix;
+      setStatus('error', 'Attention needed');
+      announce(`${title}. ${message}`);
+    }
+    function hideError(): void {
+      if (els.err) els.err.hidden = true;
+    }
+    function errorTitle(err: unknown): string {
+      const name = (err as { name?: string } | null)?.name ?? '';
+      if (name === 'NotAllowedError' || name === 'SecurityError') return 'Microphone permission denied';
+      if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'No microphone detected';
+      if (name === 'NotReadableError' || name === 'TrackStartError') return 'Microphone is busy';
+      if (name === 'NotSupportedError') return 'Browser not supported';
+      if (name === 'AbortError') return 'Microphone stopped responding';
+      return 'Microphone could not be started';
+    }
+    function recoveryFix(err: unknown): string {
+      const name = (err as { name?: string } | null)?.name ?? '';
+      if (name === 'NotAllowedError' || name === 'SecurityError') return 'Use the site permissions icon in the address bar to allow the microphone, then press Try again.';
+      if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'Connect or enable a microphone in your system sound settings, then press Try again.';
+      if (name === 'NotReadableError' || name === 'TrackStartError') return 'Close other apps or tabs using the microphone, then press Try again.';
+      if (name === 'NotSupportedError') return 'Open this page in a current browser over HTTPS or localhost.';
+      return 'Reconnect the microphone and press Try again.';
+    }
+    function dbFromAmp(v: number): number {
+      return v > 0 ? Math.max(FLOOR_DB, 20 * Math.log10(v)) : FLOOR_DB;
+    }
+    function fmtDb(v: number): string {
+      return v <= FLOOR_DB + 0.05 ? '-100.0' : v.toFixed(1);
+    }
+    function fmtClock(sec: number): string {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function cssVar(name: string, fallback: string): string {
+      const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return v || fallback;
+    }
+
+    function drawWave(samples: Float32Array | null): void {
+      const canvas = els.wave;
+      if (!canvas) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = Math.max(260, Math.round(canvas.clientWidth || canvas.parentElement?.clientWidth || 320));
+      const h = 190;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      canvas.style.height = `${h}px`;
+      const g = canvas.getContext('2d');
+      if (!g) return;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, w, h);
+      const muted = cssVar('--muted', '#8a8f98');
+      const border = cssVar('--border', '#23252a');
+      const accent = cssVar('--accent', '#22d3ee');
+      const mid = h / 2;
+      g.strokeStyle = border;
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(0, mid);
+      g.lineTo(w, mid);
+      g.stroke();
+      g.strokeStyle = muted;
+      g.globalAlpha = 0.35;
+      for (const frac of [0.25, 0.75]) {
+        g.beginPath();
+        g.moveTo(0, h * frac);
+        g.lineTo(w, h * frac);
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+      if (!samples) return;
+      const n = Math.min(samples.length, 2048);
+      const step = Math.max(1, Math.floor(samples.length / n));
+      const count = Math.floor(samples.length / step);
+      const dx = w / Math.max(1, count - 1);
+      g.beginPath();
+      for (let i = 0; i < count; i++) {
+        const v = Math.max(-1, Math.min(1, samples[i * step]));
+        const x = i * dx;
+        const y = mid - v * (h * 0.44);
+        if (i === 0) g.moveTo(x, y);
+        else g.lineTo(x, y);
+      }
+      g.strokeStyle = accent;
+      g.lineWidth = 1.8;
+      g.lineJoin = 'round';
+      g.stroke();
+    }
+
+    function revokeClip(): void {
+      if (clipUrl) {
+        URL.revokeObjectURL(clipUrl);
+        clipUrl = null;
+      }
+      clipMime = '';
+      clipDuration = 0;
+      if (els.audio) {
+        try { els.audio.pause(); } catch { /* noop */ }
+        els.audio.removeAttribute('src');
+        try { els.audio.load(); } catch { /* noop */ }
+      }
+      if (els.playback) els.playback.hidden = true;
+      if (els.clipInfo) els.clipInfo.textContent = '';
+      if (els.record) els.record.textContent = 'Record clip';
+    }
+
+    function pickMime(): string {
+      if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return '';
+      const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+      for (const mime of candidates) {
+        try { if (MediaRecorder.isTypeSupported(mime)) return mime; } catch { /* noop */ }
+      }
+      return '';
+    }
+
+    function finishRecording(): void {
+      recording = false;
+      if (els.recDot) els.recDot.style.background = 'var(--muted)';
+      if (els.recordStop) els.recordStop.hidden = true;
+      if (els.record) {
+        els.record.disabled = !running || !recorderSupported;
+        els.record.textContent = clipUrl ? 'Record new clip' : 'Record clip';
+      }
+      if (discardRecording) {
+        discardRecording = false;
+        chunks = [];
+        return;
+      }
+      const hadChunks = chunks.length > 0;
+      const blob = hadChunks ? new Blob(chunks, { type: clipMime || 'audio/webm' }) : null;
+      chunks = [];
+      if (!blob || blob.size === 0) {
+        if (els.recordMsg) els.recordMsg.textContent = 'No audio was captured. Check the selected input and try recording again.';
+        return;
+      }
+      revokeClip();
+      clipUrl = URL.createObjectURL(blob);
+      clipMime = blob.type || clipMime;
+      if (els.audio) {
+        els.audio.src = clipUrl;
+        try { els.audio.load(); } catch { /* noop */ }
+      }
+      if (els.playback) els.playback.hidden = false;
+      if (els.clipInfo) els.clipInfo.textContent = `Local clip · ${clipDuration.toFixed(1)} s · ${(blob.size / 1024).toFixed(1)} KB · ${clipMime || 'browser audio format'} · stored in page memory only.`;
+      if (els.recordMsg) els.recordMsg.textContent = 'Clip ready. Use the audio player to listen back, or record a new clip to replace it.';
+      announce('Recording ready for local playback');
+    }
+
+    function startRecording(): void {
+      if (!running || !stream || recording) return;
+      if (!recorderSupported) {
+        if (els.recordMsg) els.recordMsg.textContent = 'MediaRecorder is not available in this browser. Live waveform and level testing still work.';
+        return;
+      }
+      if (clipUrl) revokeClip();
+      hideRecordingMsg();
+      const mime = pickMime();
+      try {
+        recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      } catch {
+        try { recorder = new MediaRecorder(stream); } catch {
+          if (els.recordMsg) els.recordMsg.textContent = 'This browser could not start a MediaRecorder capture. Live waveform testing still works.';
+          return;
+        }
+      }
+      chunks = [];
+      clipMime = recorder.mimeType || mime || 'audio/webm';
+      discardRecording = false;
+      recording = true;
+      recordStart = performance.now();
+      clipDuration = 0;
+      recorder.addEventListener('dataavailable', (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      });
+      recorder.addEventListener('stop', () => {
+        finishRecording();
+      });
+      recorder.addEventListener('error', () => {
+        recording = false;
+        discardRecording = true;
+        chunks = [];
+        if (els.recordMsg) els.recordMsg.textContent = 'The recorder reported an error. Try recording again or use another browser.';
+        setButtons();
+      });
+      try {
+        recorder.start();
+      } catch {
+        recording = false;
+        recorder = null;
+        if (els.recordMsg) els.recordMsg.textContent = 'Recording could not start. Try again after the test is running.';
+        setButtons();
+        return;
+      }
+      if (els.recDot) els.recDot.style.background = '#ef4444';
+      if (els.recordMsg) els.recordMsg.textContent = 'Recording locally… speak normally, then press Stop recording. Maximum 60 seconds.';
+      if (els.record) els.record.disabled = true;
+      if (els.recordStop) els.recordStop.hidden = false;
+      announce('Recording started');
+    }
+    function hideRecordingMsg(): void {
+      if (els.recTime) els.recTime.textContent = '00:00';
+    }
+    function stopRecording(): void {
+      if (!recording || !recorder) return;
+      clipDuration = (performance.now() - recordStart) / 1000;
+      try {
+        if (recorder.state !== 'inactive') recorder.stop();
+      } catch {
+        finishRecording();
+      }
+    }
+
+    function frame(now: number): void {
+      rafId = 0;
+      if (!running || !analyser || !waveBuf) return;
+      analyser.getFloatTimeDomainData(waveBuf);
+      let sumSq = 0;
+      let peak = 0;
+      for (let i = 0; i < waveBuf.length; i++) {
+        const x = waveBuf[i];
+        sumSq += x * x;
+        const ax = Math.abs(x);
+        if (ax > peak) peak = ax;
+      }
+      const rmsDb = dbFromAmp(Math.sqrt(sumSq / waveBuf.length));
+      const peakDb = dbFromAmp(peak);
+      if (now - lastPaint >= 60) {
+        lastPaint = now;
+        if (els.levelText) els.levelText.textContent = `${fmtDb(rmsDb)} dBFS`;
+        const pct = Math.min(100, Math.max(0, (rmsDb + 100)));
+        if (els.levelBar) els.levelBar.style.width = `${pct.toFixed(1)}%`;
+        els.levelMeter?.setAttribute('aria-valuenow', pct.toFixed(0));
+        if (els.strength) els.strength.textContent = formatInputStrength(rmsDb);
+        if (els.peak) els.peak.textContent = `${fmtDb(peakDb)} dBFS`;
+        const clipping = peakDb >= -0.5;
+        if (clipActive !== clipping) {
+          clipActive = clipping;
+          if (els.clip) {
+            els.clip.textContent = clipping ? 'Clipping risk' : 'No clipping';
+            els.clip.style.color = clipping ? '#f87171' : 'var(--muted)';
+          }
+        }
+      }
+      if (now - lastWave >= 33) {
+        lastWave = now;
+        drawWave(waveBuf);
+      }
+      if (recording) {
+        const elapsed = (now - recordStart) / 1000;
+        if (els.recTime) els.recTime.textContent = fmtClock(elapsed);
+        if (elapsed >= 60) stopRecording();
+      }
+      rafId = requestAnimationFrame(frame);
+    }
+
+    function discardActiveRecording(): void {
+      if (recorder && recording) {
+        discardRecording = true;
+        try {
+          if (recorder.state !== 'inactive') recorder.stop();
+          else discardRecording = false;
+        } catch {
+          discardRecording = false;
+        }
+      }
+      recording = false;
+      recorder = null;
+      chunks = [];
+      if (els.recDot) els.recDot.style.background = 'var(--muted)';
+      if (els.recTime) els.recTime.textContent = '00:00';
+      if (els.recordStop) els.recordStop.hidden = true;
+    }
+
+    function stopCapture(clearClip: boolean): void {
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      discardActiveRecording();
+      if (clearClip) {
+        revokeClip();
+        if (els.recordMsg) els.recordMsg.textContent = 'Recording captures up to 60 seconds into page memory only. Nothing is uploaded.';
+      }
+      try { source?.disconnect(); } catch { /* noop */ }
+      try { analyser?.disconnect(); } catch { /* noop */ }
+      source = null;
+      analyser = null;
+      waveBuf = null;
+      stopMicStream(stream);
+      stream = null;
+      if (ctx) {
+        const c = ctx;
+        ctx = null;
+        try { void c.close(); } catch { /* noop */ }
+      }
+      if (els.device) els.device.textContent = '—';
+      if (els.levelText) els.levelText.textContent = '-- dBFS';
+      if (els.levelBar) els.levelBar.style.width = '0%';
+      els.levelMeter?.setAttribute('aria-valuenow', '0');
+      if (els.strength) els.strength.textContent = '--';
+      if (els.peak) els.peak.textContent = '-- dBFS';
+      if (els.clip) { els.clip.textContent = 'No clipping'; els.clip.style.color = 'var(--muted)'; }
+      clipActive = false;
+      drawWave(null);
+      if (els.waveEmpty) els.waveEmpty.style.display = '';
+      if (els.statusLine) els.statusLine.textContent = 'Microphone is idle. Nothing is recorded until you start and press Record clip.';
+      setButtons();
+    }
+
+    async function start(): Promise<void> {
+      hideError();
+      if (running) return;
+      if (!isMicCaptureSupported()) {
+        showError('Browser not supported', 'Microphone capture through getUserMedia is unavailable in this browser or insecure context.', 'Open this page in a current browser over HTTPS or localhost.');
+        return;
+      }
+      setStatus('requesting', 'Requesting permission…');
+      if (els.statusLine) els.statusLine.textContent = 'Waiting for microphone permission…';
+      announce('Requesting microphone permission');
+      try {
+        const result = await requestMicStream();
+        stream = result.stream;
+        setPerm('granted');
+        if (els.device) els.device.textContent = result.label;
+        const Ctor = audioContextConstructor();
+        if (!Ctor) {
+          stopCapture(false);
+          showError('Browser not supported', 'This browser does not expose the Web Audio API.', 'Open this page in a current Chrome, Edge, Firefox or Safari browser.');
+          return;
+        }
+        ctx = new Ctor();
+        await ctx.resume();
+        source = ctx.createMediaStreamSource(stream);
+        analyser = ctx.createAnalyser();
+        analyser.fftSize = 2048;
+        analyser.smoothingTimeConstant = 0.15;
+        source.connect(analyser);
+        waveBuf = new Float32Array(analyser.fftSize);
+        const track = stream.getAudioTracks()[0];
+        if (track) {
+          track.addEventListener('ended', () => {
+            if (!running) return;
+            stopCapture(true);
+            showError('Microphone disconnected', 'The selected input stopped delivering audio mid-session.', 'Reconnect the microphone and press Try again.');
+          });
+        }
+        running = true;
+        lastPaint = 0;
+        lastWave = 0;
+        setButtons();
+        setStatus('running', 'Testing');
+        if (els.waveEmpty) els.waveEmpty.style.display = 'none';
+        if (els.statusLine) els.statusLine.textContent = recorderSupported
+          ? 'Microphone is live. Speak or tap near the mic, then press Record clip if you want a local playback test.'
+          : 'Microphone is live. MediaRecorder is not available here, so recording is disabled but the waveform and level still work.';
+        if (!recorderSupported && els.recordMsg) els.recordMsg.textContent = 'MediaRecorder is not available in this browser. Live waveform testing still works.';
+        announce('Microphone test running');
+        rafId = requestAnimationFrame(frame);
+      } catch (err) {
+        stopCapture(false);
+        const p = await queryMicPermission().catch(() => 'unknown' as MicPermissionState);
+        setPerm(p);
+        if (els.statusLine) els.statusLine.textContent = 'Microphone access failed. See the message below.';
+        showError(errorTitle(err), describeMicError(err), recoveryFix(err));
+      }
+    }
+
+    els.start?.addEventListener('click', () => { void start(); });
+    els.stop?.addEventListener('click', () => {
+      stopCapture(true);
+      setStatus('stopped', 'Stopped');
+      announce('Microphone test stopped and clip discarded');
+    });
+    els.record?.addEventListener('click', startRecording);
+    els.recordStop?.addEventListener('click', stopRecording);
+    els.retry?.addEventListener('click', () => { void start(); });
+    els.dismiss?.addEventListener('click', () => {
+      hideError();
+      if (!running) setStatus('idle', 'Idle');
+    });
+
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => drawWave(null), 100);
+    });
+
+    function cleanup(): void {
+      stopCapture(true);
+      window.clearTimeout(resizeTimer);
+    }
+    window.addEventListener('pagehide', cleanup, { once: true });
+
+    if (!recorderSupported && els.recordMsg) els.recordMsg.textContent = 'MediaRecorder is not available in this browser. Live waveform testing still works.';
+    void queryMicPermission().then(setPerm);
+    setStatus('idle', 'Idle');
+    drawWave(null);
+    setButtons();
+  }
+</script>
