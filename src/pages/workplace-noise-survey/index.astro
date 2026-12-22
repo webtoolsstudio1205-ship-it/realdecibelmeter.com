@@ -1,0 +1,282 @@
+---
+import Layout from '../../components/Layout.astro';
+import Article from '../../components/Article.astro';
+import { getDict } from '../../i18n/dictionaries';
+import { SITE, articleJsonLd, breadcrumbJsonLd, faqJsonLd } from '../../lib/seo';
+
+const dict = getDict('en');
+const title = 'How to Do a Workplace Noise Survey: A Step-by-Step Guide';
+const description =
+  'How to run a workplace noise survey: instruments, calibration, sound level meter and dosimeter steps, exposure calculations and when to get expert help.';
+const url = `${SITE}/workplace-noise-survey/`;
+
+const faq = [
+  {
+    q: 'Is a phone app accurate enough for a workplace noise survey?',
+    a: 'Not for compliance. OSHA\u2019s technical manual says phone apps can give rough estimates for pre-screening but cannot document compliance. The free NIOSH app is tested to within \u00b12 dBA on iOS, which suits awareness checks.',
+  },
+  {
+    q: 'How often must workplace noise monitoring be repeated?',
+    a: 'OSHA requires monitoring again whenever a change in production, process, equipment or controls increases exposures. With no fixed interval, many employers repeat it every one to two years.',
+  },
+  {
+    q: 'Where should the sound level meter microphone be held?',
+    a: 'In the worker\u2019s hearing zone, a 2-foot-wide sphere around the head. Hold the meter away from your body and take the higher reading if the ears differ.',
+  },
+  {
+    q: 'What is the difference between TWA and noise dose?',
+    a: 'A time-weighted average expresses a day\u2019s varying exposure as one steady eight-hour level. Noise dose is that exposure as a percentage of the limit: under OSHA, 90 dBA for eight hours is 100% and 85 dBA is 50%.',
+  },
+  {
+    q: 'Should I use A-weighting or C-weighting for a noise survey?',
+    a: 'Use A-weighting for hearing-risk readings, because OSHA limits are written in dBA on the slow response. C- or Z-weighting is used for octave-band analysis, control design and peak checks.',
+  },
+];
+
+const jsonLd = [
+  articleJsonLd({
+    headline: title,
+    description,
+    url,
+    inLanguage: 'en',
+    datePublished: '2026-12-23',
+    dateModified: '2026-12-23',
+    speakableSelectors: ['#short-answer', '#key-facts'],
+  }),
+  faqJsonLd(faq),
+  breadcrumbJsonLd([
+    { name: 'Home', url: `${SITE}/` },
+    { name: 'Guides', url: `${SITE}/guides/` },
+    { name: 'Workplace Noise Survey', url },
+  ]),
+];
+---
+
+<Layout
+  locale="en"
+  dict={dict}
+  title={`${title} | Real Decibel Meter`}
+  description={description}
+  path="/workplace-noise-survey/"
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <Article
+    title={title}
+    intro="A workplace noise survey shows who is overexposed, where the noise comes from and which controls will help. Here is how meters, dosimeters and calibration fit together, and how to turn readings into a defensible exposure record."
+    reviewed="2026-12-23"
+    breadcrumb={[
+      { name: 'Home', href: '/' },
+      { name: 'Guides', href: '/guides/' },
+      { name: 'Workplace Noise Survey', href: '/workplace-noise-survey/' },
+    ]}
+    shortAnswer="Start with a walkaround survey using a calibrated Type 1 or Type 2 sound level meter set to A-weighting and slow response, holding the microphone in the worker's hearing zone. Where exposures vary or workers move around, follow up with personal dosimetry. Under OSHA, monitoring is required when any employee's exposure may equal or exceed 85 dBA as an 8-hour time-weighted average, and instruments need pre- and post-use calibration."
+    keyFacts={[
+      'OSHA requires noise monitoring when exposure may reach 85 dBA as an 8-hour TWA.',
+      'Type 2 sound level meters are accurate to about ±2 dBA; Type 1 meters to about ±1 dBA.',
+      'Measure in the hearing zone: a 2-foot-wide sphere around the head.',
+      'OSHA dosimeters use A-weighting, slow response, a 5 dB exchange rate and a 90 dBA criterion level.',
+      'Smartphone sound level meter apps can screen for noisy areas but cannot document OSHA compliance.',
+    ]}
+  >
+    <h2 class="text-white font-semibold">What a workplace noise survey is for</h2>
+    <p class="mt-2">
+      A noise survey finds which workers are exposed at or above the action level, works out their daily exposure, and identifies the equipment and tasks responsible. The results decide who enters a hearing conservation program, which protectors suit, and where controls are needed first.
+    </p>
+    <p class="mt-2">
+      OSHA&rsquo;s noise standard requires a monitoring program when information indicates that any employee&rsquo;s exposure may equal or exceed an 8-hour time-weighted average of 85 decibels, the action level. Monitoring is repeated whenever production, processes, equipment or controls change in a way that raises exposure, and each employee exposed at or above 85 dBA must be told the results and allowed to observe measurements. Our <a class="underline underline-offset-4" href="/noise-limits/">noise limits guide</a> sets out the underlying limits.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Choosing instruments: sound level meters and dosimeters</h2>
+    <p class="mt-2">
+      A sound level meter gives an instant reading at one place and time, suiting area surveys and tracking sources. A noise dosimeter is worn by the worker, with the microphone on the shoulder or lapel, and integrates exposure over a task or shift to report a dose and TWA.
+    </p>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <caption class="sr-only">Instruments used in a workplace noise survey</caption>
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">Instrument</th>
+            <th class="p-3 border-b border-slate-700">Accuracy and standard</th>
+            <th class="p-3 border-b border-slate-700">Best for</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr><td class="p-3">Type 1 sound level meter</td><td class="p-3">About ±1 dBA; precision field meter</td><td class="p-3">Designing noise controls, detailed surveys</td></tr>
+          <tr><td class="p-3">Type 2 sound level meter</td><td class="p-3">About ±2 dBA; minimum precision OSHA requires</td><td class="p-3">General-purpose walkaround surveys and compliance readings</td></tr>
+          <tr><td class="p-3">Noise dosimeter</td><td class="p-3">Most operate at Type 2 accuracy</td><td class="p-3">Personal exposure over a task or full shift</td></tr>
+          <tr><td class="p-3">Smartphone app or consumer meter</td><td class="p-3">Not an ANSI Type 1 or 2 instrument</td><td class="p-3">Pre-screening and tracking improvements only</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3">
+      OSHA&rsquo;s technical manual notes that only calibrated Type 1 or Type 2 meters can document compliance; phone apps give rough estimates only. Our <a class="underline underline-offset-4" href="/accuracy/">accuracy guide</a> explains what a browser or phone meter can and cannot tell you.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Setting up and calibrating the meter</h2>
+    <p class="mt-2">
+      Every instrument needs two kinds of calibration: periodic factory calibration, typically annual, and a pre-use and post-use check with an acoustic calibrator on the survey day. Fit the calibrator, adjust the meter only if the reading is within the manufacturer&rsquo;s tolerance (for example ±0.2 to 1 dB), and reject it if outside that range. Record each check; a low battery is the most common cause of failure.
+    </p>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <caption class="sr-only">Sound level meter settings for a workplace noise survey</caption>
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">Setting</th>
+            <th class="p-3 border-b border-slate-700">Use</th>
+            <th class="p-3 border-b border-slate-700">Why it matters</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr><td class="p-3">A-weighting</td><td class="p-3 font-mono">dBA</td><td class="p-3">OSHA exposure limits are written for the A scale</td></tr>
+          <tr><td class="p-3">Slow response</td><td class="p-3">1-second time constant</td><td class="p-3">The required response for OSHA readings; steadier to read than fast (125 ms)</td></tr>
+          <tr><td class="p-3">Wind screen</td><td class="p-3">Foam cover on the microphone</td><td class="p-3">Reduces wind and contact noise; leave it on indoors too</td></tr>
+          <tr><td class="p-3">Peak setting</td><td class="p-3">True peak, not impulse</td><td class="p-3">Only for the 140 dB peak limit; the impulse setting is not a substitute</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="text-white font-semibold mt-6">Step-by-step: the walkaround survey</h2>
+    <ol class="list-decimal pl-5 mt-3 space-y-2 text-sm text-slate-300">
+      <li><strong>Plan the visit.</strong> List areas, tasks and roles. Review past audiograms and complaints, and ask workers which spots they find loudest.</li>
+      <li><strong>Check the equipment.</strong> Confirm periodic calibration is current, fit fresh batteries, and complete the pre-use calibration before measuring.</li>
+      <li><strong>Sketch a noise diagram.</strong> Draw the floor plan, mark noisy equipment and processes, and note room size, surfaces and which workers are nearby.</li>
+      <li><strong>Measure in the hearing zone.</strong> Position the microphone in a 2-foot-wide sphere around the head and hold the meter away from your body; use the higher level if the ears differ. Follow the maker&rsquo;s pointing advice: free-field microphones face the source, random-incidence types sit at about 70 degrees, pressure types at 90 degrees.</li>
+      <li><strong>Map the hazard radius.</strong> Walk away from the source taking readings at intervals until the level falls below the action level and the PEL, and mark those distances on the sketch.</li>
+      <li><strong>Record conditions.</strong> Note the task, machine, time, number of workers exposed and time spent there.</li>
+      <li><strong>Recalibrate and review.</strong> Run the post-use calibration, then decide whether area readings are enough or personal sampling is needed.</li>
+    </ol>
+
+    <h2 class="text-white font-semibold mt-6">Personal dosimetry for variable exposures</h2>
+    <p class="mt-2">
+      Area readings are weak when workers move between tasks, levels swing widely, or impulse noise matters; OSHA then calls for representative personal sampling unless area sampling gives equivalent results. Clip the dosimeter to the belt, point the microphone straight up on the shoulder, and keep it clear of clothing that could rub on it. Explain that it measures level only, not speech.
+    </p>
+    <p class="mt-2">
+      Set the dosimeter to the criteria OSHA uses: A-weighting, slow response, a 5 dB exchange rate, a 90 dBA criterion level and a threshold of 80 dBA for the action level or 90 dBA for the PEL. Take a few sound level meter readings during the run to confirm the dosimeter is seeing what you expect, and log each task.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Turning readings into exposure</h2>
+    <p class="mt-2">
+      Under OSHA, 90 dBA averaged over eight hours is the permissible exposure limit and counts as a 100% dose; the 5 dB exchange rate means every 5 dBA rise halves the permitted time. NIOSH recommends a stricter 85 dBA over eight hours with a 3 dB exchange rate, which makes 90 dBA a roughly two-and-a-half-hour exposure.
+    </p>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <caption class="sr-only">Daily exposure time allowed under OSHA and NIOSH limits</caption>
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">Level (dBA)</th>
+            <th class="p-3 border-b border-slate-700">OSHA PEL (5 dB exchange)</th>
+            <th class="p-3 border-b border-slate-700">NIOSH REL (3 dB exchange)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr><td class="p-3 font-mono">90</td><td class="p-3">8 hours</td><td class="p-3">2 h 31 min</td></tr>
+          <tr><td class="p-3 font-mono">92</td><td class="p-3">6 hours</td><td class="p-3">1 h 35 min</td></tr>
+          <tr><td class="p-3 font-mono">95</td><td class="p-3">4 hours</td><td class="p-3">48 min</td></tr>
+          <tr><td class="p-3 font-mono">100</td><td class="p-3">2 hours</td><td class="p-3">15 min</td></tr>
+          <tr><td class="p-3 font-mono">105</td><td class="p-3">1 hour</td><td class="p-3">4 min 43 s</td></tr>
+          <tr><td class="p-3 font-mono">110</td><td class="p-3">30 min</td><td class="p-3">89 s</td></tr>
+          <tr><td class="p-3 font-mono">115</td><td class="p-3">15 min or less</td><td class="p-3">28 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3">
+      For a mixed day, OSHA adds each fraction: hours at a level divided by hours allowed there. Four hours at 90 dBA (4/8 = 0.5) plus two at 95 dBA (2/4 = 0.5) totals 1.0, exactly at the limit. Steady noise is capped at 115 dBA and impulse noise at 140 dB peak. Allowing for Type 2 accuracy, OSHA compliance officers treat a TWA above 92 dBA as over the PEL and 87 dBA as at the action level.
+    </p>
+    <p class="mt-2">
+      Check your own daily dose with our <a class="underline underline-offset-4" href="/noise-exposure-calculator/">noise exposure calculator</a>; the <a class="underline underline-offset-4" href="/noise-exposure/">noise exposure guide</a> explains the maths.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Recording results and what happens next</h2>
+    <p class="mt-2">
+      Keep a record of every exposure measurement for at least two years, as OSHA requires, and notify each employee whose exposure reaches 85 dBA TWA. If the survey finds workers at or above the action level, the hearing conservation program applies: audiometric testing, annual training, hearing protectors at no cost and an evaluation of protector attenuation. Where exposure exceeds the PEL, feasible engineering or administrative controls come first, with hearing protection as the fallback. Our <a class="underline underline-offset-4" href="/nrr-vs-snr/">NRR vs SNR guide</a> explains how to check whether a protector is enough.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Limits, apps and when to call a professional</h2>
+    <p class="mt-2">
+      Rules differ by country. In Great Britain, the Control of Noise at Work Regulations 2005 set lower exposure action values of 80 dB(A) and 135 dB(C) peak, upper action values of 85 dB(A) and 137 dB(C), and exposure limit values of 87 dB(A) and 140 dB(C). Check which regime covers your workplace.
+    </p>
+    <p class="mt-2">
+      A phone or browser meter is a reasonable first look, but the free NIOSH Sound Level Meter app is iOS-only and tested to within ±2 dBA. Bring in an acoustician or occupational hygienist for impulse noise, extended or unusual shifts, octave-band analysis to design controls, disputed exposures, or audiometric test-room checks. For screening, open the <a class="underline underline-offset-4" href="/#measure">live decibel meter</a>, and see our <a class="underline underline-offset-4" href="/how-decibels-add-up/">guide to adding decibels</a> when several machines run at once.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Survey checklist</h2>
+    <ul class="list-disc pl-5 mt-3 space-y-2 text-sm text-slate-300">
+      <li>Periodic calibration current on meter, dosimeter and calibrator; batteries fresh.</li>
+      <li>Pre-use calibration recorded; post-use check scheduled for day&rsquo;s end.</li>
+      <li>Meter set to A-weighting, slow response, with a wind screen fitted.</li>
+      <li>Floor plan marked with sources, tasks, workers and hazard radii.</li>
+      <li>Dosimeter set to 5 dB exchange, A-weighting, slow, 90 dBA criterion.</li>
+      <li>Each reading labelled with task, time, duration and distance.</li>
+      <li>Employees at or above 85 dBA TWA informed of results and allowed to observe monitoring.</li>
+      <li>Records stored for at least two years; readings from phone apps labelled as estimates.</li>
+    </ul>
+
+    <h2 class="text-white font-semibold mt-6">Troubleshooting: common survey mistakes</h2>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <caption class="sr-only">Common workplace noise survey problems and fixes</caption>
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">What you notice</th>
+            <th class="p-3 border-b border-slate-700">Likely cause</th>
+            <th class="p-3 border-b border-slate-700">What to do</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr><td class="p-3">Meter and dosimeter disagree</td><td class="p-3">Different weightings or response, or one instrument uncalibrated</td><td class="p-3">Match A-weighting and slow settings; calibrate both before and after</td></tr>
+          <tr><td class="p-3">Readings spike in a corner</td><td class="p-3">Reflected sound or the meter body blocking the source</td><td class="p-3">Hold the meter away from your body and compare positions</td></tr>
+          <tr><td class="p-3">TWA looks too low</td><td class="p-3">Threshold set to 90 dBA hides quieter time, or dosimeter worn for part of the shift</td><td class="p-3">Use the 80 dBA threshold for action-level work and record start and stop times</td></tr>
+          <tr><td class="p-3">Phone app disagrees with the meter</td><td class="p-3">Consumer microphone, automatic gain control, no calibration</td><td class="p-3">Use the app for screening only and repeat with a Type 1 or Type 2 meter</td></tr>
+          <tr><td class="p-3">Meter reads overload or jumps erratically</td><td class="p-3">Wrong range, weak battery or wind on the microphone</td><td class="p-3">Change range, replace batteries, fit a wind screen</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="text-white font-semibold mt-6">Frequently asked questions</h2>
+    <h3 class="text-white font-semibold mt-4">Is a phone app accurate enough for a workplace noise survey?</h3>
+    <p class="mt-1">Not for compliance. OSHA&rsquo;s technical manual says phone apps can give rough estimates for pre-screening but cannot document compliance. The free NIOSH app is tested to within ±2 dBA on iOS, which suits awareness checks.</p>
+    <h3 class="text-white font-semibold mt-4">How often must workplace noise monitoring be repeated?</h3>
+    <p class="mt-1">OSHA requires monitoring again whenever a change in production, process, equipment or controls increases exposures. With no fixed interval, many employers repeat it every one to two years.</p>
+    <h3 class="text-white font-semibold mt-4">Where should the sound level meter microphone be held?</h3>
+    <p class="mt-1">In the worker&rsquo;s hearing zone, a 2-foot-wide sphere around the head. Hold the meter away from your body and take the higher reading if the ears differ.</p>
+    <h3 class="text-white font-semibold mt-4">What is the difference between TWA and noise dose?</h3>
+    <p class="mt-1">A time-weighted average expresses a day&rsquo;s varying exposure as one steady eight-hour level. Noise dose is that exposure as a percentage of the limit: under OSHA, 90 dBA for eight hours is 100% and 85 dBA is 50%.</p>
+    <h3 class="text-white font-semibold mt-4">Should I use A-weighting or C-weighting for a noise survey?</h3>
+    <p class="mt-1">Use A-weighting for hearing-risk readings, because OSHA limits are written in dBA on the slow response. C- or Z-weighting is used for octave-band analysis, control design and peak checks.</p>
+
+    <h2 class="text-white font-semibold mt-6">Sources and verification</h2>
+    <p class="mt-2">
+      <strong>Last verified: 23 December 2026.</strong> All sources below were accessed on 23 December 2026.
+    </p>
+    <ul class="list-disc pl-5 mt-2 space-y-2 text-sm text-slate-300">
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.95" target="_blank" rel="noopener">OSHA &mdash; 29 CFR 1910.95, Occupational noise exposure</a>
+        (monitoring, calibration, Table G-16, record retention).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.osha.gov/otm/section-3-health-hazards/chapter-5" target="_blank" rel="noopener">OSHA Technical Manual, Section III, Chapter 5 &mdash; Noise</a>
+        (meter types, hearing zone, calibration, dosimeter settings, walkaround procedure, app limits).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.cdc.gov/niosh/noise/about/noise.html" target="_blank" rel="noopener">CDC / NIOSH &mdash; Noise-Induced Hearing Loss</a>
+        (85 dBA recommended exposure limit over eight hours and the 3 dB exchange rate).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.cdc.gov/niosh/noise/about/app.html" target="_blank" rel="noopener">CDC / NIOSH &mdash; Sound Level Meter App</a>
+        (free iOS app, ±2 dBA, IEC 61672-3 Type 2 with a calibrated external microphone).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.hse.gov.uk/noise/employers.htm" target="_blank" rel="noopener">UK Health and Safety Executive &mdash; Noise: Employers&rsquo; responsibilities</a>
+        (action and limit values under the Control of Noise at Work Regulations 2005).
+      </li>
+    </ul>
+
+    <p class="mt-6 flex flex-wrap gap-3">
+      <a class="btn-primary focus-ring text-sm" href="/#measure">Open the live decibel meter &#8594;</a>
+      <a class="btn-secondary focus-ring text-sm" href="/noise-exposure-calculator/">Noise exposure calculator &#8594;</a>
+      <a class="btn-secondary focus-ring text-sm" href="/noise-limits/">Noise limits guide &#8594;</a>
+      <a class="btn-secondary focus-ring text-sm" href="/blog/">All sound guides &#8594;</a>
+    </p>
+  </Article>
+</Layout>

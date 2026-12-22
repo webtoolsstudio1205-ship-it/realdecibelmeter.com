@@ -111,7 +111,8 @@ export type GuideKey =
   | 'nrr-vs-snr'
   | 'inverse-square-law-sound'
   | 'neighbor-noise-complaint'
-  | 'how-decibels-add-up';
+  | 'how-decibels-add-up'
+  | 'workplace-noise-survey';
 
 const GUIDE_PATHS: Record<GuideKey, Partial<Record<SeoLocale, string>>> = {
   guides: { en: '/guides/', de: '/de/anleitungen/', ja: '/ja/guides/', it: '/it/guide/', es: '/es/guias/', fr: '/fr/guides/', pt: '/pt/guias/', ko: '/ko/guides/' },
@@ -156,6 +157,7 @@ const GUIDE_PATHS: Record<GuideKey, Partial<Record<SeoLocale, string>>> = {
   'inverse-square-law-sound': { en: '/inverse-square-law-sound/' },
   'neighbor-noise-complaint': { en: '/neighbor-noise-complaint/' },
   'how-decibels-add-up': { en: '/how-decibels-add-up/' },
+  'workplace-noise-survey': { en: '/workplace-noise-survey/' },
   // "Decibel meter without an app" guide — one reciprocal hreflang cluster
   // across all seven languages (English is the canonical member at
   // /decibel-meter-app/; each locale keeps its native slugs). Previously six

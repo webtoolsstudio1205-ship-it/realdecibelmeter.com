@@ -104,6 +104,7 @@ function sitemapPriority(url) {
       '/inverse-square-law-sound/',
       '/neighbor-noise-complaint/',
       '/how-decibels-add-up/',
+      '/workplace-noise-survey/',
       '/de/anleitungen/', '/de/kalibrierung/', '/de/genauigkeit/', '/de/dezibel-tabelle/',
       '/de/db-vs-dba/', '/de/mikrofon-funktioniert-nicht/', '/de/handy-dezibel-messen/',
       '/de/schallpegelmesser/', '/de/laerm-messen/', '/de/ton-generator/',
