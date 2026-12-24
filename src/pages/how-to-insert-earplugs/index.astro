@@ -1,0 +1,267 @@
+---
+import Layout from '../../components/Layout.astro';
+import Article from '../../components/Article.astro';
+import { getDict } from '../../i18n/dictionaries';
+import { SITE, articleJsonLd, breadcrumbJsonLd, faqJsonLd } from '../../lib/seo';
+
+const dict = getDict('en');
+const title = 'How to Insert Earplugs and Wear Earmuffs Correctly';
+const description =
+  'Learn the Roll-Pull-Hold method for foam earplugs, how to check the seal, and how to fit earmuffs so hair, glasses and hats do not break the protection.';
+const url = `${SITE}/how-to-insert-earplugs/`;
+
+const faq = [
+  {
+    q: 'How do I know if my earplugs are in correctly?',
+    a: 'NIOSH says most of the foam should sit inside the ear canal and your own voice should sound muffled. Cup your hands tightly over your ears: if sounds get much more muffled, the plug is probably leaking. Take it out, roll it thin and reinsert.',
+  },
+  {
+    q: 'Should I pull my ear up or down when inserting earplugs?',
+    a: 'Up and back. With your opposite hand, pull the top of your ear up and back to straighten the ear canal before sliding the rolled plug in.',
+  },
+  {
+    q: 'How long should I hold foam earplugs in place?',
+    a: 'Hold the plug with a finger until it has expanded to fill the canal and you feel a seal. NIOSH gives no fixed number of seconds; your muffled voice confirms the seal.',
+  },
+  {
+    q: 'Do earmuffs work with glasses?',
+    a: 'Spectacle arms can hold the cushion off the head and break the seal. HSE lists spectacles among things that interfere with hearing protection. Keep arms thin and close to the head, ask about low-profile or hardhat-mounted muffs, or consider earplugs.',
+  },
+  {
+    q: 'Can I wear earplugs and earmuffs together?',
+    a: 'Yes. NIOSH recommends double protection, earmuffs over earplugs, for noise at 100 dBA or above or for impulse noise such as nail guns or weapons. Seal the plugs first, then the muffs.',
+  },
+  {
+    q: 'Is it bad to take hearing protection off for a few minutes in noise?',
+    a: 'Yes. HSE warns that removing protection for only a few minutes in a noisy environment considerably lowers the protection you get. Keep it on for the whole time you are in the noisy area.',
+  },
+];
+
+const jsonLd = [
+  articleJsonLd({
+    headline: title,
+    description,
+    url,
+    inLanguage: 'en',
+    datePublished: '2026-12-24',
+    dateModified: '2026-12-24',
+    speakableSelectors: ['#short-answer', '#key-facts'],
+  }),
+  faqJsonLd(faq),
+  breadcrumbJsonLd([
+    { name: 'Home', url: `${SITE}/` },
+    { name: 'Guides', url: `${SITE}/guides/` },
+    { name: 'How to Insert Earplugs and Wear Earmuffs', url },
+  ]),
+];
+---
+
+<Layout
+  locale="en"
+  dict={dict}
+  title={`${title} | Real Decibel Meter`}
+  description={description}
+  path="/how-to-insert-earplugs/"
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <Article
+    title={title}
+    intro="Hearing protection only works when it seals. A foam plug that sits too shallow, or an earmuff cushion resting on spectacle arms, can leak much of the protection it was bought for. Here is the three-step Roll-Pull-Hold method, a seal check you can do anywhere, and how to fit earmuffs properly."
+    reviewed="2026-12-24"
+    breadcrumb={[
+      { name: 'Home', href: '/' },
+      { name: 'Guides', href: '/guides/' },
+      { name: 'Inserting Earplugs & Earmuffs', href: '/how-to-insert-earplugs/' },
+    ]}
+    shortAnswer="For foam earplugs, use NIOSH's Roll-Pull-Hold method: roll the plug into a thin snake with clean hands, pull the top of your ear up and back with the opposite hand, and hold it until it expands and seals. Most of the foam should sit inside the ear canal, and your voice should sound muffled. For earmuffs, keep hair, hats, earrings and spectacle arms out of the cushion seal, and check pads and headband tension."
+    keyFacts={[
+      'Roll-Pull-Hold is NIOSH\'s three-step technique for soft foam earplugs.',
+      'Most of the foam plug should sit inside the ear canal, and your voice should sound muffled.',
+      'Cupping your hands over your ears should change the loudness very little if the plug is sealing.',
+      'Earmuff cushions must seal against the head; spectacles, hair, hats and earrings can break the seal.',
+      'Fit testing gives a Personal Attenuation Rating and is the best check; NIOSH says most workers need 10 dB or less of reduction.',
+    ]}
+  >
+    <h2 class="text-white font-semibold">Why a good seal matters more than the rating</h2>
+    <p class="mt-2">
+      Hearing protection can be quite effective <q>when chosen correctly, fit well, and used consistently,</q> according to NIOSH, which also says protectors are often inadequately chosen, worn incorrectly or used inconsistently. A protector&rsquo;s noise reduction rating (NRR) is measured in a laboratory and often does not reflect what an individual worker actually gets, so training and fit are part of the job.
+    </p>
+    <p class="mt-2">
+      OSHA&rsquo;s rules for estimating attenuation say calculated values <q>reflect realistic values only to the extent that the protectors are properly fitted and worn.</q> HSE warns that protection is only effective when used and fitted correctly, and that removing it for only a few minutes in a noisy environment considerably lowers the protection. Our <a class="underline underline-offset-4" href="/nrr-vs-snr/">NRR vs SNR guide</a> covers how to turn a rating into an estimate; this guide covers the fit itself.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">How to insert foam earplugs: Roll, Pull, Hold</h2>
+    <p class="mt-2">
+      NIOSH&rsquo;s Roll-Pull-Hold technique is the reference method for soft foam earplugs. Start with clean hands: NIOSH notes that this keeps dirt and germs out of the ear canal.
+    </p>
+    <ol class="list-decimal pl-5 mt-3 space-y-2 text-sm text-slate-300">
+      <li><strong>Roll.</strong> Roll the earplug between your fingers into a small, thin &ldquo;snake.&rdquo; You can use one or both hands. A thin roll slides in more easily before the foam starts to expand.</li>
+      <li><strong>Pull.</strong> With your opposite hand, pull the top of your ear up and back. This straightens the ear canal so the rolled plug slides right in.</li>
+      <li><strong>Hold.</strong> Hold the earplug in place with a finger until it expands to fill the ear canal. Your voice will sound muffled once the plug has made a good seal.</li>
+    </ol>
+    <p class="mt-3">
+      Other earplugs use their own fitting method. NIOSH classifies earplugs as formable (such as foam), pre-formed, or custom-moulded, and the last two follow the maker&rsquo;s instructions. Foam must be rolled with clean hands before every insertion, which is why NIOSH notes it is a poor choice for intermittent use at dirty worksites and why earmuffs, canal caps and pre-formed plugs are easier to take on and off.
+    </p>
+
+    <div class="overflow-x-auto mt-4">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <caption class="sr-only">Choosing between earplugs and earmuffs by work situation, based on NIOSH guidance</caption>
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">Situation</th>
+            <th class="p-3 border-b border-slate-700">Often suits</th>
+            <th class="p-3 border-b border-slate-700">Why</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr><td class="p-3">Long spells of noise, hot workplace</td><td class="p-3">Earplugs</td><td class="p-3">More comfortable for long periods and in heat; easy to carry</td></tr>
+          <tr><td class="p-3">Noise that stops and starts</td><td class="p-3">Earmuffs, canal caps or pre-formed plugs</td><td class="p-3">Quicker to remove and replace than foam plugs</td></tr>
+          <tr><td class="p-3">Hard hat, respirator or eye protection</td><td class="p-3">Compatible muffs or plugs</td><td class="p-3">Other head PPE and spectacle arms can break a muff seal</td></tr>
+          <tr><td class="p-3">Very cold or confined spaces</td><td class="p-3">Earplugs</td><td class="p-3">Muff cushions may seal poorly in extreme cold and are bulky</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="text-white font-semibold mt-6">How to check the seal without instruments</h2>
+    <p class="mt-2">
+      NIOSH uses two quick checks. First, check depth: most of the foam body should be inside the canal. Second, cup your hands tightly over your ears. If sounds become much more muffled, the plug is probably not sealing; take it out and try again.
+    </p>
+    <p class="mt-2">
+      NIOSH&rsquo;s training guidance adds a voice check: count aloud while slowly cupping and uncupping your hands over your ears. Your voice should sound about the same either way. The muffled sound of your own voice is another sign the plug is seated, though it is a guide rather than a measurement.
+    </p>
+    <p class="mt-2">
+      Where fit testing is available, it is the best check. It produces a Personal Attenuation Rating (PAR), an estimate of the reduction that worker gets from that protector, and protected exposure can be estimated by subtracting the PAR from the measured exposure. If the reduction is too small, NIOSH recommends more insertion training, then a repeat test, and a different protector if needed. Our <a class="underline underline-offset-4" href="/workplace-noise-survey/">workplace noise survey guide</a> explains how exposure is measured.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">How to wear earmuffs correctly</h2>
+    <p class="mt-2">
+      Earmuffs completely surround the outer ear and are held in place by a headband or attached to a hard hat. Fitting them well is mostly about protecting the cushion seal.
+    </p>
+    <ol class="list-decimal pl-5 mt-3 space-y-2 text-sm text-slate-300">
+      <li><strong>Inspect the cushions and headband.</strong> HSE says earmuff seals should be undamaged, the headband tension should not be reduced, and there should be no unofficial modifications.</li>
+      <li><strong>Clear the seal.</strong> Hair, woolly hats, spectacles and earrings can break the cushion&rsquo;s seal and let noise in. Move them out of the way or choose a different protector.</li>
+      <li><strong>Check compatibility with other head PPE.</strong> Eyeglasses, eye protection, hard hats, helmets and respirators can interfere with earmuff fit, which is why hardhat-mounted and low-profile muffs exist.</li>
+      <li><strong>Fit the cups over both ears</strong> so the cushions surround the ears snugly, then check the seal again after putting on other protective equipment.</li>
+      <li><strong>Keep them clean and replace damage.</strong> Pads should stay clean and undamaged, and any loss of headband tension or change in fit is a reason to replace the muff. Store them so the cushions are not compressed or cut.</li>
+    </ol>
+    <p class="mt-3">
+      Earmuffs are generally easier to fit properly and quicker to remove and replace, which suits intermittent noise; earplugs are often more comfortable for long periods and in hot places. NIOSH groups the wider choice into five points: comfort, compatibility, convenience, communication and cost. The best protector is the one that fits well and gets worn every time.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Combining earplugs and earmuffs</h2>
+    <p class="mt-2">
+      For noise at 100 dBA or above, or for impulse noise such as nail guns or weapons noise, NIOSH recommends double hearing protection: earmuffs over earplugs. Seal the earplugs first, then place the earmuffs over them. Double protection adds attenuation but does not remove the need for a good seal on each protector.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">How much protection do you actually need?</h2>
+    <p class="mt-2">
+      NIOSH notes that most workers need 10 dB or less of reduction to bring exposure down to a safe level, and almost any protector, fitted correctly, can reduce noise by 10 dB. The aim is enough reduction to bring exposure to 75&ndash;85 dBA, not the highest possible number, because overprotection can make workers less aware of their surroundings and more likely to take the protector off.
+    </p>
+    <p class="mt-2">
+      HSE puts it plainly: aim to get below 85 dB at the ear, and avoid protectors that reduce the level below 70 dB, because that can make communication and hearing warning signals difficult. Its quick indication for a single-number rating (SNR) at the task noise level is:
+    </p>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <caption class="sr-only">Indicative SNR by task noise level from HSE guidance</caption>
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">A-weighted noise level at the task</th>
+            <th class="p-3 border-b border-slate-700">SNR to look for</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr><td class="p-3 font-mono">85&ndash;90 dB</td><td class="p-3">20 or less</td></tr>
+          <tr><td class="p-3 font-mono">90&ndash;95 dB</td><td class="p-3">20&ndash;30</td></tr>
+          <tr><td class="p-3 font-mono">95&ndash;100 dB</td><td class="p-3">25&ndash;35</td></tr>
+          <tr><td class="p-3 font-mono">100&ndash;105 dB</td><td class="p-3">30 or more</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3">
+      HSE cautions that this table is a guide, not a substitute for the standardised calculation methods, and is not suitable where noise has significant low-frequency content. For the rating schemes, see our <a class="underline underline-offset-4" href="/nrr-vs-snr/">NRR vs SNR guide</a>; the <a class="underline underline-offset-4" href="/noise-limits/">noise limits guide</a> sets out the exposure limits.
+    </p>
+
+    <h2 class="text-white font-semibold mt-6">Common fit mistakes and fixes</h2>
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full text-left text-sm border border-slate-700 rounded-lg">
+        <caption class="sr-only">Common hearing protection fit problems and fixes</caption>
+        <thead class="bg-slate-800/60 text-white">
+          <tr>
+            <th class="p-3 border-b border-slate-700">What you notice</th>
+            <th class="p-3 border-b border-slate-700">Likely cause</th>
+            <th class="p-3 border-b border-slate-700">What to try</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 text-slate-300">
+          <tr><td class="p-3">Plug slips out or loosens within minutes</td><td class="p-3">Rolled too thick or inserted too shallow</td><td class="p-3">Roll thinner, pull the ear up and back, hold until expansion stops</td></tr>
+          <tr><td class="p-3">Voice sounds unmuffled; cupping hands changes loudness a lot</td><td class="p-3">Seal not formed</td><td class="p-3">Remove, reinsert and check most of the plug is in the canal</td></tr>
+          <tr><td class="p-3">Plug presses or hurts</td><td class="p-3">Wrong size or style for your ear</td><td class="p-3">Try another size, a pre-formed plug or a custom mould</td></tr>
+          <tr><td class="p-3">Earmuff seal broken by glasses, hair, hat or earrings</td><td class="p-3">Something trapped under the cushion</td><td class="p-3">Keep the seal clear; ask about hardhat-mounted or low-profile muffs, or switch to plugs</td></tr>
+          <tr><td class="p-3">Cushions stiff, cut or headband loose</td><td class="p-3">Wear and lost tension</td><td class="p-3">Replace the pads or the muff</td></tr>
+          <tr><td class="p-3">Noise feels too quiet and you feel isolated</td><td class="p-3">Overprotection</td><td class="p-3">Choose a lower-rated protector; aim for 75&ndash;85 dBA, not below 70 dB at the ear</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="text-white font-semibold mt-6">Checklist: before the noise starts</h2>
+    <ul class="list-disc pl-5 mt-3 space-y-2 text-sm text-slate-300">
+      <li>Hands clean before rolling foam plugs; plug soft, pliable and new (HSE says compressible plugs must be clean).</li>
+      <li>Plug rolled thin, ear pulled up and back, held until it expands.</li>
+      <li>Most of the plug inside the canal; voice muffled; little change when hands cup the ears.</li>
+      <li>Earmuff cushions clean, undamaged and sealing; headband tension normal.</li>
+      <li>No hair, spectacle arms, hats or earrings breaking the earmuff seal.</li>
+      <li>Earmuffs compatible with hard hat, respirator and eye protection.</li>
+      <li>Double protection (muffs over plugs) where exposure is 100 dBA or more or impulse noise, as instructed.</li>
+      <li>Aiming for 75&ndash;85 dBA at the ear; fit test taken where available and repeated after switching protector type.</li>
+    </ul>
+
+    <h2 class="text-white font-semibold mt-6">Frequently asked questions</h2>
+    <h3 class="text-white font-semibold mt-4">How do I know if my earplugs are in correctly?</h3>
+    <p class="mt-1">NIOSH says most of the foam should sit inside the ear canal and your own voice should sound muffled. Cup your hands tightly over your ears: if sounds get much more muffled, the plug is probably leaking. Take it out, roll it thin and reinsert.</p>
+    <h3 class="text-white font-semibold mt-4">Should I pull my ear up or down when inserting earplugs?</h3>
+    <p class="mt-1">Up and back. With your opposite hand, pull the top of your ear up and back to straighten the ear canal before sliding the rolled plug in.</p>
+    <h3 class="text-white font-semibold mt-4">How long should I hold foam earplugs in place?</h3>
+    <p class="mt-1">Hold the plug with a finger until it has expanded to fill the canal and you feel a seal. NIOSH gives no fixed number of seconds; your muffled voice confirms the seal.</p>
+    <h3 class="text-white font-semibold mt-4">Do earmuffs work with glasses?</h3>
+    <p class="mt-1">Spectacle arms can hold the cushion off the head and break the seal. HSE lists spectacles among things that interfere with hearing protection. Keep arms thin and close to the head, ask about low-profile or hardhat-mounted muffs, or consider earplugs.</p>
+    <h3 class="text-white font-semibold mt-4">Can I wear earplugs and earmuffs together?</h3>
+    <p class="mt-1">Yes. NIOSH recommends double protection, earmuffs over earplugs, for noise at 100 dBA or above or for impulse noise such as nail guns or weapons. Seal the plugs first, then the muffs.</p>
+    <h3 class="text-white font-semibold mt-4">Is it bad to take hearing protection off for a few minutes in noise?</h3>
+    <p class="mt-1">Yes. HSE warns that removing protection for only a few minutes in a noisy environment considerably lowers the protection you get. Keep it on for the whole time you are in the noisy area.</p>
+
+    <h2 class="text-white font-semibold mt-6">Sources and verification</h2>
+    <p class="mt-2">
+      <strong>Last verified: 24 December 2026.</strong> All sources below were accessed on 24 December 2026.
+    </p>
+    <ul class="list-disc pl-5 mt-2 space-y-2 text-sm text-slate-300">
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.cdc.gov/niosh/mining/tools/earplugs.html" target="_blank" rel="noopener">CDC / NIOSH &mdash; How to Wear Soft Foam Earplugs (Roll-Pull-Hold)</a>
+        (roll, pull and hold steps; clean hands; hand-cup fit check).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.cdc.gov/niosh/noise/prevent/ppe.html" target="_blank" rel="noopener">CDC / NIOSH &mdash; Provide Hearing Protection</a>
+        (protector types, 5 Cs, 10 dB or less for most workers, 75&ndash;85 dBA target, double protection, PAR).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.cdc.gov/niosh/bulletin/2018/hearing-protection.html" target="_blank" rel="noopener">CDC / NIOSH &mdash; Three Tips for Choosing the Right Hearing Protector</a>
+        (voice check, foam plugs at dirty worksites, fit testing).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.hse.gov.uk/noise/hearingprotection.htm" target="_blank" rel="noopener">UK Health and Safety Executive &mdash; Hearing protection</a>
+        (protector checks, hair, hats, spectacles and earrings, overprotection, SNR table, removal breaks).
+      </li>
+      <li>
+        <a class="underline underline-offset-4 text-blue-400 hover:text-blue-300" href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.95AppB" target="_blank" rel="noopener">OSHA &mdash; 1910.95 App B, Methods for Estimating the Adequacy of Hearing Protector Attenuation</a>
+        (attenuation applies only when protectors are properly fitted and worn).
+      </li>
+    </ul>
+
+    <p class="mt-6 flex flex-wrap gap-3">
+      <a class="btn-primary focus-ring text-sm" href="/#measure">Open the live decibel meter &#8594;</a>
+      <a class="btn-secondary focus-ring text-sm" href="/nrr-vs-snr/">NRR vs SNR guide &#8594;</a>
+      <a class="btn-secondary focus-ring text-sm" href="/noise-limits/">Noise limits guide &#8594;</a>
+      <a class="btn-secondary focus-ring text-sm" href="/blog/">All sound guides &#8594;</a>
+    </p>
+  </Article>
+</Layout>
