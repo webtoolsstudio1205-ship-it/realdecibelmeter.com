@@ -16,8 +16,9 @@
 #   auto-loads extra formats zones 12485405 (b3mny.com), 12485406
 #   (ekhay.com) and 12485407 (auqot.com); vignette.min.js from n6wxm.com
 #   (zone 12485409); tag.min.js from al5sm.com (zone 12540353); tag.min.js?z=
-#   from 5gvci.com (MultiTag zone 12540354, plus /sw.js service worker
-#   importScripts) and tag.min.js from nap5k.com (zone 12540399). Their
+#   from 5gvci.com (MultiTag zone 12540354; public/sw.js importScripts for
+#   the Interesting-tag Push format zone 12485407) and tag.min.js from
+#   nap5k.com (zone 12540399). Their
 #   loaders and helpers talk to 255md.com, jhnwr.com, ldrws.com,
 #   my.rtmark.net and the Monetag delivery endpoints 6opo.com,
 #   cdn.show-sb.com, cdn.show-creative1.com, jmosl.com, 094kk.com, plus zone
@@ -25,8 +26,8 @@
 #   e2ertt.com. The 5gvci MultiTag/Push
 #   scripts also use event/fallback endpoints zdzhk.com, kbvcd.com, dawac.com
 #   (connect-src) plus push fallback banner hosts dulotadtor.com and
-#   abunownon.com (connect-src + img-src). public/sw.js is the MultiTag/Push
-#   service worker for zone 12540354. Each host is listed
+#   abunownon.com (connect-src + img-src). public/sw.js is the Push
+#   service worker for zone 12485407. Each host is listed
 #   explicitly in the directives that need it (never `https:`, never a
 #   wildcard — see security.test.ts 'CSP is tight'). If the browser console
 #   reports a CSP violation for another Monetag ad-delivery host, add that
@@ -62,6 +63,10 @@
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Service worker: always revalidate so the Push zoneId update is picked up.
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate
 
 # Machine-readable site files: cache at the edge so Lighthouse llms.txt
 # fetch (2s timeout) never hits a cold origin. Served as static files.
